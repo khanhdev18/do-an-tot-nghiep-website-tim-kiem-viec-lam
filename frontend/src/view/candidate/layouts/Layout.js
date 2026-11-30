@@ -1,5 +1,5 @@
 import "bootstrap/dist/js/bootstrap.js";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useContext, useEffect, useState } from "react";
 import {
   BsBell,
@@ -37,6 +37,8 @@ const user_icon = process.env.PUBLIC_URL + "/image/user_icon.png";
 
 function Layout(props) {
   const nav = useNavigate();
+  const location = useLocation();
+  const isCvEditor = location.pathname.startsWith("/cv/");
   const [bellMsgs, setBellMsgs] = useState([]);
   const [msgStyles, setMsgStyles] = useState([]);
   const [hasNew, setHasNew] = useState(false);
@@ -497,42 +499,45 @@ function Layout(props) {
       </main>
 
       {/* Nút nổi góc dưới trái (giống ProCV) */}
-      <div
-        className="position-fixed d-none d-md-flex flex-column gap-2"
-        style={{ left: "16px", bottom: "20px", zIndex: 1020 }}
-      >
-        <Link
-          to="/candidate/saved-jobs"
-          className="btn btn-light shadow-sm rounded-circle d-flex align-items-center justify-content-center border"
-          style={{ width: "40px", height: "40px", color: "#dc3545" }}
-          title="Việc làm đã lưu"
+      {!isCvEditor && (
+        <div
+          className="position-fixed d-none d-md-flex flex-column gap-2"
+          style={{ left: "16px", bottom: "20px", zIndex: 1020 }}
         >
-          <BsHeartFill />
-        </Link>
-        <Link
-          to="/lien-he"
-          className="btn btn-light shadow-sm rounded-pill d-flex align-items-center gap-1 border px-3 py-1 small fw-500"
-          style={{ fontSize: "12.5px" }}
-        >
-          <BsChatDots className="text-main" /> Góp ý
-        </Link>
-        <Link
-          to="/tro-giup"
-          className="btn bg-main text-white shadow-sm rounded-pill d-flex align-items-center gap-1 px-3 py-1 small fw-500 border-0"
-          style={{ fontSize: "12.5px" }}
-        >
-          <BsHeadset /> Hỗ trợ
-        </Link>
-      </div>
+          <Link
+            to="/candidate/saved-jobs"
+            className="btn btn-light shadow-sm rounded-circle d-flex align-items-center justify-content-center border"
+            style={{ width: "40px", height: "40px", color: "#dc3545" }}
+            title="Việc làm đã lưu"
+          >
+            <BsHeartFill />
+          </Link>
+          <Link
+            to="/lien-he"
+            className="btn btn-light shadow-sm rounded-pill d-flex align-items-center gap-1 border px-3 py-1 small fw-500"
+            style={{ fontSize: "12.5px" }}
+          >
+            <BsChatDots className="text-main" /> Góp ý
+          </Link>
+          <Link
+            to="/tro-giup"
+            className="btn bg-main text-white shadow-sm rounded-pill d-flex align-items-center gap-1 px-3 py-1 small fw-500 border-0"
+            style={{ fontSize: "12.5px" }}
+          >
+            <BsHeadset /> Hỗ trợ
+          </Link>
+        </div>
+      )}
 
       {/* Nút nổi góc dưới phải */}
       <Link
         to="/lien-he"
         className="btn bg-main text-white shadow rounded-pill position-fixed d-none d-md-flex align-items-center gap-2 px-3 py-2 fw-500 border-0"
-        style={{ right: "20px", bottom: "20px", zIndex: 1020, fontSize: "13px" }}
+        style={{ right: "20px", bottom: isCvEditor ? "68px" : "20px", zIndex: 1020, fontSize: "13px" }}
       >
         <BsChatDots /> Góp ý &amp; báo lỗi
       </Link>
+      {!isCvEditor && (
       <footer className="border-top" style={{ paddingTop: "35px" }}>
         <div className="container">
           <div className="row">
@@ -658,6 +663,7 @@ function Layout(props) {
           <p className="text-center">© 2026 Tuyển dụng. All rights reserved.</p>
         </div>
       </footer>
+      )}
     </>
   );
 }

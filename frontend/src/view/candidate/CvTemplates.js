@@ -427,7 +427,7 @@ const ROLE_PRESETS = {
       specText: "HubSpot CRM, Salesforce, Base CRM, MS Office",
     },
     en: {
-      name: "Minh Anh Nguyen",
+      name: "Khanh Le Duy",
       role: "B2B Sales Executive",
       email: "minhanh@example.com",
       phone: "+84 901 234 567",
@@ -1214,13 +1214,8 @@ export function CvTemplateDetail() {
       presetData: sourceMode === "suggested" ? previewData : null,
     };
     localStorage.setItem("selected_cv_preset", JSON.stringify(payload));
-
-    if (!isAuth) {
-      toast.info("Vui lòng đăng nhập ứng viên để lưu và chỉnh sửa CV trực tuyến!");
-      nav("/dang-nhap");
-      return;
-    }
-    nav("/candidate/resumes/create");
+    const randHex = Math.random().toString(16).slice(2, 14);
+    nav(`/cv/cv_${randHex}/chinh-sua?mode=create`);
   };
 
   const related = CV_TEMPLATES.filter((t) => t.slug !== template.slug).slice(0, 3);
