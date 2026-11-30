@@ -1,11 +1,11 @@
 -- phpMyAdmin SQL Dump
--- version 5.2.1
+-- version 5.2.0
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Jul 31, 2023 at 11:06 AM
--- Server version: 10.4.28-MariaDB
--- PHP Version: 8.1.17
+-- Generation Time: Mar 22, 2024 at 06:09 AM
+-- Server version: 10.4.25-MariaDB
+-- PHP Version: 8.1.10
 
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 START TRANSACTION;
@@ -29,14 +29,14 @@ SET time_zone = "+00:00";
 
 CREATE TABLE `activities` (
   `candidate_id` bigint(20) UNSIGNED NOT NULL,
-  `organization` varchar(100) NOT NULL,
-  `role` varchar(100) NOT NULL,
+  `organization` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `role` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
   `is_present` tinyint(1) NOT NULL,
   `start_date` date NOT NULL,
   `end_date` date NOT NULL,
-  `description` text NOT NULL,
-  `image` text NOT NULL,
-  `link` text NOT NULL
+  `description` text COLLATE utf8mb4_unicode_ci NOT NULL,
+  `image` text COLLATE utf8mb4_unicode_ci NOT NULL,
+  `link` text COLLATE utf8mb4_unicode_ci NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
@@ -48,16 +48,16 @@ CREATE TABLE `activities` (
 CREATE TABLE `candidates` (
   `id` bigint(20) UNSIGNED NOT NULL,
   `user_id` bigint(20) UNSIGNED NOT NULL,
-  `firstname` varchar(50) NOT NULL,
-  `lastname` varchar(50) NOT NULL,
+  `firstname` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `lastname` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,
   `gender` tinyint(3) UNSIGNED DEFAULT NULL,
   `dob` date DEFAULT NULL,
-  `phone` char(10) DEFAULT NULL,
-  `email` varchar(255) NOT NULL,
-  `address` varchar(255) DEFAULT NULL,
-  `link` text DEFAULT NULL,
-  `objective` text DEFAULT NULL,
-  `avatar` text DEFAULT NULL,
+  `phone` char(10) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `email` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `address` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `link` text COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `objective` text COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `avatar` text COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -71,7 +71,10 @@ INSERT INTO `candidates` (`id`, `user_id`, `firstname`, `lastname`, `gender`, `d
 (2, 2, 'thoa', 'ngo', 1, '2002-02-09', '0333333332', 'thoa@gmail.com', 'Ân Thi, Hưng Yên', 'kkk', 'muc tieu', 'avatar.jpg', NULL, NULL),
 (3, 3, 'ngoc diep', 'nguyen', 1, '2005-02-17', '0333333333', 'diep@gmail.com', 'Chương Mỹ, Hà Nội', 'kkk', 'muc tieu', 'avatar.jpg', NULL, NULL),
 (4, 4, 'thanh phong', 'bui', 0, '2001-03-10', '0333333334', 'phong@gmail.com', 'Đống Đa, Hà Nội', 'kkk', 'muc tieu', 'avatar.jpg', NULL, NULL),
-(17, 17, 'hong quang', 'tran', 0, '2000-03-12', '0333333335', 'quang@gmail.com', 'Hai Bà Trưng, Hà Nội', 'kkk', 'muc tieu', 'avatar.jpg', NULL, NULL);
+(17, 17, 'hong quang', 'tran', 0, '2000-03-12', '0333333335', 'quang@gmail.com', 'Hai Bà Trưng, Hà Nội', 'kkk', 'muc tieu', 'avatar.jpg', NULL, NULL),
+(18, 18, 'nnnnnn', 'kkk', 0, '2024-03-13', '0364877525', 'dothanhnhan20k@gmail.com', 'uuuu ggg', 'https://www.youtube.com/watch?v=iNXUxqy1svM&t=11s', 'fsdfsdf', 'http://localhost:8000/storage/avatar_images/avatar_candidate__18', '2024-03-20 15:20:35', '2024-03-20 15:37:11'),
+(19, 19, 'demo2', 'kkk', 1, '2024-03-02', '0364877525', 'dothanhnhan20k@gmail.com', 'uuuu ggg', 'https://www.youtube.com/watch?v=iNXUxqy1svM&t=11s', 'axxxxxxxxxxxxx', 'http://localhost:8000/storage/avatar_images/avatar_candidate__19', '2024-03-21 09:07:26', '2024-03-21 09:08:45'),
+(20, 20, 'demoweb', 'demoweb', 1, '2024-03-15', '0987666642', 'demoweb@gmail.com', 'khu pho 3 an phu quan 2', 'https://www.youtube.com/watch?v=iNXUxqy1svM&t=11s', 'abcdef...................', 'http://localhost:8000/storage/avatar_images/avatar_candidate__20', '2024-03-21 11:18:05', '2024-03-21 11:19:41');
 
 -- --------------------------------------------------------
 
@@ -83,7 +86,7 @@ CREATE TABLE `candidate_messages` (
   `id` bigint(20) UNSIGNED NOT NULL,
   `candidate_id` bigint(20) UNSIGNED NOT NULL,
   `job_id` bigint(20) UNSIGNED NOT NULL,
-  `content` varchar(255) NOT NULL,
+  `content` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
   `isRead` tinyint(1) NOT NULL DEFAULT 0,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL
@@ -97,8 +100,8 @@ CREATE TABLE `candidate_messages` (
 
 CREATE TABLE `certificates` (
   `candidate_id` bigint(20) UNSIGNED NOT NULL,
-  `name` varchar(100) NOT NULL,
-  `image` text NOT NULL
+  `name` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `image` text COLLATE utf8mb4_unicode_ci NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
@@ -109,12 +112,20 @@ CREATE TABLE `certificates` (
 
 CREATE TABLE `educations` (
   `candidate_id` bigint(20) UNSIGNED NOT NULL,
-  `school` varchar(100) NOT NULL,
-  `major` varchar(100) NOT NULL,
+  `school` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `major` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
   `start_date` date NOT NULL,
   `end_date` date NOT NULL,
-  `description` text NOT NULL
+  `description` text COLLATE utf8mb4_unicode_ci NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `educations`
+--
+
+INSERT INTO `educations` (`candidate_id`, `school`, `major`, `start_date`, `end_date`, `description`) VALUES
+(18, 'dsaasd', 'ádasd', '2024-03-14', '2024-03-23', 'ádasd'),
+(20, 'tin hoc', 'cntt', '2024-02-29', '2024-03-23', 'abcd...');
 
 -- --------------------------------------------------------
 
@@ -125,16 +136,16 @@ CREATE TABLE `educations` (
 CREATE TABLE `employers` (
   `id` bigint(20) UNSIGNED NOT NULL,
   `user_id` bigint(20) UNSIGNED NOT NULL,
-  `name` varchar(100) NOT NULL,
-  `address` varchar(255) NOT NULL,
+  `name` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `address` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
   `min_employees` int(10) UNSIGNED DEFAULT NULL,
   `max_employees` int(10) UNSIGNED DEFAULT NULL,
-  `contact_name` varchar(60) DEFAULT NULL,
-  `phone` varchar(15) DEFAULT NULL,
-  `website` varchar(255) DEFAULT NULL,
-  `description` longtext DEFAULT NULL,
-  `logo` text NOT NULL,
-  `image` text DEFAULT NULL,
+  `contact_name` varchar(60) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `phone` varchar(15) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `website` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `description` longtext COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `logo` text COLLATE utf8mb4_unicode_ci NOT NULL,
+  `image` text COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `is_hot` tinyint(1) NOT NULL,
   `is_active` tinyint(1) NOT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
@@ -194,11 +205,11 @@ INSERT INTO `employer_location` (`employer_id`, `location_id`) VALUES
 CREATE TABLE `experiences` (
   `candidate_id` bigint(20) UNSIGNED NOT NULL,
   `jtype_id` bigint(20) UNSIGNED NOT NULL,
-  `name` varchar(100) NOT NULL,
-  `company` varchar(100) NOT NULL,
+  `name` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `company` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
   `start_date` date NOT NULL,
   `end_date` date NOT NULL,
-  `description` text NOT NULL
+  `description` text COLLATE utf8mb4_unicode_ci NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
@@ -209,11 +220,11 @@ CREATE TABLE `experiences` (
 
 CREATE TABLE `failed_jobs` (
   `id` bigint(20) UNSIGNED NOT NULL,
-  `uuid` varchar(255) NOT NULL,
-  `connection` text NOT NULL,
-  `queue` text NOT NULL,
-  `payload` longtext NOT NULL,
-  `exception` longtext NOT NULL,
+  `uuid` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `connection` text COLLATE utf8mb4_unicode_ci NOT NULL,
+  `queue` text COLLATE utf8mb4_unicode_ci NOT NULL,
+  `payload` longtext COLLATE utf8mb4_unicode_ci NOT NULL,
+  `exception` longtext COLLATE utf8mb4_unicode_ci NOT NULL,
   `failed_at` timestamp NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -225,7 +236,7 @@ CREATE TABLE `failed_jobs` (
 
 CREATE TABLE `industries` (
   `id` bigint(20) UNSIGNED NOT NULL,
-  `name` varchar(60) NOT NULL
+  `name` varchar(60) COLLATE utf8mb4_unicode_ci NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
@@ -258,7 +269,7 @@ INSERT INTO `industries` (`id`, `name`) VALUES
 
 CREATE TABLE `jlevels` (
   `id` bigint(20) UNSIGNED NOT NULL,
-  `name` varchar(60) NOT NULL
+  `name` varchar(60) COLLATE utf8mb4_unicode_ci NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
@@ -266,12 +277,20 @@ CREATE TABLE `jlevels` (
 --
 
 INSERT INTO `jlevels` (`id`, `name`) VALUES
-(1, 'Thực tập sinh'),
-(2, 'Nhân viên'),
-(3, 'Trưởng nhóm/Giám sát'),
-(4, 'Quản lý'),
-(5, 'Quản lý cấp cao'),
-(6, 'Điều hành cấp cao');
+(1, 'Thực tập sinh (Intern)'),
+(2, 'Nhân viên (Junior / 1 - 2 năm KN)'),
+(3, 'Trưởng nhóm / Giám sát (Team Leader / Supervisor)'),
+(4, 'Trưởng phòng / Quản lý (Manager)'),
+(5, 'Quản lý cấp cao / Giám đốc chi nhánh (Senior Manager)'),
+(6, 'Điều hành cấp cao (C-Level: CEO / CTO / CFO / CMO)'),
+(7, 'Mới tốt nghiệp / Chưa có kinh nghiệm (Fresher)'),
+(8, 'Nhân viên có kinh nghiệm (Middle / 2 - 4 năm KN)'),
+(9, 'Chuyên viên cao cấp (Senior / 5+ năm KN)'),
+(10, 'Chuyên gia / Trưởng kỹ thuật (Lead / Specialist / Architect)'),
+(11, 'Giám đốc chuyên môn / Giám đốc khối (Director / Head of Department)'),
+(12, 'Phó Tổng Giám đốc (Vice President - VP)'),
+(13, 'Cố vấn cấp cao / Chuyên gia tư vấn (Senior Advisor / Consultant)')
+ON DUPLICATE KEY UPDATE `name`=VALUES(`name`);
 
 -- --------------------------------------------------------
 
@@ -284,14 +303,14 @@ CREATE TABLE `jobs` (
   `employer_id` bigint(20) UNSIGNED NOT NULL,
   `jtype_id` bigint(20) UNSIGNED NOT NULL,
   `jlevel_id` bigint(20) UNSIGNED NOT NULL,
-  `jname` varchar(150) NOT NULL,
-  `address` text NOT NULL,
+  `jname` varchar(150) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `address` text COLLATE utf8mb4_unicode_ci NOT NULL,
   `amount` int(10) UNSIGNED DEFAULT NULL,
   `min_salary` int(10) UNSIGNED DEFAULT NULL,
   `max_salary` int(10) UNSIGNED DEFAULT NULL,
   `yoe` tinyint(3) UNSIGNED DEFAULT NULL,
   `gender` tinyint(3) UNSIGNED DEFAULT NULL,
-  `description` longtext NOT NULL,
+  `description` longtext COLLATE utf8mb4_unicode_ci NOT NULL,
   `expire_at` date NOT NULL,
   `is_hot` tinyint(1) NOT NULL DEFAULT 0,
   `is_active` tinyint(1) NOT NULL DEFAULT 1,
@@ -304,11 +323,11 @@ CREATE TABLE `jobs` (
 --
 
 INSERT INTO `jobs` (`id`, `employer_id`, `jtype_id`, `jlevel_id`, `jname`, `address`, `amount`, `min_salary`, `max_salary`, `yoe`, `gender`, `description`, `expire_at`, `is_hot`, `is_active`, `created_at`, `updated_at`) VALUES
-(1, 5, 1, 4, 'Project Manager', 'Số 6 Quang Trung, phường Trần Hưng Đạo, Quận Hoàn Kiếm, Thành phố Hà Nội', 5, NULL, NULL, 8, NULL, '\n                MÔ TẢ CÔNG VIỆC\n                Job Purpose\n\n                - The job holder leads portfolio management by providing support in planning, coordination of financial objectives and deliverables for the portfolio of both traditional projects/initiatives implemented through Waterfall methodology and customer journey digitization initiatives implemented through Agile methodology.\n\n                - The job holder collaborates with cross-functional teams within the Transformation Office and other divisions in the bank to ensure operational consistency across bank-wide initiatives in tracking and governing progress, managing resources and communicating with stakeholders.\n\n                Key Accountabilities (1)\n\n                A. Operations Support and Governance\n\n                - Design the operational process across the initiative lifecycle to ensure standartized approach across all type of initiatives/projects.\n\n                - Update operational processes on a regular basis and facilitate the set up of new initiatives and tribes in accordance with required standards.\n\n                - Support the development of tools/templates and guide initiative teams on how to fill in and update initiative progress on the tools/templates created.\n\n                - Apply and maintain tools/templates used to track and report across the portfolio of transformation initiatives (Foundational and Agile), define monitoring tools/templates and customize as needed.\n\n                - Provide logistics support for Head of IPMO and the team, CEO workshops, governance meetings, and be the contact point for building the Agile working environment for the Transformation Office.\n\n                - Consolidate and prepare progress reports for STEERCO, TECO, BOM, BOD leadership committees timely and accurately.\n\n                Key Accountabilities (2)\n\n                B. Resource Management\n\n                - Collaborate with stakeholders in Business Units / Divisions to identify high level resource planning requirements to ensure optimal resource utilization.\n\n                - Track and control resource usage efficiency to ensure sufficiency for all units in the Transformation Office and for bank-wide initiatives within approved plan.\n\n                Key Accountabilities (3)\n\n                C. Portfolio Management\n\n                - Work with transformation initiative leads and teams to understand progress of their assigned portfolio and track the accuracy of inputs for tools.\n\n                - Work with initiative leads to change initiative status and solve problems as required, report key challenges, track progress, recognize financial values and manage use of monitoring tools.\n\n                - Proactively guide initiative teams, Business Units and Divisions for effective cross-functional collaboration.\n\n                - Control quality and compliance of initiatives with required standards.\n\n                - Escalate issues or risks of potential impact on performance via portfolio reporting to Sponsors / STEERCO / TECO committees to facilitate the decision making process.\n\n                - Support the iPMO Lead in developing Early Warning System (EWS).\n\n                YÊU CẦU CÔNG VIỆC\n                Success Profile - Qualification and Experiences\n\n                -  At least 8 years of project or program management experience in Waterfall or Agile methodologies\n\n                -  Project or program management experience in a bank or technology organization including banking product development, performance management, IT project implementation\n\n                -  Demonstrated experience working in a transformation office to drive a large organization-wide transformation program\n\n                -  Strong experience in performance tracking and management including operating rhythm of performance reviews\n\n                -  Strong knowledge and experience in blending traditional project management principles and practices with an Agile development approach in the right proportions to fit large, complex, mission-critical, enterprise-level projects\n\n                -  Bachelor’s or Master&#039;s degree in Technology, Business, Banking and Finance or relevant discipline\n\n                -  Project management certification in PMP, PgMP will be advantageous', '2023-08-31', 1, 1, '2023-07-20 02:05:00', NULL),
-(2, 5, 1, 2, 'Digital Customer Experience Advisor', 'Số 23 Lê Duẩn, phường Bến Nghé, Quận 1, Thành phố Hồ Chí Minh', 5, 14, 17, NULL, NULL, '\n                MÔ TẢ CÔNG VIỆC\n                Responsibilities include but are not limited to:\n                - Advise customers on financial services (bond, fund, stock and TCBS particular products).\n                - Build and implement campaigns (loyalty, minigames…) to have a flexible approach to customer needs.\n                - Analyze, propose, implement and optimize the customer journey\n                - Handle and solve all customer requests, complains via phones, livechat, facebook, face to face ...\n                - Create and maintain the knowledge base on TCBS website, iWealth Club (video, infographic, gif, story...)\n                - Research customer pain points and propose innovative solutions, translating and teaching AI chatbot\n                - Generate related power BI reports\n\n                YÊU CẦU CÔNG VIỆC\n                - University degree or above at top 1 Vietnam University (foreign trade, banking, economics).\n                - IT savvy (Python, Power BI, Data Analyst...), design motion graphics, infographic, create video.\n                - Ielts above 6.0.\n                - Patience and problem-solving ability.\n                - Customer-oriented attitude.\n                - Outstanding communication skills.', '2023-08-20', 0, 1, '2023-07-19 02:05:00', NULL),
+(1, 5, 1, 4, 'Project Manager', 'Số 6 Quang Trung, phường Trần Hưng Đạo, Quận Hoàn Kiếm, Thành phố Hà Nội', 5, NULL, NULL, 8, NULL, '\n                MÔ TẢ CÔNG VIỆC\n                Job Purpose\n\n                - The job holder leads portfolio management by providing support in planning, coordination of financial objectives and deliverables for the portfolio of both traditional projects/initiatives implemented through Waterfall methodology and customer journey digitization initiatives implemented through Agile methodology.\n\n                - The job holder collaborates with cross-functional teams within the Transformation Office and other divisions in the bank to ensure operational consistency across bank-wide initiatives in tracking and governing progress, managing resources and communicating with stakeholders.\n\n                Key Accountabilities (1)\n\n                A. Operations Support and Governance\n\n                - Design the operational process across the initiative lifecycle to ensure standartized approach across all type of initiatives/projects.\n\n                - Update operational processes on a regular basis and facilitate the set up of new initiatives and tribes in accordance with required standards.\n\n                - Support the development of tools/templates and guide initiative teams on how to fill in and update initiative progress on the tools/templates created.\n\n                - Apply and maintain tools/templates used to track and report across the portfolio of transformation initiatives (Foundational and Agile), define monitoring tools/templates and customize as needed.\n\n                - Provide logistics support for Head of IPMO and the team, CEO workshops, governance meetings, and be the contact point for building the Agile working environment for the Transformation Office.\n\n                - Consolidate and prepare progress reports for STEERCO, TECO, BOM, BOD leadership committees timely and accurately.\n\n                Key Accountabilities (2)\n\n                B. Resource Management\n\n                - Collaborate with stakeholders in Business Units / Divisions to identify high level resource planning requirements to ensure optimal resource utilization.\n\n                - Track and control resource usage efficiency to ensure sufficiency for all units in the Transformation Office and for bank-wide initiatives within approved plan.\n\n                Key Accountabilities (3)\n\n                C. Portfolio Management\n\n                - Work with transformation initiative leads and teams to understand progress of their assigned portfolio and track the accuracy of inputs for tools.\n\n                - Work with initiative leads to change initiative status and solve problems as required, report key challenges, track progress, recognize financial values and manage use of monitoring tools.\n\n                - Proactively guide initiative teams, Business Units and Divisions for effective cross-functional collaboration.\n\n                - Control quality and compliance of initiatives with required standards.\n\n                - Escalate issues or risks of potential impact on performance via portfolio reporting to Sponsors / STEERCO / TECO committees to facilitate the decision making process.\n\n                - Support the iPMO Lead in developing Early Warning System (EWS).\n\n                YÊU CẦU CÔNG VIỆC\n                Success Profile - Qualification and Experiences\n\n                -  At least 8 years of project or program management experience in Waterfall or Agile methodologies\n\n                -  Project or program management experience in a bank or technology organization including banking product development, performance management, IT project implementation\n\n                -  Demonstrated experience working in a transformation office to drive a large organization-wide transformation program\n\n                -  Strong experience in performance tracking and management including operating rhythm of performance reviews\n\n                -  Strong knowledge and experience in blending traditional project management principles and practices with an Agile development approach in the right proportions to fit large, complex, mission-critical, enterprise-level projects\n\n                -  Bachelor’s or Master&#039;s degree in Technology, Business, Banking and Finance or relevant discipline\n\n                -  Project management certification in PMP, PgMP will be advantageous', '2024-08-31', 1, 1, '2023-07-20 02:05:00', NULL),
+(2, 5, 1, 2, 'Digital Customer Experience Advisor', 'Số 23 Lê Duẩn, phường Bến Nghé, Quận 1, Thành phố Hồ Chí Minh', 5, 14, 17, NULL, NULL, '\n                MÔ TẢ CÔNG VIỆC\n                Responsibilities include but are not limited to:\n                - Advise customers on financial services (bond, fund, stock and TCBS particular products).\n                - Build and implement campaigns (loyalty, minigames…) to have a flexible approach to customer needs.\n                - Analyze, propose, implement and optimize the customer journey\n                - Handle and solve all customer requests, complains via phones, livechat, facebook, face to face ...\n                - Create and maintain the knowledge base on TCBS website, iWealth Club (video, infographic, gif, story...)\n                - Research customer pain points and propose innovative solutions, translating and teaching AI chatbot\n                - Generate related power BI reports\n\n                YÊU CẦU CÔNG VIỆC\n                - University degree or above at top 1 Vietnam University (foreign trade, banking, economics).\n                - IT savvy (Python, Power BI, Data Analyst...), design motion graphics, infographic, create video.\n                - Ielts above 6.0.\n                - Patience and problem-solving ability.\n                - Customer-oriented attitude.\n                - Outstanding communication skills.', '2024-08-31', 0, 1, '2023-07-19 02:05:00', NULL),
 (3, 5, 1, 2, 'HCM - Senior Angular Developer', 'Số 23 Lê Duẩn, phường Bến Nghé, Quận 1, Thành phố Hồ Chí Minh', 5, NULL, NULL, 5, NULL, '\n                MÔ TẢ CÔNG VIỆC\n                Responsibilities:\n\n                A. Software Development\n\n                - Drive and deliver top quality HTML, CSS, JQuery and JavaScript user interface code on a wide range of interactive web projects.\n\n                -Work closely with UX researchers and UI designers on designing high quality apps.\n\n                - Own the UI code of the digital platform and the architecture of the user experience, leading designers to take the wireframe from development to delivery.\n\n                - Collaborate with back-end developers to troubleshoot and resolve coding issues, improving usability.\n\n                - Ensure that all materials produced are of high quality, accuracy, timeliness and compliance with accessibility standards.\n\n                - Maintain graphic and branding standards throughout the product&#039;s look and feel.\n\n                - Actively test and debug the program to ensure stability and accuracy.\n\n                - Develop and maintain user interface code to improve forecasting methods and statistical and analytical models to assist business tribes in their decision making.\n\n                - Build interfaces and user interfaces for the bank&#039;s digital platforms, ensuring a seamless digital interface from the customer&#039;s point of view.\n\n                - Responsible for the user-facing code of the digital platform and the architecture of the user experience, working closely with the designers to take the wireframe from development to delivery\n\n                - Collaborate with back end developers and UI/UX designers to improve usability.\n\n                - Proactively give suggestions and systematized solutions to influence the design of the platform.\n\n                - Responsible for defining the structure and design of web pages, striking a balance between functional and aesthetic design, and ensuring the web design is optimized for mobile pages.\n\n                - Maintain and constantly improve the developed website and optimize the application for smooth use of the application.\n\n                B. Software Documentation\n\n                - Instruct tribe and team members to translate business requirements into technical design documents.\n\n                - Actively review and foster discussions with team members on functional requirements documents to build and improve TCB&#039;s digital products&quot;\n\n                - Work closely with tribe and squad members to translate business requirements into technical design documents.\n\n                - Review and execute requirements documents by coding flowcharts, layouts, diagrams, charts, code annotations, and instructions for the program.&quot;\n\n                YÊU CẦU CÔNG VIỆC\n                Requirements:\n\n                - Bachelor&#039;s Degree in Computer Science, Software Engineering or Information Technology\n\n                Work Experience\n\n                - At least 5 years of front-end experience developing in HTML/CSS/JavaScript and Angular 8+\n\n                - Experience with tools that leverage UI/UX design and implementation such as Bootstrap\n\n                - Experience working in a source control environment such as GIT or TFVC\n\n                - Experience in the full development lifecycle from requirements analysis through coding and release\n\n                - Deep experience in developing, testing, documenting, and releasing critical software\n\n                - Solid understanding of API design and implementation\n\n                - Experience with Adobe tools, such as Adobe CS, Adobe Illustrator, Adobe Target, etc, is a big plus\n\n                - Good at English is a plus', '2023-08-21', 1, 1, '2023-07-20 02:05:00', NULL),
 (4, 8, 1, 2, 'Nhân viên thiết kế UIUX (Designer)', 'Tòa Báo Lao động, Số 6, đường Phạm Văn Bạch, Cầu Giấy, Hà Nội', 5, 15, 25, 3, NULL, '\n                MÔ TẢ CÔNG VIỆC\n                1. Tư vấn, tham mưu cho BGĐ TT CNTT về công tác thiết kế đồ họa UX/UI trong phần mềm\n\n                - Nghiên cứu các phương pháp, tiêu chuẩn thiết kế đồ họa mới trên thế giới, áp dụng vào hệ thống các phần mềm tại Tổng Công ty\n\n                .2. Thiết kế đồ họa UX/UI các sản phẩm phần mềm\n\n                Tư vấn, làm rõ các yêu cầu thiết kế đồ họa\n                Thực hiện thiết kế đồ họa\n                Phối hợp với nhóm phát triển sản phẩm đưa thiết kế vào sản phẩm\n                Phối hợp nghiệm thu sản phẩm\n                YÊU CẦU CÔNG VIỆC\n                Tốt nghiệp đại học trở lên ưu tiên chuyên ngành Thiết kế mỹ thuật hoặc thiết kế đồ họa\n                 Tối thiểu 02 năm kinh nghiệm trở lên làm việc trong lĩnh vực thiết kế đồ họa cho phần mềm\n                Ưu tiên: Có kinh nghiệm trong thiết kế đồ họa UI/UX các ứng dụng mobile, web có nhiều người sử dụng\n                Kiến thức về bố cục, nguyên tắc cơ bản đồ họa, kiểu chữ, in ấn và web\n                 Có kiến thức sâu về HTML và CSS\n                 Kiến thức sâu về Adobe PhotoShop, Illustrator, Sketch, InDesign và các phần mềm thiết kế đồ họa khác\n                Danh mục sản phẩm đã thiết kế có chất lượng cao\n                QUYỀN LỢI:\n\n                Quyền lợi\n\n                Gói phụ cấp 48 triệu hàng năm, có phụ cấp ăn trưa điện thoại: 930.000/tháng.\n                Ăn trưa ngay tại công ty\n                Làm việc từ T2-T6 và ngày T7 đầu tiên của tháng.\n                Được ký hợp đồng lao động và tham gia các loại bảo hiểm theo quy định của Nhà nước.\n                Được đào tạo tại công ty hoặc tham gia các khóa đào tạo nâng cao, bổ ích bên ngoài.\n                Cơ hội tham gia nhiều hoạt động văn hóa, thể dục, thể thao, giải trí.\n                Chính sách du lịch, nghỉ dưỡng, khám sức khỏe định kỳ cho CBNV.', '2023-08-22', 0, 1, '2023-07-19 02:05:00', NULL),
-(5, 8, 1, 3, 'Technical Leader', 'Tòa Báo Lao động, Số 6, đường Phạm Văn Bạch, Cầu Giấy, Hà Nội', 5, 32, 60, 5, NULL, '\n                MÔ TẢ CÔNG VIỆC\n                • Quản lý tiến độ làm việc của toàn bộ dự án.\n\n                • Trực tiếp tham gia vào quá trình lập trình phần mềm, tham gia sửa và hoàn thiên, nâng cao chất lượng lập trình (70%)\n                • Phối hợp với các đơn vị nghiệp vụ, báo cáo về tình hình dự án lên các trưởng/phó phòng quản lý trực tiếp, đề xuất các phương án để dự án chạy thông suốt, đảm bảo chất lượng dự án.\n\n                • Lập kế hoạch phát triển dự án, quản trị rủi ro, phân chia công việc, chịu trách nhiệm về dự án trước các đơn vị nghiệp vụ và các hoạt động của dự án.\n                • Thực hiện quản trị dự án, quản lý đầu việc, tiến độ, trạng thái, khối lượng và hiệu suất thực hiện dự án, đánh giá/nhận xét năng lực của thành viên trong dự án.\n                • Nghiên cứu, nghiệm thu và đề xuất thay đổi quy trình sản xuất phần mềm (nếu có).\n\n                YÊU CẦU CÔNG VIỆC\n                • Tốt nghiệp Đại học về chuyên ngành CNTT, Kỹ thuật phần mềm, An toàn thông tin hoặc các ngành có liên quan. Đặc biệt ưu tiên các trường Đại học Bách Khoa, Học viện Công nghệ Bưu chính Viễn thông, Đại học FPT, Đại học Công nghệ - Đại học Quốc gia Hà Nội và các đại học trường top về CNTT.\n                • Có kinh nghiệm ít nhất 02 năm ở vị trí Technical Leader (chính về Java). Ưu tiên các ứng viên có chứng chỉ liên quan tới công nghệ thông tin.\n                • Ưu tiên có kinh nghiệm quản trị các dự án theo nhiều mô hình khác nhau như Agile, Waterfall, PMI.\n                • Thành thạo các công cụ quản trị dự án và kiểm soát rủi ro\n\n                • Bắt buộc: Thành thạo ngôn ngữ lập trình Java và có hiêu biết một chút về các ngôn ngữ khác.\n\n                • Có kiến thức và kinh nghiệm về Solution Architect và Technical Leader\n                • Tư duy logic và tích cực, khả năng giao tiếp tốt, sáng tạo trong công việc\n\n                Quyền lợi\n\n                Thời gian làm việc: 8h00- 17h30 từ thứ 2 tới thứ 6 và một ngày thứ 7 đầu tiên của tháng.\n                Địa điểm làm việc: 219 Trung Kính, Cầu Giấy, Hà Nội.\n                -  Có phụ cấp ăn trưa điện thoại\n\n                - Gói phụ cấp hàng năm tổng 48 triệu/năm\n\n                -  Được ký hợp đồng lao động và tham gia các loại bảo hiểm theo quy định của Nhà nước.\n\n                -  Được đào tạo tại công ty hoặc tham gia các khóa đào tạo nâng cao, bổ ích bên ngoài.\n\n                -  Cơ hội tham gia nhiều hoạt động văn hóa, thể dục, thể thao, giải trí.\n\n                -  Chính sách du lịch, nghỉ dưỡng, khám sức khỏe định kỳ cho CBNV.', '2023-08-20', 1, 1, '2023-07-15 02:05:00', NULL),
+(5, 8, 1, 3, 'Technical Leader', 'Tòa Báo Lao động, Số 6, đường Phạm Văn Bạch, Cầu Giấy, Hà Nội', 5, 32, 60, 5, NULL, '\n                MÔ TẢ CÔNG VIỆC\n                • Quản lý tiến độ làm việc của toàn bộ dự án.\n\n                • Trực tiếp tham gia vào quá trình lập trình phần mềm, tham gia sửa và hoàn thiên, nâng cao chất lượng lập trình (70%)\n                • Phối hợp với các đơn vị nghiệp vụ, báo cáo về tình hình dự án lên các trưởng/phó phòng quản lý trực tiếp, đề xuất các phương án để dự án chạy thông suốt, đảm bảo chất lượng dự án.\n\n                • Lập kế hoạch phát triển dự án, quản trị rủi ro, phân chia công việc, chịu trách nhiệm về dự án trước các đơn vị nghiệp vụ và các hoạt động của dự án.\n                • Thực hiện quản trị dự án, quản lý đầu việc, tiến độ, trạng thái, khối lượng và hiệu suất thực hiện dự án, đánh giá/nhận xét năng lực của thành viên trong dự án.\n                • Nghiên cứu, nghiệm thu và đề xuất thay đổi quy trình sản xuất phần mềm (nếu có).\n\n                YÊU CẦU CÔNG VIỆC\n                • Tốt nghiệp Đại học về chuyên ngành CNTT, Kỹ thuật phần mềm, An toàn thông tin hoặc các ngành có liên quan. Đặc biệt ưu tiên các trường Đại học Bách Khoa, Học viện Công nghệ Bưu chính Viễn thông, Đại học FPT, Đại học Công nghệ - Đại học Quốc gia Hà Nội và các đại học trường top về CNTT.\n                • Có kinh nghiệm ít nhất 02 năm ở vị trí Technical Leader (chính về Java). Ưu tiên các ứng viên có chứng chỉ liên quan tới công nghệ thông tin.\n                • Ưu tiên có kinh nghiệm quản trị các dự án theo nhiều mô hình khác nhau như Agile, Waterfall, PMI.\n                • Thành thạo các công cụ quản trị dự án và kiểm soát rủi ro\n\n                • Bắt buộc: Thành thạo ngôn ngữ lập trình Java và có hiêu biết một chút về các ngôn ngữ khác.\n\n                • Có kiến thức và kinh nghiệm về Solution Architect và Technical Leader\n                • Tư duy logic và tích cực, khả năng giao tiếp tốt, sáng tạo trong công việc\n\n                Quyền lợi\n\n                Thời gian làm việc: 8h00- 17h30 từ thứ 2 tới thứ 6 và một ngày thứ 7 đầu tiên của tháng.\n                Địa điểm làm việc: 219 Trung Kính, Cầu Giấy, Hà Nội.\n                -  Có phụ cấp ăn trưa điện thoại\n\n                - Gói phụ cấp hàng năm tổng 48 triệu/năm\n\n                -  Được ký hợp đồng lao động và tham gia các loại bảo hiểm theo quy định của Nhà nước.\n\n                -  Được đào tạo tại công ty hoặc tham gia các khóa đào tạo nâng cao, bổ ích bên ngoài.\n\n                -  Cơ hội tham gia nhiều hoạt động văn hóa, thể dục, thể thao, giải trí.\n\n                -  Chính sách du lịch, nghỉ dưỡng, khám sức khỏe định kỳ cho CBNV.', '2023-08-20', 1, 0, '2023-07-15 02:05:00', '2024-03-21 11:26:14'),
 (6, 8, 1, 3, 'Trưởng nhóm lập trình java', 'Tòa Báo Lao động, Số 6, đường Phạm Văn Bạch, Cầu Giấy, Hà Nội', 5, 25, 40, 4, NULL, '\n                MÔ TẢ CÔNG VIỆC\n                - Lập trình trong các dự án phần mềm sử dụng ngôn ngữ Java trong tổng công ty, bao gồm các sản phẩm phục vụ quản lý điều hành kinh doanh, quản lý bán hàng, chăm sóc khách hàng và quản trị doanh nghiệp (ERP)\n\n                - Thiết kế tổng thể, thiết kế chi tiết (màn hình, api, cơ sở dữ liệu, luồng dữ liệu...) các module chức năng của phần mềm để đảm bảo các tiêu chức năng và phi chức năng (như đáp ứng hiệu năng, tính mở rộng..)\n\n                - Chịu trách nhiệm triển khai và hỗ trợ sau triển khai các phần mềm. Xử lý phản ánh người dùng cuối và sửa các lỗi về tính năng, hiệu năng, kiến trúc của phần mềm.\n\n                - Quản lý nhóm lập trình của một hoặc nhiều sản phẩm, chịu trách nhiệm giao việc, quản lý tiến độ chất lượng công việc của nhóm, báo cáo lên trưởng phòng hoặc ban giám đốc trung tâm. Đào tạo để nâng cap chất lượng nhóm. Nghiên cứu và phát triển công nghệ mới giúp tăng hiệu suất cho dự án.\n\n                YÊU CẦU CÔNG VIỆC\n                - Tốt nghiệp Đại học trở lên chuyên ngành Công nghệ thông tin, hệ thống thông tin, Khoa học máy hoặc ngành liên quan;\n\n                - Có từ 2 năm kinh nghiệm trở lên với các nền tảng và framework công nghệ Java.\n\n                - Nắm vững các kiến thức cơ bản về lập trình hướng đối tượng, lập trình Java core (multithreading, Collection...)  /Java web (J2EE, ORM, Caching...)\n\n                - Có kinh nghiệm thành thạo sử dụng một trong các framework/stack về java đang triển khai tại TCT như sau:\n\n                - Framework: Spring-boot, Spring MVC, Angular, Các web framework java phổ biến khác\n\n                - Midware: Kafka, Redis, CEP, BPMN engine...\n\n                - Cơ sở dữ liệu: Oracle, Postgresql, MariaDB, NoSQL\n\n                - CI/CD devops: Gitlab, Jenkins,\n\n                Ưu tiên\n\n                - Ứng viên đã có kinh nghiệm tại vị trí tương đương tại các công ty phần mềm lớn (outsourcing hoặc Product)\n\n                - Tham gia các dự án opensource lớn với vai trò contributor.\n\n                - Có chứng chỉ về Java hoặc các framework/platform công nghệ Java.\n\n                - Độ tuổi: Dưới 32\n\n                QUYỀN LỢI:\n\n                - Lương tháng : Upto 40.000.000 đồng/ tháng\n\n                - Có phụ cấp ăn trưa điện thoại + Thưởng tháng lương T13\n\n                - Thưởng các ngày lễ tết: 48.000.000TR/năm\n\n                - Nghỉ phép 15 ngày/năm\n\n                - Địa điểm làm việc: 219 Trung Kính, Cầu Giấy, HN\n\n                - Được ký hợp đồng lao động và tham gia các loại bảo hiểm theo quy định của Nhà nước.\n\n                - Được đào tạo tại công ty hoặc tham gia các khóa đào tạo nâng cao, bổ ích bên ngoài.\n\n                - Tham gia nhiều hoạt động văn hóa, thể dục, thể thao, giải trí.\n\n                - Chính sách du lịch, nghỉ dưỡng, khám sức khỏe định kỳ cho CBNV.', '2023-08-21', 0, 1, '2023-07-16 02:05:00', NULL),
 (7, 9, 1, 2, 'Chuyên viên Chính sách & Phát triển nguồn lực', 'Số 02 Tôn Thất Tùng, P. Trung Tự, Q. Đống Đa, Hà Nội', 5, 20, 23, 3, NULL, '\n                MÔ TẢ CÔNG VIỆC\n                Chịu trách nhiệm sửa đổi, bổ sung, cập nhật các tài liệu tổ chức như: Sơ đồ tổ chức, Racis, chức năng nhiệm vụ, mô tả công việc, phân quyền, ủy quyền.\n                Tham gia xây dựng, rà soát sửa đổi, cập nhật các chính sách, văn bản quy định về tổ chức và nhân sự đảm bảo phù hợp với định hướng phát triển của Công ty.\n                Tham gia truyền thông, hướng dẫn, đào tạo, giải đáp thắc mắc cho các đơn vị trong quá trình triển khai, đưa vào áp dụng các chính sách về tổ chức và nhân sự.\n                Phối hợp với các phòng ban xây dựng, cập nhật các chỉ tiêu hiệu quả công việc cho các phòng ban và từng chức danh.\n                Kiểm soát và tổng hợp kết quả đánh giá hiệu quả công việc và tuân thủ phòng nhân sự.\n                Thực hiện báo cáo nhân sự theo yêu cầu.\n                Thực hiện các công việc khác theo yêu cầu.\n                YÊU CẦU CÔNG VIỆC\n                Tốt nghiệp đại học loại Khá trở lên hệ chính quy Đại học Kinh tế quốc dân, Đại học Ngoại thương, Học viện Tài chính, Đại học Luật ngành Quản trị nhân sự/ Kinh tế lao động, Luật kinh tế hoặc các chuyên ngành liên quan.\n                Ưu tiên có các chứng chỉ đào tạo về tuyển dụng, đánh giá nhân sự, quản trị nhân sự.\n                Có tối thiểu 03 năm kinh nghiệm ở vị trí chuyên viên chính hoặc tương đương trong lĩnh vực chuyên môn.\n                Có kinh nghiệm làm việc tại mảng Phát triển tổ chức tại các Công ty/Tập đoàn có quy mô từ 600 nhân sự trở lên.\n                Kỹ năng giao tiếp, làm việc độc lập và làm việc nhóm tốt.\n                Tư duy logic, kỹ năng phân tích và tổng hợp tốt.\n                Chủ động, sáng tạo, chịu được áp lực cao trong công việc.\n                Có khả năng đọc hiểu tốt các tài liệu bằng Tiếng Anh; Thành thạo tin học văn phòng, sử dụng phần mềm Quản trị nhân sự thành thạo.', '2023-08-22', 1, 1, '2023-07-22 02:05:00', NULL),
 (8, 9, 1, 2, 'Công Nhân Lắp Đặt Cửa tại HCM và các tỉnh', ' 948 Hương Lộ 2, Bình Trị Đông A, Bình Tân, Hồ Chí Minh', 5, 9, 15, 0, NULL, '\n                MÔ TẢ CÔNG VIỆC\n                Công việc chính:\n\n                - Nhận cửa tại công trình; Tiến hành lắp đặt các sản phẩm cửa cho khách hàng tại nhà riêng và các dự án\n\n                Quyền lợi:\n\n                - Thu nhập bình quân 9-15 triệu/tháng tùy vào khối lượng và thời gian làm việc\n\n                - Nhiều khoản phụ cấp\n\n                - Cơ hội thăng tiến rộng mở (lên các vị trí Đội phó/đội trưởng)\n\n                - Khám sức khỏe hàng năm\n\n                - Hưởng đầy đủ quyền lợi, chế độ theo Luật lao động và chính sách của Công ty\n\n                YÊU CẦU CÔNG VIỆC\n                - Có xe máy cá nhân\n\n                - Có thể linh động di chuyển theo công trình\n\n                - Sức khỏe tốt\n\n                - Không yêu cầu kinh nghiệm, trình độ', '2023-08-21', 0, 1, '2023-07-20 02:05:00', NULL),
@@ -329,7 +348,9 @@ INSERT INTO `jobs` (`id`, `employer_id`, `jtype_id`, `jlevel_id`, `jname`, `addr
 (23, 16, 1, 2, 'Marketing Executive', 'Số 2 Hồng Hà, Phường 2, Quận Tân Bình, Thành phố Hồ Chí Minh, Việt Nam', 3, NULL, NULL, 8, NULL, '\n                MÔ TẢ CÔNG VIỆC\n                Execute and report on the results of Inbound Marketing activities: SEO, SEM, Social Media, Email Marketing, Landing pages, etc.\n                Plan and organize physical events and virtual events professionally.\n                Brand management, planning and implementing PR activities, building Customer Success, etc\n                Propose new ideas, and regularly update new trends that can be applied in practice.\n                Participate in internal communication activities: Content, Team building, etc.\n                Other tasks assigned by the line manager.\n                YÊU CẦU CÔNG VIỆC\n                Graduated from University majoring in Marketing, Communication, Business Administration or related fields\n                 02+ years of experience in a similar position\n                Ability to write and edit content, redact documents, PR\n                Ability to design basic media publication\n                Language proficiency level of TOEIC &gt; 700\n                Positive, dynamic, creative, progressive and inquisitive attitude\n                Initiative and high responsibility\n                Result-oriented &amp; can-do attitude\n                Demonstrate open mindedness, ability to listen, high sense of curiosity to understand trends and needs\n                Good communication, presentation skills, ability to be MC is an advantage\n                Critical thinking and good problem-solving skills, ability to multitask\n                Adaptable and adept in working in a high-growth environment.\n                COMPANY BENEFITS\n\n                Opportunity to work in global projects of fast-developing companies and be a part of innovation, big SAP projects.\n                13th-month salary.\n                Participating fully in benefits according to regulations and policies of the company.\n                Other company benefits include participating in comprehensive Citek care insurance, annual domestic or international travel, and annual medical examination…\n                Participate in the training program to improve knowledge about SAP ERP, B2B, techniques.\n                Young, dynamic, and friendly working environment.\n                Location\n\n                Ha do Building, floor 9 - 10, 2 Hong Ha Street, Ward 2, Tan Binh District, HCM City.\n                Salary &amp; Benefits\n\n                According to the company&#039;s regulations\n                Working Time\n\n                From Monday to Friday: 8h30 - 17h30 (Lunch Break 12h00 - 13h00 )', '2023-08-19', 1, 1, '2023-07-18 02:05:00', NULL);
 INSERT INTO `jobs` (`id`, `employer_id`, `jtype_id`, `jlevel_id`, `jname`, `address`, `amount`, `min_salary`, `max_salary`, `yoe`, `gender`, `description`, `expire_at`, `is_hot`, `is_active`, `created_at`, `updated_at`) VALUES
 (24, 16, 1, 2, 'Presale ERP Oracle NetSuite', 'Số 2 Hồng Hà, Phường 2, Quận Tân Bình, Thành phố Hồ Chí Minh, Việt Nam', 1, NULL, NULL, 5, NULL, '\n                MÔ TẢ CÔNG VIỆC\n                The opening is for Presales of Oracle NetSuite:\n\n                Research and understand the features and functionalities of Oracle NetSuite products in order to introduce and consult customers.\n                Plan and prepare reports and documents presenting solutions, implementation costs, service quality, and other evaluation criteria.\n                Work and interact with customers to collect information about their needs and requirements, provide appropriate solutions, and advise on the company&#039;s products and services.\n                Advise and answer customers&#039; questions about the company&#039;s products and services.\n                Participate in the negotiation process and persuade customers about the Oracle NetSuite ERP solution and provide technical support to the sales team.\n                Support the implementation team during the ERP project implementation, including providing solutions, proposing improvements, and monitoring the implementation process.\n                Ensure that the solutions implemented meet customer requirements and quality standards.\n                Participate in the analysis of requirements, surveying customer needs, and proposing appropriate solutions for Oracle NetSuite ERP.\n                YÊU CẦU CÔNG VIỆC\n                Citek is looking for talents:\n\n                Senior Business Consultant : At least 5 years of relevant work experience in ERP Consultant (Oracle NetSuite, SAP, B1, Microsoft Dynamic) or a similar field preferred.\n                Bachelor and experience:\n\n                Graduated from university majoring in Finance, Accounting,  Business Administration, Logistic, Information Systems, Business Administration, Economics, International Business.\n                Involved in at least 3 full cycle projects ERP.\n                Working knowledge of integration with other ERP.\n                Strong in the management of ERP Finance, ERP SCM, Integration (ERP &amp; Other system / platform).\n                Able to travel according to job requirements.\n                Have a development orientation and long-term attachment to the ERP industry.\n                Have a development orientation and long-term attachment to the Oracle NetSuite.\n                Skills:\n\n                English: Toeic 650 or Toiec 700\n                Microsoft\n                Communication Skill\n                Time Management\n                Able\n                to work under high pressure\n                COMPANY BENEFITS\n\n                Salary and commission: Negotiable according to capacity and working ability.\n                Opportunity to work in global projects of the fast developing company and being a part of innovation, big Oracle NetSuite projects.\n                Participating fully in benefits according to regulations and policies of the company.\n                Other company benefits such as: participating in comprehensive Citek care insurance, annual domestic or international travel, annual medical examination...\n                Participate in the training program to improve knowledge about Oracle NetSuite, B2B, technique.\n                Young, dynamic, and friendly working environment.\n                Other Information:\n\n                Working time: Mon - Fri (8:30 am - 5:30 pm)\n                Probation: 2 months (full 100% offer)\n                Location\n\n                Ha do Building, floor 9+10, 2 Hong Ha Street, Ward 2, Tan Binh District, HCM City.\n                Salary &amp; Benefits\n\n                According to the company&#039;s regulations\n                Working Time\n\n                From Monday to Friday: 8h30 - 17h30 (Lunch Break 12h00 - 13h00 )', '2023-08-20', 0, 1, '2023-07-19 02:05:00', NULL),
-(25, 10, 3, 1, 'Thực tập sinh Marketing', 'Số 2 Hồng Hà, Phường 2, Quận Tân Bình, Thành phố Hồ Chí Minh, Việt Nam', 4, NULL, NULL, 0, NULL, '\n                MÔ TẢ CÔNG VIỆC\n                Lên ý tưởng, sản xuất và tối ưu nội dung (text, image, video) trên Website và các kênh Social như Facebook, Linkedin, YouTube, TikTok,…\n                Tham gia tổ chức các sự kiện online và offline\n                Đóng góp ý tưởng sáng tạo cho từng chiến dịch Marketing\n                Cập nhật các tin tức về thị trường, xu hướng mới\n                YÊU CẦU CÔNG VIỆC\n                Sinh viên năm cuối/mới tốt nghiệp chuyên ngành Marketing, PR, Ngoại ngữ, Kinh tế, QTKD, Thương mại điện tử,…\n                Thích viết lách, có kiến thức nền tảng về Marketing: SEO, Website, content,…\n                Khả năng giao tiếp và đọc hiểu Anh văn tốt (tối thiểu 550 Toeic)\n                Có khả năng thiết kế và chỉnh sửa video cơ bản, ưu tiên có khả năng thiết kế trên Canva, Ps, Ai\n                Có kinh nghiệm phát triển nội dung trên kênh social và xây dựng cộng đồng là một lợi thế.\n                Năng động, sáng tạo, chủ động học hỏi và cầu tiến.\n                Tinh thần trách nhiệm cao, cẩn thận trong công việc.\n                Yêu thích và có định hướng phát triển lâu dài trong lĩnh vực Marketing\n                Khả năng làm việc nhóm tốt, có khả năng phân tích và phản biện tốt', '2023-08-21', 1, 1, '2023-07-20 02:05:00', NULL);
+(25, 10, 3, 1, 'Thực tập sinh Marketing', 'Số 2 Hồng Hà, Phường 2, Quận Tân Bình, Thành phố Hồ Chí Minh, Việt Nam', 4, NULL, NULL, 0, NULL, '\n                MÔ TẢ CÔNG VIỆC\n                Lên ý tưởng, sản xuất và tối ưu nội dung (text, image, video) trên Website và các kênh Social như Facebook, Linkedin, YouTube, TikTok,…\n                Tham gia tổ chức các sự kiện online và offline\n                Đóng góp ý tưởng sáng tạo cho từng chiến dịch Marketing\n                Cập nhật các tin tức về thị trường, xu hướng mới\n                YÊU CẦU CÔNG VIỆC\n                Sinh viên năm cuối/mới tốt nghiệp chuyên ngành Marketing, PR, Ngoại ngữ, Kinh tế, QTKD, Thương mại điện tử,…\n                Thích viết lách, có kiến thức nền tảng về Marketing: SEO, Website, content,…\n                Khả năng giao tiếp và đọc hiểu Anh văn tốt (tối thiểu 550 Toeic)\n                Có khả năng thiết kế và chỉnh sửa video cơ bản, ưu tiên có khả năng thiết kế trên Canva, Ps, Ai\n                Có kinh nghiệm phát triển nội dung trên kênh social và xây dựng cộng đồng là một lợi thế.\n                Năng động, sáng tạo, chủ động học hỏi và cầu tiến.\n                Tinh thần trách nhiệm cao, cẩn thận trong công việc.\n                Yêu thích và có định hướng phát triển lâu dài trong lĩnh vực Marketing\n                Khả năng làm việc nhóm tốt, có khả năng phân tích và phản biện tốt', '2023-08-21', 1, 1, '2023-07-20 02:05:00', NULL),
+(28, 8, 2, 3, 'vvvvvvvvvvvvvvv', 'tryytr', 3, NULL, NULL, 3, NULL, 'qqq', '2024-04-06', 0, 1, '2024-03-21 09:05:12', '2024-03-21 09:05:12'),
+(29, 8, 2, 4, 'demo them viec', 'abcd....', 3, NULL, NULL, 3, NULL, 'abcd', '2024-03-30', 0, 1, '2024-03-21 11:26:04', '2024-03-21 11:26:04');
 
 -- --------------------------------------------------------
 
@@ -340,11 +361,23 @@ INSERT INTO `jobs` (`id`, `employer_id`, `jtype_id`, `jlevel_id`, `jname`, `addr
 CREATE TABLE `job_applying` (
   `job_id` bigint(20) UNSIGNED NOT NULL,
   `candidate_id` bigint(20) UNSIGNED NOT NULL,
-  `cv_link` text DEFAULT NULL,
+  `cv_link` text COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `status` tinyint(3) UNSIGNED NOT NULL DEFAULT 0,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `job_applying`
+--
+
+INSERT INTO `job_applying` (`job_id`, `candidate_id`, `cv_link`, `status`, `created_at`, `updated_at`) VALUES
+(1, 18, 'http://localhost:8000/storage/cv_images/cand18_Screenshot 2024-03-20 101748.png', 0, '2024-03-20 15:41:00', NULL),
+(1, 19, 'http://localhost:8000/storage/cv_images/cand19_jpg.png', 0, '2024-03-21 09:16:57', NULL),
+(1, 20, 'http://localhost:8000/storage/cv_images/cand20_hoso1.jpg', 0, '2024-03-21 11:22:54', NULL),
+(2, 18, 'http://localhost:8000/storage/cv_images/cand18_Screenshot 2024-03-20 101748.png', 0, '2024-03-20 15:57:05', NULL),
+(25, 20, 'http://localhost:8000/storage/cv_images/cand20_hoso1.jpg', 0, '2024-03-21 11:23:45', NULL),
+(28, 19, 'http://localhost:8000/storage/cv_images/cand19_cand18_Screenshot 2024-03-20 101748.png', 0, '2024-03-21 09:14:52', NULL);
 
 -- --------------------------------------------------------
 
@@ -414,7 +447,11 @@ INSERT INTO `job_industry` (`job_id`, `industry_id`) VALUES
 (24, 2),
 (24, 11),
 (24, 16),
-(25, 14);
+(25, 14),
+(26, 2),
+(27, 4),
+(28, 2),
+(29, 2);
 
 -- --------------------------------------------------------
 
@@ -458,7 +495,11 @@ INSERT INTO `job_location` (`job_id`, `location_id`) VALUES
 (22, 29),
 (23, 29),
 (24, 29),
-(25, 29);
+(25, 29),
+(26, 3),
+(27, 2),
+(28, 2),
+(29, 4);
 
 -- --------------------------------------------------------
 
@@ -490,7 +531,7 @@ CREATE TABLE `job_tag` (
 
 CREATE TABLE `jskills` (
   `id` bigint(20) UNSIGNED NOT NULL,
-  `name` varchar(100) NOT NULL
+  `name` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
@@ -501,7 +542,7 @@ CREATE TABLE `jskills` (
 
 CREATE TABLE `jtags` (
   `id` bigint(20) UNSIGNED NOT NULL,
-  `name` varchar(100) NOT NULL
+  `name` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
@@ -512,7 +553,7 @@ CREATE TABLE `jtags` (
 
 CREATE TABLE `jtypes` (
   `id` bigint(20) UNSIGNED NOT NULL,
-  `name` varchar(60) NOT NULL
+  `name` varchar(60) COLLATE utf8mb4_unicode_ci NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
@@ -520,9 +561,16 @@ CREATE TABLE `jtypes` (
 --
 
 INSERT INTO `jtypes` (`id`, `name`) VALUES
-(1, 'Nhân viên chính thức'),
-(2, 'Tạm thời / Dự án'),
-(3, 'Thực tập');
+(1, 'Toàn thời gian (Chính thức)'),
+(2, 'Hợp đồng / Dự án (Contract)'),
+(3, 'Thực tập sinh (Internship)'),
+(4, 'Bán thời gian (Part-time)'),
+(5, 'Làm việc từ xa (Remote / Work from home)'),
+(6, 'Linh hoạt (Hybrid - Văn phòng & Từ xa)'),
+(7, 'Cộng tác viên (Freelance / Collaborator)'),
+(8, 'Thời vụ / Làm việc theo ca (Shift work)'),
+(9, 'Việc làm theo giờ (Hourly job)')
+ON DUPLICATE KEY UPDATE `name`=VALUES(`name`);
 
 -- --------------------------------------------------------
 
@@ -532,7 +580,7 @@ INSERT INTO `jtypes` (`id`, `name`) VALUES
 
 CREATE TABLE `locations` (
   `id` bigint(20) UNSIGNED NOT NULL,
-  `name` varchar(60) NOT NULL
+  `name` varchar(60) COLLATE utf8mb4_unicode_ci NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
@@ -612,7 +660,7 @@ INSERT INTO `locations` (`id`, `name`) VALUES
 
 CREATE TABLE `migrations` (
   `id` int(10) UNSIGNED NOT NULL,
-  `migration` varchar(255) NOT NULL,
+  `migration` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
   `batch` int(11) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -648,7 +696,23 @@ INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES
 (25, '2023_06_01_031704_create-job-industry-table', 1),
 (26, '2023_06_02_013037_create-job-location-table', 1),
 (27, '2023_07_14_082259_create_candidate_messages_table', 1),
-(28, '2023_07_18_155830_create-saved-jobs-table', 1);
+(28, '2023_07_18_155830_create-saved-jobs-table', 1),
+(29, '2024_01_05_154802_create_others_table', 2),
+(30, '2024_01_05_155307_create_resumes_table', 2);
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `others`
+--
+
+CREATE TABLE `others` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `candidate_id` bigint(20) UNSIGNED NOT NULL,
+  `resume_id` bigint(20) UNSIGNED DEFAULT NULL,
+  `name` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `description` text COLLATE utf8mb4_unicode_ci DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
@@ -657,8 +721,8 @@ INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES
 --
 
 CREATE TABLE `password_reset_tokens` (
-  `email` varchar(255) NOT NULL,
-  `token` varchar(255) NOT NULL,
+  `email` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `token` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
   `created_at` timestamp NULL DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -670,11 +734,11 @@ CREATE TABLE `password_reset_tokens` (
 
 CREATE TABLE `personal_access_tokens` (
   `id` bigint(20) UNSIGNED NOT NULL,
-  `tokenable_type` varchar(255) NOT NULL,
+  `tokenable_type` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
   `tokenable_id` bigint(20) UNSIGNED NOT NULL,
-  `name` varchar(255) NOT NULL,
-  `token` varchar(64) NOT NULL,
-  `abilities` text DEFAULT NULL,
+  `name` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `token` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `abilities` text COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `last_used_at` timestamp NULL DEFAULT NULL,
   `expires_at` timestamp NULL DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
@@ -689,8 +753,8 @@ CREATE TABLE `personal_access_tokens` (
 
 CREATE TABLE `prizes` (
   `candidate_id` bigint(20) UNSIGNED NOT NULL,
-  `name` varchar(100) NOT NULL,
-  `image` text NOT NULL,
+  `name` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `image` text COLLATE utf8mb4_unicode_ci NOT NULL,
   `received_date` date NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -702,15 +766,70 @@ CREATE TABLE `prizes` (
 
 CREATE TABLE `projects` (
   `candidate_id` bigint(20) UNSIGNED NOT NULL,
-  `name` varchar(100) NOT NULL,
-  `prj_type` varchar(60) NOT NULL,
-  `role` varchar(100) NOT NULL,
-  `technologies` varchar(255) NOT NULL,
+  `name` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `prj_type` varchar(60) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `role` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `technologies` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
   `start_date` date NOT NULL,
   `end_date` date NOT NULL,
-  `description` text NOT NULL,
-  `link` text NOT NULL
+  `description` text COLLATE utf8mb4_unicode_ci NOT NULL,
+  `link` text COLLATE utf8mb4_unicode_ci NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `projects`
+--
+
+INSERT INTO `projects` (`candidate_id`, `name`, `prj_type`, `role`, `technologies`, `start_date`, `end_date`, `description`, `link`) VALUES
+(20, 'project', 'nhóm', 'admin', 'php', '2024-03-15', '2024-03-22', 'abcd.......', 'https://www.youtube.com/watch?v=iNXUxqy1svM&t=11s');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `resumes`
+--
+
+CREATE TABLE `resumes` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `candidate_id` bigint(20) UNSIGNED NOT NULL,
+  `title` varchar(60) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `fullname` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `gender` tinyint(3) UNSIGNED DEFAULT NULL,
+  `dob` date DEFAULT NULL,
+  `phone` char(10) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `email` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `address` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `link` text COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `avatar` text COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `objective` text COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `personalTitle` varchar(60) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `objectiveTitle` varchar(60) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `educationTitle` varchar(60) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `experienceTitle` varchar(60) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `projectTitle` varchar(60) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `skillTitle` varchar(60) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `certificateTitle` varchar(60) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `prizeTitle` varchar(60) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `activityTitle` varchar(60) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `cv_link` text COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `parts_order` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`parts_order`)),
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `resumes`
+--
+
+INSERT INTO `resumes` (`id`, `candidate_id`, `title`, `fullname`, `gender`, `dob`, `phone`, `email`, `address`, `link`, `avatar`, `objective`, `personalTitle`, `objectiveTitle`, `educationTitle`, `experienceTitle`, `projectTitle`, `skillTitle`, `certificateTitle`, `prizeTitle`, `activityTitle`, `cv_link`, `parts_order`, `created_at`, `updated_at`) VALUES
+(1, 18, 'hhhh', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'đâs', 'Thông tin cá nhân', 'Mục tiêu nghề nghiệp', 'Học vấn', 'Kinh nghiệm làm việc', 'Dự án', 'Các kỹ năng', 'Chứng chỉ', 'Giải thưởng', 'Hoạt động', NULL, '[\"personal\",\"objective\",\"skill\",\"certificate\",\"prize\",\"other\",\"education\",\"experience\",\"project\",\"activity\"]', '2024-03-20 15:23:23', '2024-03-20 15:23:23'),
+(2, 18, 'hhhh', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'đâs', 'Thông tin cá nhân', 'Mục tiêu nghề nghiệp', 'Học vấn', 'Kinh nghiệm làm việc', 'Dự án', 'Các kỹ năng', 'Chứng chỉ', 'Giải thưởng', 'Hoạt động', NULL, '[\"personal\",\"objective\",\"skill\",\"certificate\",\"prize\",\"other\",\"education\",\"experience\",\"project\",\"activity\"]', '2024-03-20 15:23:31', '2024-03-20 15:23:31'),
+(3, 18, 'hhhh', 'gdfgdf', NULL, '2000-01-01', '0987654321', 'gg@gmail.com', 'â', 'â', NULL, 'đâs', 'Thông tin cá nhân', 'Mục tiêu nghề nghiệp', 'Học vấn', 'Kinh nghiệm làm việc', 'Dự án', 'Các kỹ năng', 'Chứng chỉ', 'Giải thưởng', 'Hoạt động', NULL, '[\"personal\",\"objective\",\"skill\",\"certificate\",\"prize\",\"other\",\"education\",\"experience\",\"project\",\"activity\"]', '2024-03-20 15:24:40', '2024-03-20 15:24:40'),
+(4, 18, 'hhhh', 'gdfgdf', NULL, '2000-01-01', '0987654321', 'gg@gmail.com', 'â', 'â', NULL, 'đâs', 'Thông tin cá nhân', 'Mục tiêu nghề ncfghiệp', 'Học vấn', 'Kinh nghiệm làm việc', 'Dự án', 'Các kỹ năng', 'Chứng chỉ', 'Giải thưởng', 'Hoạt động', NULL, '[\"personal\",\"objective\",\"skill\",\"certificate\",\"prize\",\"other\",\"education\",\"experience\",\"project\",\"activity\"]', '2024-03-20 15:25:04', '2024-03-20 15:25:04'),
+(5, 18, 'uuuu', 'kkk nnnnnn', NULL, '2024-03-13', '0364877525', 'dothanhnhan20k@gmail.com', 'uuuu ggg', 'https://www.youtube.com/watch?v=iNXUxqy1svM&t=11s', 'http://localhost:8000/storage/avatar_images/avatar_candidate__18', 'fsdfsdf', 'Thông tin cá nhân', 'Mục tiêu nghề nghiệp', 'Học vấn', 'Kinh nghiệm làm việc', 'Dự án', 'Các kỹ năng', 'Chứng chỉ', 'Giải thưởng', 'Hoạt động', NULL, '[\"personal\",\"objective\",\"skill\",\"certificate\",\"prize\",\"other\",\"education\",\"experience\",\"project\",\"activity\"]', '2024-03-20 15:49:42', '2024-03-20 15:49:42'),
+(6, 19, 'tttt', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'Thông tin cá nhân', 'Mục tiêu nghề nghiệp', 'Học vấn', 'Kinh nghiệm làm việc', 'Dự án', 'Các kỹ năng', 'Chứng chỉ', 'Giải thưởng', 'Hoạt động', NULL, '[\"personal\",\"objective\",\"skill\",\"certificate\",\"prize\",\"other\",\"education\",\"experience\",\"project\",\"activity\"]', '2024-03-21 09:13:59', '2024-03-21 09:13:59'),
+(7, 19, 'ttttt', 'kkk demo2', NULL, '2024-03-02', '0364877525', 'dothanhnhan20k@gmail.com', 'uuuu ggg', 'https://www.youtube.com/watch?v=iNXUxqy1svM&t=11s', 'http://localhost:8000/storage/avatar_images/avatar_candidate__19', 'axxxxxxxxxxxxx', 'Thông tin cá nhân', 'Mục tiêu nghề nghiệp', 'Học vấn', 'Kinh nghiệm làm việc', 'Dự án', 'Các kỹ năng', 'Chứng chỉ', 'Giải thưởng', 'Hoạt động', NULL, '[\"personal\",\"objective\",\"skill\",\"certificate\",\"prize\",\"other\",\"education\",\"experience\",\"project\",\"activity\"]', '2024-03-21 09:14:15', '2024-03-21 09:14:15'),
+(8, 20, 'hoso1', 'demoweb demoweb', NULL, '2024-03-15', '0987666642', 'demoweb@gmail.com', 'khu pho 3 an phu quan 2', 'https://www.youtube.com/watch?v=iNXUxqy1svM&t=11s', 'http://localhost:8000/storage/avatar_images/avatar_candidate__20', 'abcdef...................', 'Thông tin cá nhân', 'Mục tiêu nghề nghiệp', 'Học vấn', 'Kinh nghiệm làm việc', 'Dự án', 'Các kỹ năng', 'Chứng chỉ', 'Giải thưởng', 'Hoạt động', NULL, '[\"personal\",\"objective\",\"skill\",\"certificate\",\"prize\",\"other\",\"education\",\"experience\",\"project\",\"activity\"]', '2024-03-21 11:21:45', '2024-03-21 11:21:45');
 
 -- --------------------------------------------------------
 
@@ -723,6 +842,15 @@ CREATE TABLE `saved_jobs` (
   `job_id` bigint(20) UNSIGNED NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+--
+-- Dumping data for table `saved_jobs`
+--
+
+INSERT INTO `saved_jobs` (`candidate_id`, `job_id`) VALUES
+(19, 28),
+(20, 1),
+(20, 4);
+
 -- --------------------------------------------------------
 
 --
@@ -731,7 +859,7 @@ CREATE TABLE `saved_jobs` (
 
 CREATE TABLE `skills` (
   `candidate_id` bigint(20) UNSIGNED NOT NULL,
-  `name` varchar(100) NOT NULL,
+  `name` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
   `proficiency` tinyint(3) UNSIGNED NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -743,10 +871,10 @@ CREATE TABLE `skills` (
 
 CREATE TABLE `users` (
   `id` bigint(20) UNSIGNED NOT NULL,
-  `email` varchar(255) NOT NULL,
+  `email` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
   `email_verified_at` timestamp NULL DEFAULT NULL,
-  `password` varchar(255) NOT NULL,
-  `remember_token` varchar(100) DEFAULT NULL,
+  `password` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `remember_token` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `role` tinyint(3) UNSIGNED NOT NULL,
   `is_active` tinyint(1) NOT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
@@ -758,12 +886,12 @@ CREATE TABLE `users` (
 --
 
 INSERT INTO `users` (`id`, `email`, `email_verified_at`, `password`, `remember_token`, `role`, `is_active`, `created_at`, `updated_at`) VALUES
-(1, 'phu@gmail.com', NULL, '$2y$10$hBCfN8ryIeNWvmtd03hNo.cvaTjpwJHIkPaVZFDGPXAq31eE63lUe', NULL, 1, 1, NULL, NULL),
-(2, 'thoa@gmail.com', NULL, '$2y$10$6Y.hW8hUMlMvSIh8cpHxReCkQohOXhbQc89Ukx0p4.eMcMIrjB0hu', NULL, 1, 1, NULL, NULL),
+(1, 'phu@gmail.com', NULL, '$2y$10$E9x/ItzPtu29nwtIfH9Gue.ghIfaq6QW1lwczr5ryT4giwr0Rg4ky', NULL, 1, 1, NULL, NULL),
+(2, 'thoa@gmail.com', NULL, '$2y$10$E9x/ItzPtu29nwtIfH9Gue.ghIfaq6QW1lwczr5ryT4giwr0Rg4ky', NULL, 1, 1, NULL, NULL),
 (3, 'diep@gmail.com', NULL, '$2y$10$tltltbVBlcbPM16B1UaxZuy9P43cfZdPI86x2/juj0C5VmwRmMFOa', NULL, 1, 1, NULL, NULL),
 (4, 'phong@gmail.com', NULL, '$2y$10$v7F014VDFbNh6mYzZhamb.3Hg00pBt0HPauj4sEp/acRpcac3PEVG', NULL, 1, 1, NULL, NULL),
-(5, 'huy@gmail.com', NULL, '$2y$10$53iTiLh.nEWWS/mdBt6cIuTMNyzcIlF0KoVfChXBNFGFHJHDbATPK', NULL, 2, 1, NULL, NULL),
-(6, 'ngoc@gmail.com', NULL, '$2y$10$ixEozcXfMdkPhA6uyqpHBOia53Prk7h.Xy2rhIfTWNR0nHw/XM612', NULL, 0, 1, NULL, NULL),
+(5, 'huy@gmail.com', NULL, '$2y$10$E9x/ItzPtu29nwtIfH9Gue.ghIfaq6QW1lwczr5ryT4giwr0Rg4ky', NULL, 2, 1, NULL, NULL),
+(6, 'ngoc@gmail.com', NULL, '$2y$10$YEm8I6c5vifxm59WJBjR1eNjobhuwXMsxwclfrjbXcDUI2DCGYPfy', NULL, 0, 1, NULL, NULL),
 (7, 'company1@gmail.com', NULL, '$2y$10$xqQKp0aaLiGVNUQs1GDQaOyLyHC9y9.mSQRWXzkMOCn6XjoHVbcv6', NULL, 2, 1, NULL, NULL),
 (8, 'company2@gmail.com', NULL, '$2y$10$YEm8I6c5vifxm59WJBjR1eNjobhuwXMsxwclfrjbXcDUI2DCGYPfy', NULL, 2, 1, NULL, NULL),
 (9, 'company3@gmail.com', NULL, '$2y$10$f59KwyAQGj.T7U9DQeKbuOkx2kpyGNPI4x/rCl6P6kIAFLzSFQ8jW', NULL, 2, 1, NULL, NULL),
@@ -774,7 +902,10 @@ INSERT INTO `users` (`id`, `email`, `email_verified_at`, `password`, `remember_t
 (14, 'company8@gmail.com', NULL, '$2y$10$ZsouCcHoo.hint.RDVzppOsQ9GUQvuS8LnoPUndYRMXnHNVl4dZVq', NULL, 2, 1, NULL, NULL),
 (15, 'company9@gmail.com', NULL, '$2y$10$uh7gk7E4WfSpmxNIgmLH0ee7bBLxuf.xmJS3CNSD9IB3hhJ3ApIaa', NULL, 2, 1, NULL, NULL),
 (16, 'company10@gmail.com', NULL, '$2y$10$Tq/3QNZSRZLYod3TBqx1leJ31B3gtxk3yR8HKGEwRjDhz1pQEy.0S', NULL, 2, 1, NULL, NULL),
-(17, 'quang@gmail.com', NULL, '$2y$10$nKmCC0JoBJavcF2EDXQKxeTQ8undzieImTrko.F5JSrxcl.U/nPBe', NULL, 1, 1, NULL, NULL);
+(17, 'quang@gmail.com', NULL, '$2y$10$nKmCC0JoBJavcF2EDXQKxeTQ8undzieImTrko.F5JSrxcl.U/nPBe', NULL, 1, 1, NULL, NULL),
+(18, 'nnnnnn@gmail.com', NULL, '$2y$10$E9x/ItzPtu29nwtIfH9Gue.ghIfaq6QW1lwczr5ryT4giwr0Rg4ky', NULL, 2, 1, '2024-03-20 15:20:35', '2024-03-20 15:20:35'),
+(19, 'phamleanhtuyet20@gmail.com', NULL, '$2y$10$c3XME9taHlBRt3r/KJp3yeAt/gcygfsubmKkW9mvHr50gSDmvZVNa', NULL, 1, 1, '2024-03-21 09:07:26', '2024-03-21 09:07:26'),
+(20, 'phamthingocngan98@gmail.com', NULL, '$2y$10$hxsw/2Xthx9hTN.B2bH9PeZN/7Iv.MmAL0dvK9ZkKKts6yrB.MTaC', NULL, 1, 1, '2024-03-21 11:18:05', '2024-03-21 11:18:05');
 
 --
 -- Indexes for dumped tables
@@ -914,6 +1045,12 @@ ALTER TABLE `migrations`
   ADD PRIMARY KEY (`id`);
 
 --
+-- Indexes for table `others`
+--
+ALTER TABLE `others`
+  ADD PRIMARY KEY (`id`);
+
+--
 -- Indexes for table `password_reset_tokens`
 --
 ALTER TABLE `password_reset_tokens`
@@ -938,6 +1075,12 @@ ALTER TABLE `prizes`
 --
 ALTER TABLE `projects`
   ADD PRIMARY KEY (`candidate_id`);
+
+--
+-- Indexes for table `resumes`
+--
+ALTER TABLE `resumes`
+  ADD PRIMARY KEY (`id`);
 
 --
 -- Indexes for table `saved_jobs`
@@ -990,7 +1133,7 @@ ALTER TABLE `jlevels`
 -- AUTO_INCREMENT for table `jobs`
 --
 ALTER TABLE `jobs`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=26;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=30;
 
 --
 -- AUTO_INCREMENT for table `jskills`
@@ -1020,7 +1163,13 @@ ALTER TABLE `locations`
 -- AUTO_INCREMENT for table `migrations`
 --
 ALTER TABLE `migrations`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=29;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=31;
+
+--
+-- AUTO_INCREMENT for table `others`
+--
+ALTER TABLE `others`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
 
 --
 -- AUTO_INCREMENT for table `personal_access_tokens`
@@ -1029,12 +1178,136 @@ ALTER TABLE `personal_access_tokens`
   MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
 
 --
+-- AUTO_INCREMENT for table `resumes`
+--
+ALTER TABLE `resumes`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=9;
+
+--
 -- AUTO_INCREMENT for table `users`
 --
 ALTER TABLE `users`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=18;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=21;
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
 /*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
+
+
+-- Thêm dữ liệu kỹ năng phong phú cho bảng jskills
+INSERT INTO `jskills` (`id`, `name`) VALUES
+(1, 'JavaScript'),
+(2, 'TypeScript'),
+(3, 'ReactJS'),
+(4, 'VueJS'),
+(5, 'Angular'),
+(6, 'Node.js'),
+(7, 'PHP'),
+(8, 'Laravel'),
+(9, 'Python'),
+(10, 'Django'),
+(11, 'Java'),
+(12, 'Spring Boot'),
+(13, 'C#'),
+(14, '.NET Core'),
+(15, 'Flutter'),
+(16, 'React Native'),
+(17, 'HTML5/CSS3'),
+(18, 'Tailwind CSS'),
+(19, 'Bootstrap'),
+(20, 'Next.js'),
+(21, 'SQL / MySQL'),
+(22, 'PostgreSQL'),
+(23, 'MongoDB'),
+(24, 'Redis'),
+(25, 'Docker'),
+(26, 'Git / GitHub'),
+(27, 'DevOps / CI-CD'),
+(28, 'AWS (Amazon Web Services)'),
+(29, 'Data Analysis / Power BI'),
+(30, 'Machine Learning / AI'),
+(31, 'Manual / Automation Testing'),
+(32, 'UI/UX Design'),
+(33, 'Figma'),
+(34, 'Adobe Photoshop'),
+(35, 'Adobe Illustrator'),
+(36, 'Digital Marketing'),
+(37, 'SEO (Tối ưu công cụ tìm kiếm)'),
+(38, 'Google Ads / Facebook Ads'),
+(39, 'Content Marketing / Copywriting'),
+(40, 'Bán hàng B2B / B2C'),
+(41, 'Telesales / Chăm sóc khách hàng'),
+(42, 'Kỹ năng đàm phán / Chốt sale'),
+(43, 'Kế toán tổng hợp / Kế toán thuế'),
+(44, 'Excel nâng cao (VLOOKUP, PivotTable)'),
+(45, 'Quản trị nhân sự / Tuyển dụng'),
+(46, 'Tiếng Anh giao tiếp'),
+(47, 'Tiếng Anh thương mại (IELTS / TOEIC)'),
+(48, 'Tiếng Nhật (N3 / N2)'),
+(49, 'Tiếng Trung (HSK)'),
+(50, 'Tiếng Hàn (TOPIK)'),
+(51, 'Kỹ năng làm việc nhóm (Teamwork)'),
+(52, 'Kỹ năng giao tiếp & Thuyết trình'),
+(53, 'Quản lý thời gian & Giải quyết vấn đề'),
+(54, 'Quản lý dự án (Agile / Scrum)')
+ON DUPLICATE KEY UPDATE `name`=VALUES(`name`);
+
+-- Gán kỹ năng mẫu cho các tin tuyển dụng hiện có (bảng job_skill)
+INSERT INTO `job_skill` (`job_id`, `skill_id`) VALUES
+(1, 1), (1, 3), (1, 6), (1, 26),
+(2, 7), (2, 8), (2, 21), (2, 26),
+(3, 9), (3, 21), (3, 29), (3, 46),
+(4, 32), (4, 33), (4, 34), (4, 51),
+(5, 36), (5, 37), (5, 38), (5, 39)
+ON DUPLICATE KEY UPDATE `job_id`=`job_id`;
+
+-- Gán kỹ năng mẫu cho ứng viên hiện có (bảng skills)
+INSERT INTO `skills` (`candidate_id`, `name`, `proficiency`) VALUES
+(1, 'ReactJS', 4),
+(1, 'JavaScript', 5),
+(1, 'HTML5/CSS3', 4),
+(1, 'Node.js', 3),
+(1, 'Git / GitHub', 4),
+(1, 'Tiếng Anh giao tiếp', 3),
+(2, 'PHP', 4),
+(2, 'Laravel', 4),
+(2, 'SQL / MySQL', 4),
+(2, 'JavaScript', 3),
+(2, 'Kỹ năng làm việc nhóm (Teamwork)', 4),
+(3, 'Python', 4),
+(3, 'Django', 3),
+(3, 'Data Analysis / Power BI', 4),
+(3, 'SQL / MySQL', 4),
+(3, 'Tiếng Anh thương mại (IELTS / TOEIC)', 4)
+ON DUPLICATE KEY UPDATE `proficiency`=VALUES(`proficiency`);
+
+
+-- Bổ sung Hình thức và Cấp bậc việc làm đa dạng
+INSERT INTO `jtypes` (`id`, `name`) VALUES
+(1, 'Toàn thời gian (Chính thức)'),
+(2, 'Hợp đồng / Dự án (Contract)'),
+(3, 'Thực tập sinh (Internship)'),
+(4, 'Bán thời gian (Part-time)'),
+(5, 'Làm việc từ xa (Remote / Work from home)'),
+(6, 'Linh hoạt (Hybrid - Văn phòng & Từ xa)'),
+(7, 'Cộng tác viên (Freelance / Collaborator)'),
+(8, 'Thời vụ / Làm việc theo ca (Shift work)'),
+(9, 'Việc làm theo giờ (Hourly job)')
+ON DUPLICATE KEY UPDATE `name`=VALUES(`name`);
+
+INSERT INTO `jlevels` (`id`, `name`) VALUES
+(1, 'Thực tập sinh (Intern)'),
+(2, 'Nhân viên (Junior / 1 - 2 năm KN)'),
+(3, 'Trưởng nhóm / Giám sát (Team Leader / Supervisor)'),
+(4, 'Trưởng phòng / Quản lý (Manager)'),
+(5, 'Quản lý cấp cao / Giám đốc chi nhánh (Senior Manager)'),
+(6, 'Điều hành cấp cao (C-Level: CEO / CTO / CFO / CMO)'),
+(7, 'Mới tốt nghiệp / Chưa có kinh nghiệm (Fresher)'),
+(8, 'Nhân viên có kinh nghiệm (Middle / 2 - 4 năm KN)'),
+(9, 'Chuyên viên cao cấp (Senior / 5+ năm KN)'),
+(10, 'Chuyên gia / Trưởng kỹ thuật (Lead / Specialist / Architect)'),
+(11, 'Giám đốc chuyên môn / Giám đốc khối (Director / Head of Department)'),
+(12, 'Phó Tổng Giám đốc (Vice President - VP)'),
+(13, 'Cố vấn cấp cao / Chuyên gia tư vấn (Senior Advisor / Consultant)')
+ON DUPLICATE KEY UPDATE `name`=VALUES(`name`);
