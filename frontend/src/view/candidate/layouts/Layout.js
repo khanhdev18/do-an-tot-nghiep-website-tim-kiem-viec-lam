@@ -38,7 +38,7 @@ const user_icon = process.env.PUBLIC_URL + "/image/user_icon.png";
 function Layout(props) {
   const nav = useNavigate();
   const location = useLocation();
-  const isCvEditor = location.pathname.startsWith("/cv/");
+  const isCvEditor = location.pathname.includes("/chinh-sua");
   const [bellMsgs, setBellMsgs] = useState([]);
   const [msgStyles, setMsgStyles] = useState([]);
   const [hasNew, setHasNew] = useState(false);

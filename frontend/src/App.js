@@ -10,6 +10,7 @@ import NearbyJobs from "./view/candidate/NearbyJobs";
 import Blog from "./view/candidate/Blog";
 import CvTemplates, { CvTemplateDetail } from "./view/candidate/CvTemplates";
 import CvEditor from "./view/candidate/CvEditor";
+import CvSavedPage from "./view/candidate/CvSavedPage";
 import CompareJobs from "./view/candidate/CompareJobs";
 import { AboutPage, ContactPage, HelpPage } from "./view/candidate/InfoPages";
 import EmployerLayout from "./view/employer/layouts/Layout";
@@ -82,6 +83,7 @@ function App() {
                   <Route path="mau-cv/chi-tiet/:slug" element={<CvTemplateDetail />} />
                   <Route path="mau-cv/:catSlug" element={<CvTemplates />} />
                   <Route path="cv/:cvSlug/chinh-sua" element={<CvEditor />} />
+                  <Route path="cv/:cvSlug/da-luu" element={<CvSavedPage />} />
                   <Route path="candidate/resumes/create" element={<CvEditor />} />
                   <Route path="candidate/resumes/:id" element={<CvEditor />} />
                   <Route path="so-sanh-viec-lam" element={<CompareJobs />} />

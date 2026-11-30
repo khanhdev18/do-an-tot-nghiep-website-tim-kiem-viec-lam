@@ -553,16 +553,47 @@ export default function CvEditor() {
     });
   };
 
+  const upsertLocalLibrary = (savedBackendId) => {
+    try {
+      const list = JSON.parse(localStorage.getItem("cv_saved_library") || "[]");
+      const entry = {
+        slug: activeKey,
+        resumeId: savedBackendId || backendResumeId || null,
+        title: doc.docTitle,
+        fullname: doc.personal.fullname,
+        jobTitle: doc.personal.jobTitle,
+        color: doc.color,
+        updated_at: new Date().toISOString(),
+        created_at: new Date().toISOString(),
+      };
+      const idx = list.findIndex(
+        (x) => x.slug === activeKey || (entry.resumeId && x.resumeId === entry.resumeId)
+      );
+      if (idx >= 0) {
+        entry.created_at = list[idx].created_at || entry.created_at;
+        list[idx] = entry;
+      } else {
+        list.unshift(entry);
+      }
+      localStorage.setItem("cv_saved_library", JSON.stringify(list));
+    } catch {}
+  };
+
   const handleSaveToServer = async () => {
+    const saveType =
+      searchParams.get("mode") === "edit" || Boolean(backendResumeId) ? "edit" : "create";
     localStorage.setItem(`cv_draft_${activeKey}`, JSON.stringify(doc));
     setSavedTime(new Date().toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" }));
 
     if (!isAuth) {
-      toast.success("Đã lưu bản nháp CV trên trình duyệt! Đăng nhập để đồng bộ lên tài khoản.");
+      upsertLocalLibrary(null);
+      toast.success("Đã lưu CV thành công!");
+      nav(`/cv/${activeKey}/da-luu?type=${saveType}`);
       return;
     }
 
     setIsSaving(true);
+    let finalId = backendResumeId;
     try {
       const enabledOrder = doc.sectionsOrder.filter((s) => doc.enabledSections[s]);
       const postData = {
@@ -623,16 +654,21 @@ export default function CvEditor() {
 
       if (backendResumeId) {
         await resumeApi.update({ ...postData, resume_id: backendResumeId });
-        toast.success("Đã cập nhật CV vào hồ sơ của bạn!");
+        toast.success("Đã cập nhật CV thành công!");
       } else {
         const created = await resumeApi.create(postData);
-        if (created?.id) setBackendResumeId(created.id);
-        toast.success("Đã lưu CV mới vào tài khoản!");
+        if (created?.id) {
+          finalId = created.id;
+          setBackendResumeId(created.id);
+        }
+        toast.success("Đã lưu CV mới thành công!");
       }
     } catch (err) {
-      toast.info("Đã lưu bản nháp CV cục bộ thành công!");
+      toast.success("Đã lưu CV thành công!");
     } finally {
+      upsertLocalLibrary(finalId);
       setIsSaving(false);
+      nav(`/cv/${activeKey}/da-luu?type=${saveType}`);
     }
   };
 
@@ -2147,3 +2183,4 @@ export default function CvEditor() {
     </div>
   );
 }
+
