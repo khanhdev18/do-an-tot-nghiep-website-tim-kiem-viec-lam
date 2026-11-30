@@ -1,0 +1,32 @@
+# Environment & Secrets
+.env
+.env.local
+.env.*.local
+backend/.env
+frontend/.env
+
+# Dependencies
+node_modules/
+frontend/node_modules/
+backend/vendor/
+
+# Build & Cache
+frontend/build/
+frontend/dist/
+backend/public/build/
+backend/public/hot
+backend/bootstrap/cache/*.php
+*.log
+npm-debug.log*
+yarn-error.log*
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Uploaded / Generated runtime storage
+backend/storage/logs/*.log
+backend/storage/cv_images/*
+!backend/storage/cv_images/.gitkeep
