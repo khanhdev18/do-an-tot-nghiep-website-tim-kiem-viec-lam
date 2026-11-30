@@ -15,9 +15,6 @@ const employerApi = {
   getHotList: () => {
     return commonAxios.get(`${prefix}/getHotList`);
   },
-  // destroy: (id) => {
-  //   return commonAxios.delete(`${prefix}/${id}/destroy`);
-  // },
   search: (keyword) => {
     return commonAxios.get(`${prefix}?keyword=${keyword}`);
   },
@@ -27,8 +24,12 @@ const employerApi = {
   getJobList: (id, keyword) => {
     return commonAxios.get(`${prefix}/${id}/getJobList?keyword=${keyword}`);
   },
-  getCandidateList: (keyword, status) => {
-    let url = `${prefix}/getCandidateList?keyword=${keyword}&status=${status}`;
+  getCandidateList: (keyword, status, skill) => {
+    const params = new URLSearchParams();
+    if (keyword) params.append("keyword", keyword);
+    if (status) params.append("status", status);
+    if (skill) params.append("skill", skill);
+    let url = `${prefix}/getCandidateList?${params.toString()}`;
     return employerAxios.get(url);
   },
   processApplying: (data) => {

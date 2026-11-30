@@ -3,9 +3,8 @@ import Table from "react-bootstrap/Table";
 import Button from "react-bootstrap/Button";
 import resumeApi from "../../../../api/resume";
 import dayjs from "dayjs";
-import { BsEyeFill } from "react-icons/bs";
-import { MdDelete } from "react-icons/md";
-import { MdEdit } from "react-icons/md";
+import { BsEyeFill, BsSendFill } from "react-icons/bs";
+import { MdDelete, MdEdit } from "react-icons/md";
 import { IoMdAdd } from "react-icons/io";
 import CreateOptionDialog from "./CreateOptionDialog";
 import { useNavigate } from "react-router-dom";
@@ -13,7 +12,7 @@ import { CandidateContext } from "../layouts/CandidateLayout";
 import { toast } from "react-toastify";
 
 export default function Resume() {
-  const { setCvMode } = useContext(CandidateContext);
+  const { setCvMode, openApplyModal } = useContext(CandidateContext);
   const [resumes, setResumes] = useState([]);
   const [showDialog, setShowDialog] = useState(false);
   const nav = useNavigate();
@@ -81,14 +80,22 @@ export default function Resume() {
                     {dayjs(item.updated_at).format("H:mm DD/MM/YYYY")}
                   </td>
                   <td className="ts-lg">
-                    <div className="d-flex gap-3">
-                      <BsEyeFill className="text-secondary pointer" />
+                    <div className="d-flex align-items-center gap-3">
+                      <BsEyeFill className="text-secondary pointer" title="Xem chi tiết" />
                       <MdEdit
                         className="text-primary pointer"
+                        title="Chỉnh sửa"
                         onClick={() => handleEdit(item.id)}
+                      />
+                      {/* NÚT NỘP HỒ SƠ TRỰC TUYẾN ĐÃ ĐƯỢC THÊM VÀO ĐÂY */}
+                      <BsSendFill
+                        className="text-success pointer"
+                        title="Nộp hồ sơ ngay"
+                        onClick={() => openApplyModal && openApplyModal(item)}
                       />
                       <MdDelete
                         className="text-danger pointer"
+                        title="Xóa hồ sơ"
                         onClick={() => handleDelete(item.id)}
                       />
                     </div>

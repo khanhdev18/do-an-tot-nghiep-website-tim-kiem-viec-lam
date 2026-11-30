@@ -1,6 +1,9 @@
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { AiOutlineLine } from "react-icons/ai";
+import { BsCheckLg, BsX } from "react-icons/bs";
 import jobApi from "../../../api/job";
+import skillApi from "../../../api/skill";
 
 function JobCreating({ jtypes, jlevels, industries, locations }) {
   const {
@@ -10,24 +13,58 @@ function JobCreating({ jtypes, jlevels, industries, locations }) {
     watch,
   } = useForm();
 
-  const onSubmit = async (job_inf) => {
-    // console.log(job_inf);
-    for (let j = 0; j < job_inf.industries.length; j++) {
-      job_inf.industries[j] = industries[job_inf.industries[j]].id;
-    }
-    for (let j = 0; j < job_inf.locations.length; j++) {
-      job_inf.locations[j] = locations[job_inf.locations[j]].id;
-    }
-    delete job_inf.salaryOpt;
-    if (job_inf.yoe === "") delete job_inf.yoe;
-    if (job_inf.min_salary === "") delete job_inf.min_salary;
-    if (job_inf.max_salary === "") delete job_inf.max_salary;
-    console.log(job_inf);
+  const [skillsList, setSkillsList] = useState([]);
+  const [selectedSkills, setSelectedSkills] = useState([]);
+  const [skillSearch, setSkillSearch] = useState("");
 
-    await jobApi.create(job_inf);
-    alert("Tạo mới thành công!");
-    window.location.reload();
+  useEffect(() => {
+    const fetchSkills = async () => {
+      try {
+        const res = await skillApi.getReqSkills();
+        setSkillsList(res || []);
+      } catch (err) {
+        console.error("Lỗi tải danh sách kỹ năng:", err);
+      }
+    };
+    fetchSkills();
+  }, []);
+
+  const toggleSkill = (skillId) => {
+    if (selectedSkills.includes(skillId)) {
+      setSelectedSkills(selectedSkills.filter((id) => id !== skillId));
+    } else {
+      setSelectedSkills([...selectedSkills, skillId]);
+    }
   };
+
+  const onSubmit = async (job_inf) => {
+    try {
+      job_inf.industries = job_inf.industries.map(
+        (index) => industries[index].id
+      );
+      job_inf.locations = job_inf.locations.map((index) => locations[index].id);
+      job_inf.skills = selectedSkills;
+
+      delete job_inf.salaryOpt;
+      if (job_inf.yoe === "") delete job_inf.yoe;
+      if (job_inf.min_salary === "") delete job_inf.min_salary;
+      if (job_inf.max_salary === "") delete job_inf.max_salary;
+
+      await jobApi.create(job_inf);
+      alert("Tạo mới việc làm thành công!");
+      window.location.reload();
+    } catch (error) {
+      alert(
+        error.response?.data?.message ||
+          error.message ||
+          "Không thể tạo việc làm. Vui lòng thử lại."
+      );
+    }
+  };
+
+  const filteredSkills = skillsList.filter((s) =>
+    s.name.toLowerCase().includes(skillSearch.toLowerCase())
+  );
 
   return (
     <div className="modal modal-xl fade" id="jobCreating">
@@ -47,7 +84,7 @@ function JobCreating({ jtypes, jlevels, industries, locations }) {
           >
             <form className="ms-5" onSubmit={handleSubmit(onSubmit)}>
               <div>
-                <strong>Tên:</strong>
+                <strong>Tên việc làm:</strong>
                 <input
                   type="text"
                   className="form-control w-50 mt-1"
@@ -56,7 +93,76 @@ function JobCreating({ jtypes, jlevels, industries, locations }) {
                   {...register("jname")}
                 />
               </div>
-              <div className="mt-2">
+
+              {/* ===== Yêu cầu Kỹ năng (Mới bổ sung) ===== */}
+              <div className="mt-3">
+                <strong>Yêu cầu kỹ năng chuyên môn:</strong>
+                <div className="text-muted small mt-1">
+                  Chọn các kỹ năng công việc này đòi hỏi để hệ thống tự động so khớp và gợi ý ứng viên phù hợp:
+                </div>
+
+                <div className="mt-2 w-75">
+                  <input
+                    type="text"
+                    className="form-control form-control-sm mb-2"
+                    placeholder="Tìm nhanh kỹ năng (React, Java, Marketing, Excel...)"
+                    value={skillSearch}
+                    onChange={(e) => setSkillSearch(e.target.value)}
+                  />
+
+                  {/* Danh sách kỹ năng đã chọn */}
+                  {selectedSkills.length > 0 && (
+                    <div className="p-2 mb-2 bg-light border rounded d-flex flex-wrap gap-1 align-items-center">
+                      <span className="small fw-bold text-primary me-2">Đã chọn ({selectedSkills.length}):</span>
+                      {selectedSkills.map((sId) => {
+                        const item = skillsList.find((s) => s.id === sId);
+                        return (
+                          <span
+                            key={"sel_" + sId}
+                            className="badge bg-primary text-white d-inline-flex align-items-center px-2 py-1"
+                            style={{ cursor: "pointer", fontSize: "13px" }}
+                            onClick={() => toggleSkill(sId)}
+                            title="Bấm để xóa"
+                          >
+                            {item ? item.name : sId} <BsX className="ms-1 fs-6" />
+                          </span>
+                        );
+                      })}
+                    </div>
+                  )}
+
+                  {/* Danh sách gợi ý chọn kỹ năng */}
+                  <div
+                    className="p-2 border rounded bg-white d-flex flex-wrap gap-1"
+                    style={{ maxHeight: "150px", overflowY: "auto" }}
+                  >
+                    {filteredSkills.map((item) => {
+                      const isSelected = selectedSkills.includes(item.id);
+                      return (
+                        <button
+                          type="button"
+                          key={"skill_" + item.id}
+                          className={`btn btn-sm ${
+                            isSelected
+                              ? "btn-primary text-white"
+                              : "btn-outline-secondary"
+                          } py-0 px-2`}
+                          style={{ fontSize: "13px", borderRadius: "16px" }}
+                          onClick={() => toggleSkill(item.id)}
+                        >
+                          {isSelected && <BsCheckLg className="me-1" />}
+                          {item.name}
+                        </button>
+                      );
+                    })}
+                    {filteredSkills.length === 0 && (
+                      <span className="text-muted small">Không tìm thấy kỹ năng phù hợp</span>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              <div className="mt-3">
                 <strong>Ngành nghề:</strong>
                 <div className="d-flex mt-2">
                   <span>Chọn:</span>
@@ -88,6 +194,7 @@ function JobCreating({ jtypes, jlevels, industries, locations }) {
                   </div>
                 ) : null}
               </div>
+
               <div className="mt-2">
                 <strong>Hình thức việc làm:</strong>
                 <select
@@ -104,6 +211,7 @@ function JobCreating({ jtypes, jlevels, industries, locations }) {
               {errors.jtype_id && (
                 <span className="text-danger">Vui lòng chọn 1 lựa chọn</span>
               )}
+
               <div className="mt-2">
                 <strong>Cấp bậc:</strong>
                 <select
@@ -117,6 +225,7 @@ function JobCreating({ jtypes, jlevels, industries, locations }) {
                   ))}
                 </select>
               </div>
+
               <div className="mt-2">
                 <strong>Tỉnh thành:</strong>
                 <div className="d-flex mt-2">
@@ -149,19 +258,18 @@ function JobCreating({ jtypes, jlevels, industries, locations }) {
                   </div>
                 ) : null}
               </div>
+
               <div className="mt-2">
                 <strong>Địa chỉ:</strong>
                 <textarea
-                  rows="4"
+                  rows="3"
                   className="form-control mt-1 w-75"
-                  placeholder="Nhập địa chỉ"
+                  placeholder="Nhập địa chỉ chi tiết"
                   required
                   {...register("address")}
                 />
               </div>
-              {errors.jlevel_id && (
-                <span className="text-danger">Vui lòng chọn 1 lựa chọn</span>
-              )}
+
               <div className="mt-2 d-flex align-items-center">
                 <strong>Số lượng tuyển:</strong>
                 <input
@@ -175,6 +283,7 @@ function JobCreating({ jtypes, jlevels, industries, locations }) {
               {errors.amount?.type === "min" && (
                 <span className="text-danger">Hãy nhập 1 số lớn hơn 0</span>
               )}
+
               <div className="mt-2">
                 <div className="d-flex align-items-center">
                   <strong>Lương:</strong>
@@ -228,11 +337,11 @@ function JobCreating({ jtypes, jlevels, industries, locations }) {
               <div className="mt-3 d-flex align-items-center">
                 <strong>Yêu cầu kinh nghiệm:</strong>
                 <select
-                  className="form-select ms-1"
-                  style={{ width: "100px" }}
+                  className="form-select ms-2"
+                  style={{ width: "130px" }}
                   {...register("yoe")}
                 >
-                  <option value="">Không</option>
+                  <option value="">Không yêu cầu</option>
                   {Array.from({ length: 20 }, (e, index) => (
                     <option value={index + 1} key={"yoe" + index}>
                       {index + 1 + " năm"}
@@ -240,27 +349,30 @@ function JobCreating({ jtypes, jlevels, industries, locations }) {
                   ))}
                 </select>
               </div>
+
               <div className="mt-2 d-flex align-items-center">
                 <strong>Hạn nộp hồ sơ:</strong>
                 <input
                   type="date"
-                  className="form-control ms-1"
+                  className="form-control ms-2"
                   style={{ width: "180px" }}
                   required
                   {...register("expire_at")}
                 />
               </div>
+
               <div className="mt-2">
                 <strong>Mô tả việc làm:</strong>
                 <textarea
-                  rows="13"
+                  rows="10"
                   className="form-control mt-1"
                   style={{ width: "98%" }}
-                  placeholder="Nhập mô tả việc làm"
+                  placeholder="Nhập mô tả việc làm, trách nhiệm và quyền lợi"
                   required
                   {...register("description")}
                 />
               </div>
+
               <div className="mt-3 float-end">
                 <button type="submit" className="btn btn-primary">
                   Tạo mới

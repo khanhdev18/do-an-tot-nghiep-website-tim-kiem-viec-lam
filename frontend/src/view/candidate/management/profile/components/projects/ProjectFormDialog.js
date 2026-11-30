@@ -1,178 +1,249 @@
-import { yupResolver } from "@hookform/resolvers/yup";
-import { useForm } from "react-hook-form";
-import * as yup from "yup";
-import { Form, Stack, Button } from "react-bootstrap";
-import RequiredMark from "../../../../../../components/form/requiredMark/RequiredMark";
-import Modal from "react-bootstrap/Modal";
+import Button from "react-bootstrap/Button";
+import Stack from "react-bootstrap/Stack";
+import Form from "react-bootstrap/Form";
+import { useContext, useState } from "react";
 import projectApi from "../../../../../../api/project";
+import dayjs from "dayjs";
+import ProjectFormDialog from "./ProjectFormDialog";
+import { CandidateContext } from "../../../layouts/CandidateLayout";
 
-export default function ProjectFormDialog({
-  actType,
-  setActType,
-  current,
-  getAll,
-}) {
-  const requiredMsg = "Không được để trống";
-  const schema = yup.object({
-    name: yup.string().required(requiredMsg),
-    description: yup.string().required(requiredMsg),
-    start_date: yup.string().required("Vui lòng chọn"),
-    end_date: yup.string().required("Vui lòng chọn"),
-  });
-  const {
-    register,
-    formState: { errors },
-    handleSubmit,
-  } = useForm({
-    resolver: yupResolver(schema),
+export default function Project() {
+  const { projects, setProjects, getProjects } =
+    useContext(CandidateContext);
+  const [actType, setActType] = useState("VIEW");
+  const [current, setCurrent] = useState({});
+
+  // State quản lý form thêm mới dự án hiển thị trực tiếp ra ngoài
+  const [newPrj, setNewPrj] = useState({
+    name: "",
+    prj_type: "cá nhân",
+    start_date: "",
+    end_date: "",
+    role: "",
+    technologies: "",
+    link: "",
+    description: ""
   });
 
-  const onSubmit = async (data) => {
-    console.log({ data });
-    if (actType === "ADD") {
-      await projectApi.create(data);
-      alert("Tạo mới thành công!");
-      await getAll();
-      setActType("VIEW");
+  const handleDelete = async (id) => {
+    let choice = window.confirm("Bạn có chắc muốn xóa Thông tin dự án này?");
+    if (choice) {
+      await projectApi.destroy(id);
+      let temp = projects.filter((item) => {
+        return item.id !== id;
+      });
+      setProjects(temp);
     }
-    if (actType === "EDIT") {
-      await projectApi.update(current.id, data);
-      alert("Cập nhật thành công!");
-      await getAll();
-      setActType("VIEW");
+  };
+
+  const handleEdit = (item) => {
+    setActType("EDIT");
+    setCurrent(item);
+  };
+
+  const handleInlineChange = (e) => {
+    const { name, value } = e.target;
+    setNewPrj({ ...newPrj, [name]: value });
+  };
+
+  // Hàm lưu trực tiếp thông tin dự án mới lên CSDL
+  const handleSaveInline = async (e) => {
+    e.preventDefault();
+    if (!newPrj.name) {
+      alert("Vui lòng nhập tên dự án!");
+      return;
+    }
+    try {
+      const response = await projectApi.create(newPrj);
+      
+      if (getProjects) {
+        getProjects();
+      } else {
+        setProjects([...projects, response.data || newPrj]);
+      }
+
+      // Reset form về mặc định sau khi lưu thành công
+      setNewPrj({
+        name: "",
+        prj_type: "cá nhân",
+        start_date: "",
+        end_date: "",
+        role: "",
+        technologies: "",
+        link: "",
+        description: ""
+      });
+      alert("Thêm thông tin dự án thành công!");
+    } catch (error) {
+      console.error("Lỗi khi thêm dự án:", error);
+      alert("Thêm thất bại, vui lòng thử lại.");
     }
   };
 
   return (
-    <Modal
-      show={actType !== "VIEW"}
-      onHide={() => setActType("VIEW")}
-      centered
-      size="lg"
-      fullscreen="md-down"
-    >
-      <Modal.Header closeButton>
-        <Modal.Title>Dự án</Modal.Title>
-      </Modal.Header>
-      <Modal.Body>
-        <Form noValidate onSubmit={handleSubmit(onSubmit)}>
-          <div>
-            <div className="row row-cols-md-2 row-cols-sm-1">
-              <Form.Group className="mt-2">
-                <Form.Label className="fw-600">Tên dự án</Form.Label>
-                <RequiredMark />
-                <Form.Control
-                  size="sm"
-                  type="text"
-                  defaultValue={actType === "EDIT" ? current.name : null}
-                  {...register("name")}
-                  isInvalid={errors.name}
-                />
-                <Form.Control.Feedback type="invalid">
-                  {errors.name?.message}
-                </Form.Control.Feedback>
-              </Form.Group>
-              <Form.Group className="mt-2">
-                <Form.Label className="fw-600">Loại dự án</Form.Label>
-                <RequiredMark />
-                <Form.Select {...register("prj_type")}>
-                  <option value="cá nhân">Cá nhân</option>
-                  <option value="nhóm">Nhóm</option>
-                </Form.Select>
-              </Form.Group>
-              <Form.Group className="mt-2">
-                <Form.Label className="fw-600">Thời gian bắt đầu</Form.Label>
-                <RequiredMark />
-                <Form.Control
-                  size="sm"
-                  type="date"
-                  {...register("start_date")}
-                  defaultValue={actType === "EDIT" ? current.start_date : null}
-                  isInvalid={errors.start_date}
-                />
-                <Form.Control.Feedback type="invalid">
-                  {errors.start_date?.message}
-                </Form.Control.Feedback>
-              </Form.Group>
-              <Form.Group className="mt-2">
-                <Form.Label className="fw-600">Thời gian kết thúc</Form.Label>
-                <RequiredMark />
-                <Form.Control
-                  size="sm"
-                  type="date"
-                  {...register("end_date")}
-                  defaultValue={actType === "EDIT" ? current.end_date : null}
-                  isInvalid={errors.end_date}
-                />
-                <Form.Control.Feedback type="invalid">
-                  {errors.end_date?.message}
-                </Form.Control.Feedback>
-              </Form.Group>
-              <Form.Group className="mt-2">
-                <Form.Label className="fw-600">Vai trò</Form.Label>
-                <Form.Control
-                  size="sm"
-                  type="text"
-                  defaultValue={actType === "EDIT" ? current.role : null}
-                  {...register("role")}
-                />
-              </Form.Group>
-              <Form.Group className="mt-2">
-                <Form.Label className="fw-600">Công nghệ sử dụng</Form.Label>
-                <Form.Control
-                  size="sm"
-                  type="text"
-                  defaultValue={actType === "EDIT" ? current.technologies : null}
-                  {...register("technologies")}
-                />
-              </Form.Group>
-              <Form.Group className="mt-2">
-                <Form.Label className="fw-600">Liên kết tới dự án</Form.Label>
-                <Form.Control
-                  size="sm"
-                  type="text"
-                  defaultValue={actType === "EDIT" ? current.link : null}
-                  {...register("link")}
-                />
-              </Form.Group>
-            </div>
-            <Form.Group className="mt-2">
-              <Form.Label className="fw-600">Mô tả dự án</Form.Label>
-              <RequiredMark />
+    <div className="card shadow-sm border p-4 mt-4 bg-white">
+      {/* Tiêu đề mục giống FrameLayout nhưng hoàn toàn sạch bóng nút Thêm */}
+      <h4 className="fw-bold text-dark mb-3 border-bottom pb-2">Dự án</h4>
+
+      {/* 1. KHUNG THÊM MỚI DỰ ÁN HIỂN THỊ TRỰC TIẾP RA NGOÀI */}
+      <div className="card p-3 bg-light border mb-4">
+        <h6 className="fw-bold text-main mb-3">Thêm mới thông tin dự án</h6>
+        <Form onSubmit={handleSaveInline}>
+          <div className="row g-2 mb-2">
+            <div className="col-md-6">
               <Form.Control
-                as={"textarea"}
-                rows={5}
-                size="sm"
-                defaultValue={actType === "EDIT" ? current.description : null}
-                {...register("description")}
-                isInvalid={errors.description}
+                type="text"
+                name="name"
+                placeholder="Tên dự án (VD: Website Tuyển dụng, App Bán sách...)"
+                value={newPrj.name}
+                onChange={handleInlineChange}
+                required
               />
-              <Form.Control.Feedback type="invalid">
-                {errors.description?.message}
-              </Form.Control.Feedback>
-            </Form.Group>
+            </div>
+            <div className="col-md-6">
+              <Form.Select
+                name="prj_type"
+                value={newPrj.prj_type}
+                onChange={handleInlineChange}
+              >
+                <option value="cá nhân">Cá nhân</option>
+                <option value="nhóm">Nhóm</option>
+              </Form.Select>
+            </div>
+            <div className="col-md-6">
+              <Form.Control
+                type="date"
+                name="start_date"
+                value={newPrj.start_date}
+                onChange={handleInlineChange}
+              />
+            </div>
+            <div className="col-md-6">
+              <Form.Control
+                type="date"
+                name="end_date"
+                value={newPrj.end_date}
+                onChange={handleInlineChange}
+              />
+            </div>
+            <div className="col-md-4">
+              <Form.Control
+                type="text"
+                name="role"
+                placeholder="Vai trò (VD: Leader, Developer...)"
+                value={newPrj.role}
+                onChange={handleInlineChange}
+              />
+            </div>
+            <div className="col-md-4">
+              <Form.Control
+                type="text"
+                name="technologies"
+                placeholder="Công nghệ (VD: ReactJS, Laravel, Flutter...)"
+                value={newPrj.technologies}
+                onChange={handleInlineChange}
+              />
+            </div>
+            <div className="col-md-4">
+              <Form.Control
+                type="text"
+                name="link"
+                placeholder="Liên kết dự án / Github link..."
+                value={newPrj.link}
+                onChange={handleInlineChange}
+              />
+            </div>
+            <div className="col-12">
+              <Form.Control
+                as="textarea"
+                rows={3}
+                name="description"
+                placeholder="Mô tả chi tiết dự án và các chức năng chính đã phát triển..."
+                value={newPrj.description}
+                onChange={handleInlineChange}
+              />
+            </div>
           </div>
-          <Stack direction="horizontal" gap={3} className="mt-3">
-            <Button
-              variant="outline-primary"
-              size="sm"
-              type="submit"
-              className="ms-auto"
-            >
-              Lưu
+
+          {/* Nút lưu căn lề góc bên phải */}
+          <div className="mt-3 text-end">
+            <Button type="submit" variant="primary" size="sm" className="fw-bold px-4 bg-main border-0">
+              Lưu dự án mới
             </Button>
-            <Button
-              variant="danger"
-              size="sm"
-              type="reset"
-              className="me-3"
-              onClick={() => setActType("VIEW")}
-            >
-              Hủy
-            </Button>
-          </Stack>
+          </div>
         </Form>
-      </Modal.Body>
-    </Modal>
+      </div>
+
+      <h6 className="fw-bold text-secondary mb-2">Danh sách dự án đã lưu</h6>
+
+      {/* 2. HIỂN THỊ DANH SÁCH DỰ ÁN ĐÃ CÓ TRONG DATABASE */}
+      {projects?.map((item, index) => (
+        <div key={index} className="mb-3">
+          <hr />
+          <div className="border-0 border-primary border-start ps-3 d-inline-block">
+            <div className="fw-bold text-main">
+              {item.name} <span className="badge bg-secondary ms-2">{item.prj_type}</span>
+            </div>
+            {item.start_date || item.end_date ? (
+              <div>
+                <span className="text-secondary" style={{ fontSize: "13px" }}>
+                  {item.start_date ? dayjs(item.start_date).format("DD/MM/YYYY") : ""} -{" "}
+                  {item.end_date ? dayjs(item.end_date).format("DD/MM/YYYY") : ""}
+                </span>
+              </div>
+            ) : null}
+            {item.role && (
+              <div style={{ fontSize: "14px" }}>
+                <b>Vai trò:</b> <span className="text-secondary">{item.role}</span>
+              </div>
+            )}
+            {item.technologies && (
+              <div style={{ fontSize: "14px" }}>
+                <b>Công nghệ:</b> <span className="text-secondary">{item.technologies}</span>
+              </div>
+            )}
+            {item.link && (
+              <div style={{ fontSize: "14px" }}>
+                <b>Link:</b>{" "}
+                <a href={item.link} target="_blank" rel="noreferrer" className="text-decoration-none">
+                  {item.link}
+                </a>
+              </div>
+            )}
+            <div style={{ fontSize: "14px" }} className="mt-1">
+              <b>Mô tả:</b> <span className="text-secondary whitespace-preline">{" " + item.description}</span>
+            </div>
+          </div>
+          <div className="mt-2 float-md-end">
+            <Stack direction="horizontal" gap={2}>
+              <Button
+                size="sm"
+                variant="outline-primary"
+                onClick={() => handleEdit(item)}
+              >
+                Sửa
+              </Button>
+              <Button
+                size="sm"
+                variant="outline-danger"
+                onClick={() => handleDelete(item.id)}
+              >
+                Xóa
+              </Button>
+            </Stack>
+          </div>
+        </div>
+      ))}
+
+      {/* Dialog Sửa (Dùng khi bấm nút Sửa) */}
+      {actType === "EDIT" && (
+        <ProjectFormDialog
+          actType={actType}
+          setActType={setActType}
+          current={current}
+          getAll={getProjects}
+        />
+      )}
+    </div>
   );
 }

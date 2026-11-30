@@ -34,6 +34,12 @@ const jobApi = {
   checkApplying: (id) => {
     return candidateAxios.get(`${prefix}/${id}/checkApplying`);
   },
+  getRecommended: () => {
+    return candidateAxios.get(`${prefix}/recommended`);
+  },
+  getRecommendedCandidates: (id) => {
+    return employerAxios.get(`${prefix}/${id}/recommended-candidates`);
+  },
 };
 
 export default jobApi;

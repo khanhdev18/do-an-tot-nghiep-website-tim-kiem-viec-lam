@@ -322,6 +322,20 @@ function JobDetail({ inf, jtypes, jlevels, industries, locations }) {
                 )}
               </div>
 
+
+              {inf.skills && inf.skills.length > 0 && (
+                <div className="mt-3">
+                  <strong>Kỹ năng chuyên môn yêu cầu:</strong>
+                  <div className="d-flex flex-wrap gap-1 mt-1">
+                    {inf.skills.map((s) => (
+                      <span key={"dt_sk_" + s.id} className="badge bg-primary text-white px-2 py-1" style={{ fontSize: "13px" }}>
+                        {s.name}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               <div className="mt-3 d-flex align-items-center">
                 <strong>Yêu cầu kinh nghiệm:</strong>
                 <select

@@ -1,4 +1,5 @@
 import candidateAxios from "./candidateAxios";
+import commonAxios from "./commonAxios";
 
 const prefix = "/skills";
 const skillApi = {
@@ -14,6 +15,9 @@ const skillApi = {
   update: (id, data) => {
     return candidateAxios.patch(`${prefix}/${id}`, data);
   },
-}
+  getReqSkills: (keyword = "") => {
+    return commonAxios.get("/jskills", { params: { keyword } });
+  },
+};
 
 export default skillApi;
