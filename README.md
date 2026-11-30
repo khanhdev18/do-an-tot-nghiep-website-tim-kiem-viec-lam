@@ -19,14 +19,18 @@ Website cung cấp giải pháp tuyển dụng trực tuyến hiện đại:
 ---
 
 ## 3. Screenshots
-> Đặt các ảnh chụp màn hình thực tế vào thư mục `docs/screenshots/` để hiển thị trực tiếp trên GitHub:
 
-| Màn hình | Đường dẫn ảnh |
-| :--- | :--- |
-| **1. Homepage (Trang chủ)** | `docs/screenshots/homepage.png` |
-| **2. Job Search (Tìm kiếm việc làm)** | `docs/screenshots/job-search.png` |
-| **3. Job Details (Chi tiết công việc)** | `docs/screenshots/job-detail.png` |
-| **4. Employer Dashboard (Bảng tin NTD)** | `docs/screenshots/employer-dashboard.png` |
+### 3.1. Homepage — Trang chủ & Thị trường việc làm
+![Homepage](docs/screenshots/homepage.png)
+
+### 3.2. Job Search — Tìm kiếm & Lọc việc làm
+![Job Search](docs/screenshots/job-search.png)
+
+### 3.3. Job Details — Chi tiết công việc & Ứng tuyển
+![Job Details](docs/screenshots/job-detail.png)
+
+### 3.4. Employer Dashboard — Bảng tin Nhà tuyển dụng (`/employer/app/tong-quan`)
+![Employer Dashboard](docs/screenshots/employer-dashboard.png)
 
 ---
 
