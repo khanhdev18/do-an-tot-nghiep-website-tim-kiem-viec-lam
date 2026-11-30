@@ -10,24 +10,25 @@ use Illuminate\Support\Facades\DB;
 
 class CandidateController extends Controller
 {
-    // public function show($id)
-    // {
-    //     $candidate = Candidate::find($id);
-
-    //     return response()->json($candidate);
-    // }
     public function getCurrent()
     {
         $id = Auth::user()->id;
-        $candidate = Candidate::find($id);
+        $candidate = Candidate::where('user_id', $id)->first() ?? Candidate::find($id);
 
         return response()->json($candidate);
     }
 
     public function update(Request $req)
     {
-        $id = Auth::user()->id;
-        $candidate = Candidate::find($id);
+        $userId = Auth::user()->id;
+        
+        // Tìm kiếm an toàn theo user_id hoặc id, nếu chưa có thì khởi tạo mới để tránh lỗi null
+        $candidate = Candidate::where('user_id', $userId)->first() ?? Candidate::find($userId);
+
+        if (!$candidate) {
+            $candidate = new Candidate();
+            $candidate->user_id = $userId;
+        }
 
         $candidate->lastname = $req->lastname;
         $candidate->firstname = $req->firstname;
@@ -39,17 +40,20 @@ class CandidateController extends Controller
         $candidate->link = $req->link;
         $candidate->objective = $req->objective;
 
-        $file = $req->file('image');
+        // Hỗ trợ bắt cả 2 tên trường file gửi lên từ frontend
+        $file = $req->file('image') ?? $req->file('avatar_file');
         if ($file) {
-            $fname = 'avatar_candidate_' . '_' . $candidate->id;
-            $path =  env('APP_URL') . '/storage/' . $file->storeAs('avatar_images', $fname, 'public');
+            $fname = 'avatar_candidate_' . ($candidate->id ?? $userId);
+            $path = env('APP_URL') . '/storage/' . $file->storeAs('avatar_images', $fname, 'public');
             $candidate->avatar = $path;
         }
+
         if ($req->delete_img) {
             $candidate->avatar = NULL;
         }
+        
         $candidate->save();
-        // return response()->json($req);
+
         return response()->json('updated successfully');
     }
 
@@ -67,9 +71,9 @@ class CandidateController extends Controller
 
         return response()->json($jobs);
     }
+
     public function getSavedJobs($id)
     {
-        // $candidate_id = Auth::user()->id;
         $jobs = Job::with(['employer', 'locations'])
             ->join('saved_jobs', 'id', '=', 'job_id')
             ->where('candidate_id', $id)
@@ -78,6 +82,7 @@ class CandidateController extends Controller
 
         return response()->json($jobs);
     }
+
     public function checkJobSaved($job_id)
     {
         $candidate_id = Auth::user()->id;
@@ -92,6 +97,7 @@ class CandidateController extends Controller
             return response()->json(['value' => false]);
         }
     }
+
     public function processJobSaving(Request $req)
     {
         $candidate_id = Auth::user()->id;

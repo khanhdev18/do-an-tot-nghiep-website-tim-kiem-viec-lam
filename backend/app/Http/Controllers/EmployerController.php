@@ -84,7 +84,9 @@ class EmployerController extends Controller
 
     public function getCandidateList(Request $req)
     {
-        $job_ids = Job::where('employer_id', '=', Auth::user()->id)->pluck('id');
+        abort_unless(Auth::user()->role == 2, 403);
+        $employer = Employer::where('user_id', Auth::id())->firstOrFail();
+        $job_ids = Job::where('employer_id', $employer->id)->pluck('id');
 
         $keyword = $req->query('keyword'); //search by name, email, applied job of candidate
 
@@ -109,13 +111,50 @@ class EmployerController extends Controller
             ->orderByDesc('job_applying.created_at')
             ->get();
 
+        $skill = $req->query('skill');
+        if ($skill) {
+            $matchedCandidateIds = DB::table('skills')
+                ->whereRaw('LOWER(name) LIKE ?', ['%' . strtolower(trim($skill)) . '%'])
+                ->pluck('candidate_id');
+            $candidates = $candidates->whereIn('candidate_id', $matchedCandidateIds)->values();
+        }
+
+        $candidateIds = $candidates->pluck('candidate_id')->unique();
+        $skillsByCand = DB::table('skills')
+            ->whereIn('candidate_id', $candidateIds)
+            ->get()
+            ->groupBy('candidate_id');
+
+        foreach ($candidates as $cand) {
+            $cand->skills = $skillsByCand->get($cand->candidate_id, []);
+        }
+
         return response()->json($candidates);
     }
 
     public function processApplying(Request $req)
     {
+        abort_unless(Auth::user()->role == 2, 403);
+        $req->validate([
+            'job_id' => 'required|integer',
+            'candidate_id' => 'required|integer',
+            'actType' => 'required|in:VIEWED,ACCEPT,REJECT',
+            'step' => 'required_if:actType,ACCEPT,REJECT|in:step1,step2',
+            'title' => 'required_unless:actType,VIEWED|string',
+            'content' => 'required_unless:actType,VIEWED|string',
+        ]);
+        $employer = Employer::where('user_id', Auth::id())->firstOrFail();
+        $application = DB::table('job_applying')
+            ->join('jobs', 'job_applying.job_id', '=', 'jobs.id')
+            ->where('jobs.employer_id', $employer->id)
+            ->where('job_applying.job_id', $req->job_id)
+            ->where('job_applying.candidate_id', $req->candidate_id)
+            ->select('job_applying.status')
+            ->first();
+        abort_unless($application, 404);
+
         $currentTime = Carbon::parse(Carbon::now())->format('H:i d/m/Y');
-        $company = Employer::where('user_id', '=', Auth::user()->id)->value('name');
+        $company = $employer->name;
 
         if ($req->actType == "VIEWED") $nextStatus = "BROWSING_RESUME";
         else if ($req->actType == "ACCEPT") {

@@ -35,4 +35,8 @@ class Job extends Model
     {
         return $this->hasMany(CandidateMessage::class);
     }
+    public function skills()
+    {
+        return $this->belongsToMany(Jskill::class, 'job_skill', 'job_id', 'skill_id');
+    }
 }

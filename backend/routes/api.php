@@ -13,6 +13,7 @@ use App\Http\Controllers\ExperienceController;
 use App\Http\Controllers\IndustryController;
 use App\Http\Controllers\JlevelController;
 use App\Http\Controllers\JobController;
+use App\Http\Controllers\JskillController;
 use App\Http\Controllers\JtypeController;
 use App\Http\Controllers\LocationController;
 use App\Http\Controllers\OtherController;
@@ -59,12 +60,16 @@ Route::controller(EmployerController::class)->prefix('companies')->group(functio
     Route::post('{job_id}/changeJobStatus', 'changeJobStatus');
 });
 
+Route::get('stats', [JobController::class, 'getStats']);
+
 Route::controller(JobController::class)->prefix('jobs')->group(function () {
     Route::get('', 'index');
+    Route::get('recommended', 'getRecommendedJobs')->middleware('jwt');
+    Route::get('{id}/recommended-candidates', 'getRecommendedCandidates')->middleware('jwt');
     Route::get('{id}/getByID', 'show');
     Route::get('getHotList', 'getHotList');
-    Route::post('', 'create');
-    Route::post('{id}/update', 'update');
+    Route::post('', 'create')->middleware('jwt');
+    Route::post('{id}/update', 'update')->middleware('jwt');
     Route::get('{id}/getJobIndustries', 'getJobIndustries');
     Route::post('{id}/apply', 'apply')->middleware('jwt');
     Route::get('{id}/checkApplying', 'checkApplying')->middleware('jwt');
@@ -95,6 +100,11 @@ Route::controller(JtypeController::class)->prefix('jtypes')->group(function () {
 
 Route::controller(JlevelController::class)->prefix('jlevels')->group(function () {
     Route::get('', 'index');
+});
+
+Route::controller(JskillController::class)->prefix('jskills')->group(function () {
+    Route::get('', 'index');
+    Route::post('', 'store');
 });
 
 Route::controller(CandidateMessageController::class)->prefix('cand-msgs')->group(function () {
