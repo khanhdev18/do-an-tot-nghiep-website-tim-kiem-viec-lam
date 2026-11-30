@@ -15,7 +15,7 @@
 - **Tools:** Git, GitHub, VS Code, Postman
 
 ## Featured Projects
-### 1. [Job Search Website](https://github.com/khanhdev18/job-search-website)
+### 1. [Đồ án tốt nghiệp: Website tìm kiếm việc làm](https://github.com/khanhdev18/do-an-tot-nghiep-website-tim-kiem-viec-lam)
 Nền tảng tìm kiếm việc làm và quản lý tuyển dụng toàn diện với cổng Ứng viên và cổng Nhà tuyển dụng (ReactJS + Laravel + MySQL).
 
 ### 2. Library Management System
@@ -27,3 +27,4 @@ Hệ thống quản lý thư viện, độc giả, sách và hoạt động mư�
 ## Contact
 - GitHub: https://github.com/khanhdev18
 - Email: leduykhanhhht@gmail.com
+

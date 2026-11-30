@@ -1,6 +1,6 @@
-# Job Search Website — Nền Tảng Tìm Kiếm Việc Làm & Quản Lý Tuyển Dụng
+# Đồ Án Tốt Nghiệp — Website Tìm Kiếm Việc Làm
 
-Website tuyển dụng kết nối **Ứng viên** và **Nhà tuyển dụng**, xây dựng theo kiến trúc tách biệt **Frontend (ReactJS)** và **Backend (Laravel REST API + MySQL)**.
+**Đồ án tốt nghiệp: Website tìm kiếm việc làm & quản lý tuyển dụng**, kết nối **Ứng viên** và **Nhà tuyển dụng**, xây dựng theo kiến trúc tách biệt **Frontend (ReactJS)** và **Backend (Laravel REST API + MySQL)**.
 
 ---
 
@@ -10,7 +10,7 @@ Dự án cung cấp đầy đủ quy trình tuyển dụng từ tìm kiếm vi�
 ## 2. Live Demo & Repository
 - **Frontend (Local Dev):** `http://localhost:3000`
 - **Backend API (Local Dev):** `http://127.0.0.1:8000/api`
-- **GitHub Repository:** `https://github.com/khanhdev18/job-search-website`
+- **GitHub Repository:** `https://github.com/khanhdev18/do-an-tot-nghiep-website-tim-kiem-viec-lam`
 
 ## 3. Screenshots
 > Đặt ảnh chụp màn hình thực tế vào `docs/screenshots/` để hiển thị trực tiếp trên GitHub:
@@ -114,3 +114,4 @@ Truy cập `http://localhost:3000`.
 ## 10. Author & License
 - **Author:** Lê Duy Khánh ([khanhdev18](https://github.com/khanhdev18))
 - **License:** [MIT License](LICENSE)
+
