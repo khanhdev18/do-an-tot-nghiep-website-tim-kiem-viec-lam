@@ -123,6 +123,56 @@ export default function Template() {
     if (id) {
       setCvMode("EDIT");
       getEditResume();
+    } else {
+      try {
+        const raw = localStorage.getItem("selected_cv_preset");
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          localStorage.removeItem("selected_cv_preset");
+          if (parsed?.sourceMode === "suggested" && parsed.presetData) {
+            const p = parsed.presetData;
+            setCvMode("CREATE_0");
+            setFullname(p.name || "");
+            setBasicInfor({
+              title: `CV ${p.role} - ${parsed.templateName || ""}`.trim(),
+              fullname: p.name,
+              email: p.email,
+              phone: p.phone,
+              address: p.address,
+              objective: p.objective,
+            });
+            if (Array.isArray(p.skills)) {
+              setCvSkills(
+                p.skills.map(([name, proficiency]) => ({
+                  name,
+                  proficiency,
+                  description: p.specText || "",
+                }))
+              );
+            }
+            setCvExperiences([
+              {
+                name: p.expRole,
+                company: p.expCompany,
+                start_date: "2024-03-01",
+                end_date: "2026-11-01",
+                description: Array.isArray(p.bullets) ? p.bullets.join("\n• ") : "",
+              },
+            ]);
+            setCvEducations([
+              {
+                school: p.eduSchool,
+                major: p.eduDegree,
+                start_date: "2020-09-01",
+                end_date: "2024-06-30",
+                description: "Tốt nghiệp đúng hạn",
+              },
+            ]);
+          } else if (parsed?.sourceMode === "blank") {
+            setCvMode("CREATE_0");
+          }
+        }
+      } catch {}
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

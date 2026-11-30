@@ -8,7 +8,7 @@ import JobList from "./view/candidate/JobList";
 import Job from "./view/candidate/Job";
 import NearbyJobs from "./view/candidate/NearbyJobs";
 import Blog from "./view/candidate/Blog";
-import CvTemplates from "./view/candidate/CvTemplates";
+import CvTemplates, { CvTemplateDetail } from "./view/candidate/CvTemplates";
 import CompareJobs from "./view/candidate/CompareJobs";
 import { AboutPage, ContactPage, HelpPage } from "./view/candidate/InfoPages";
 import EmployerLayout from "./view/employer/layouts/Layout";
@@ -78,6 +78,8 @@ function App() {
                   <Route path="viec-lam-da-luu" element={<CandidateLayout><SavedJobs /></CandidateLayout>} />
                   <Route path="blog" element={<Blog />} />
                   <Route path="mau-cv" element={<CvTemplates />} />
+                  <Route path="mau-cv/chi-tiet/:slug" element={<CvTemplateDetail />} />
+                  <Route path="mau-cv/:catSlug" element={<CvTemplates />} />
                   <Route path="so-sanh-viec-lam" element={<CompareJobs />} />
                   <Route path="gioi-thieu" element={<AboutPage />} />
                   <Route path="lien-he" element={<ContactPage />} />
