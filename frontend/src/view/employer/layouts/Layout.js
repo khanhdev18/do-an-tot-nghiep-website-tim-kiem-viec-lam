@@ -18,6 +18,11 @@ import {
   BsChevronUp,
   BsChevronDown,
   BsList,
+  BsBarChart,
+  BsSearch,
+  BsGlobe,
+  BsBell,
+  BsChatDots,
 } from "react-icons/bs";
 import { useNavigate } from "react-router-dom";
 import "./layout_style.css";
@@ -311,53 +316,200 @@ function Layout(props) {
           />
         </>
       ) : (
-        <div className="d-flex flex-column flex-lg-row flex-grow-1 min-vh-100">
-          {/* DARK SIDEBAR GIỐNG TUYENDUNG.PROCV.SITE/APP/TONG-QUAN */}
-          {sidebarOpen && (
-            <aside
-              className="text-white d-flex flex-column flex-shrink-0 py-3 px-3"
-              style={{
-                width: "270px",
-                minWidth: "270px",
-                backgroundColor: "#0f212d",
-              }}
-            >
-              {/* Top Logo + Toggle */}
-              <div className="d-flex align-items-center gap-3 px-2 mb-3">
-                <button
-                  type="button"
-                  className="btn btn-sm text-white p-1 border-0"
-                  onClick={() => setSidebarOpen(false)}
-                  title="Thu gọn menu"
-                >
-                  <BsList className="fs-4" />
-                </button>
-                <div
-                  className="fw-bold fs-4 pointer"
-                  style={{ color: "#00b4e6", letterSpacing: "-0.5px" }}
-                  onClick={() => handleChangePage("/employer/app/tong-quan")}
-                >
-                  Recruitment
-                </div>
-              </div>
-
-              {/* Thẻ thông tin Doanh nghiệp */}
-              <div
-                className="rounded-3 p-3 mb-3"
-                style={{ backgroundColor: "#172f3f", border: "1px solid rgba(255,255,255,.08)" }}
+        <div className="d-flex flex-column flex-grow-1 min-vh-100">
+          {/* FULL-WIDTH DARK TOPBAR GIỐNG TUYENDUNG.PROCV.SITE */}
+          <header
+            className="px-3 d-flex align-items-center justify-content-between text-white"
+            style={{
+              height: "54px",
+              backgroundColor: "#0b1a24",
+              borderBottom: "1px solid rgba(255,255,255,.08)",
+              position: "sticky",
+              top: 0,
+              zIndex: 1030,
+            }}
+          >
+            <div className="d-flex align-items-center gap-3">
+              <button
+                type="button"
+                className="btn btn-sm text-white p-1 border-0"
+                onClick={() => setSidebarOpen((v) => !v)}
+                title="Đóng/Mở thanh điều hướng"
               >
-                <div className="d-flex align-items-center gap-2 mb-2">
+                <BsList className="fs-4" />
+              </button>
+              <div
+                className="fw-bold fs-4 pointer d-flex align-items-center gap-1"
+                style={{ color: "#00b4e6", letterSpacing: "-0.5px" }}
+                onClick={() => handleChangePage("/employer/app/tong-quan")}
+              >
+                Recruitment
+              </div>
+            </div>
+
+            <div className="d-flex align-items-center gap-2">
+              <button
+                type="button"
+                className="btn btn-sm rounded-pill px-3 d-none d-lg-inline-flex align-items-center gap-2"
+                style={{
+                  backgroundColor: "rgba(0,180,230,.14)",
+                  color: "#38bdf8",
+                  border: "1px solid rgba(56,189,248,.3)",
+                  fontSize: "12.5px",
+                  fontWeight: 600,
+                }}
+                onClick={() => handleChangePage("/employer/app/tong-quan")}
+              >
+                <BsBarChart /> Khảo sát thị trường
+              </button>
+
+              <button
+                type="button"
+                className="btn btn-sm rounded-pill px-3 d-none d-md-inline-flex align-items-center gap-2"
+                style={{
+                  backgroundColor: "rgba(255,255,255,.08)",
+                  color: "#e2e8f0",
+                  border: "1px solid rgba(255,255,255,.14)",
+                  fontSize: "12.5px",
+                  fontWeight: 600,
+                }}
+                onClick={() => handleChangePage("/employer/app/tin-tuyen-dung/tao-moi?mode=manual")}
+              >
+                <BsFileEarmarkText /> Đăng tin
+              </button>
+
+              <button
+                type="button"
+                className="btn btn-sm rounded-pill px-3 d-none d-md-inline-flex align-items-center gap-2"
+                style={{
+                  backgroundColor: "rgba(255,255,255,.08)",
+                  color: "#e2e8f0",
+                  border: "1px solid rgba(255,255,255,.14)",
+                  fontSize: "12.5px",
+                  fontWeight: 600,
+                }}
+                onClick={() => handleChangePage("/employer/app/tim-ung-vien")}
+              >
+                <BsSearch /> Tìm CV
+              </button>
+
+              <button
+                type="button"
+                className="btn btn-sm rounded-pill px-3 d-none d-xl-inline-flex align-items-center gap-2"
+                style={{
+                  backgroundColor: "rgba(255,255,255,.08)",
+                  color: "#e2e8f0",
+                  border: "1px solid rgba(255,255,255,.14)",
+                  fontSize: "12.5px",
+                  fontWeight: 600,
+                }}
+                onClick={() => handleChangePage("/employer/app/kho-ung-vien")}
+              >
+                <BsChatDots /> Connect
+              </button>
+
+              <span
+                className="rounded-pill px-2 py-1 d-none d-sm-inline-flex align-items-center gap-1"
+                style={{
+                  backgroundColor: "rgba(255,255,255,.08)",
+                  border: "1px solid rgba(255,255,255,.14)",
+                  fontSize: "12px",
+                  color: "#e2e8f0",
+                }}
+              >
+                <BsGlobe /> VI
+              </span>
+
+              <button
+                type="button"
+                className="btn btn-sm text-white-50 border-0 px-2"
+                onClick={() => handleChangePage("/employer/app/thong-bao")}
+                title="Thông báo hệ thống"
+              >
+                <BsBell className="fs-6 text-white" />
+              </button>
+
+              <div className="dropdown">
+                <div
+                  className="d-flex align-items-center gap-2 rounded-pill px-2 py-1 pointer dropdown-toggle"
+                  style={{
+                    backgroundColor: "rgba(255,255,255,.1)",
+                    border: "1px solid rgba(255,255,255,.16)",
+                  }}
+                  data-bs-toggle="dropdown"
+                >
                   <div
-                    className="rounded-circle fw-bold d-flex align-items-center justify-content-center flex-shrink-0"
+                    className="rounded-circle fw-bold d-grid place-items-center"
                     style={{
-                      width: "38px",
-                      height: "38px",
-                      backgroundColor: "#0099cc",
-                      color: "#fff",
-                      fontSize: "16px",
+                      width: "26px",
+                      height: "26px",
+                      background: "#fff",
+                      color: "#0b1a24",
+                      fontSize: "12.5px",
                     }}
                   >
-                    {(company?.name || "C").charAt(0).toUpperCase()}
+                    {(company?.name || "N").charAt(0).toUpperCase()}
+                  </div>
+                  <span
+                    className="d-none d-lg-inline text-truncate text-white fw-semibold"
+                    style={{ maxWidth: "145px", fontSize: "13px" }}
+                  >
+                    {company ? company.name : "Tài khoản"}
+                  </span>
+                </div>
+                <ul className="dropdown-menu dropdown-menu-end shadow border-0 mt-2 rounded-3">
+                  <li>
+                    <button className="dropdown-item py-2" onClick={() => nav("/")}>
+                      Trang dành cho Ứng viên
+                    </button>
+                  </li>
+                  <li>
+                    <button
+                      className="dropdown-item py-2"
+                      onClick={() => handleChangePage("/employer/app/cai-dat/thong-tin-tai-khoan")}
+                    >
+                      Cài đặt tài khoản
+                    </button>
+                  </li>
+                  <li><hr className="dropdown-divider" /></li>
+                  <li>
+                    <button className="dropdown-item text-danger fw-semibold py-2" onClick={handleLogout}>
+                      Đăng xuất
+                    </button>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </header>
+
+          <div className="d-flex flex-column flex-lg-row flex-grow-1">
+            {/* DARK SIDEBAR GIỐNG TUYENDUNG.PROCV.SITE */}
+            {sidebarOpen && (
+              <aside
+                className="text-white d-flex flex-column flex-shrink-0 py-3 px-3"
+                style={{
+                  width: "255px",
+                  minWidth: "255px",
+                  backgroundColor: "#0f212d",
+                }}
+              >
+                {/* Thẻ thông tin Doanh nghiệp */}
+                <div
+                  className="rounded-3 p-3 mb-3"
+                  style={{ backgroundColor: "#172f3f", border: "1px solid rgba(255,255,255,.08)" }}
+                >
+                  <div className="d-flex align-items-center gap-2 mb-2">
+                    <div
+                      className="rounded-circle fw-bold d-flex align-items-center justify-content-center flex-shrink-0"
+                      style={{
+                        width: "38px",
+                        height: "38px",
+                        backgroundColor: "#0099cc",
+                        color: "#fff",
+                        fontSize: "16px",
+                      }}
+                    >
+                      {(company?.name || "C").charAt(0).toUpperCase()}
                   </div>
                   <div className="overflow-hidden">
                     <div className="fw-bold small text-truncate text-white">
@@ -478,66 +630,12 @@ function Layout(props) {
             </aside>
           )}
 
-          {/* VÙNG BÊN PHẢI: TOPBAR + NỘI DUNG CHÍNH */}
+          {/* VÙNG BÊN PHẢI: NỘI DUNG CHÍNH */}
           <div className="flex-grow-1 d-flex flex-column min-w-0">
-            <header className="bg-white border-bottom px-4 py-2 d-flex align-items-center justify-content-between" style={{ height: "60px" }}>
-              <div className="d-flex align-items-center gap-2">
-                {!sidebarOpen && (
-                  <button
-                    type="button"
-                    className="btn btn-sm btn-light border"
-                    onClick={() => setSidebarOpen(true)}
-                  >
-                    <BsList className="fs-5" />
-                  </button>
-                )}
-                <span className="fw-bold text-dark d-none d-sm-inline">
-                  Cổng Nhà tuyển dụng
-                </span>
-              </div>
-
-              <div className="d-flex align-items-center gap-2">
-                <button
-                  type="button"
-                  className="btn btn-sm btn-light border rounded-pill px-3 fw-500 d-none d-md-inline-flex align-items-center gap-1"
-                  onClick={() => nav("/")}
-                >
-                  <BsBriefcase /> Trang ứng viên
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-sm bg-main text-white rounded-pill px-3 fw-bold border-0"
-                  onClick={() => handleChangePage("/employer/app/tin-tuyen-dung/tao-moi?mode=ai_brief")}
-                >
-                  Đăng tin tuyển dụng
-                </button>
-                <div className="dropdown">
-                  <div className="tc-account dropdown-toggle" data-bs-toggle="dropdown">
-                    <div className="tc-avatar" style={{ background: "#0099cc" }}>
-                      <BsFillPersonFill />
-                    </div>
-                    <span className="d-none d-xl-inline text-truncate" style={{ maxWidth: "150px" }}>
-                      {company ? company.name : "Tài khoản"}
-                    </span>
-                  </div>
-                  <ul className="dropdown-menu dropdown-menu-end shadow border-0 mt-2 rounded-3">
-                    <li>
-                      <button className="dropdown-item py-2" onClick={() => handleChangePage("/employer/cai-dat-tai-khoan")}>
-                        Cài đặt tài khoản
-                      </button>
-                    </li>
-                    <li><hr className="dropdown-divider" /></li>
-                    <li>
-                      <button className="dropdown-item text-danger fw-semibold py-2" onClick={handleLogout}>
-                        Đăng xuất
-                      </button>
-                    </li>
-                  </ul>
-                </div>
-              </div>
-            </header>
-
-            <main className="flex-grow-1 p-4 content-part page-body">{props.children}</main>
+            <main className="flex-grow-1 p-3 p-md-4 w-100" style={{ backgroundColor: "#f3f6f9" }}>
+              {props.children}
+            </main>
+          </div>
           </div>
         </div>
       )}

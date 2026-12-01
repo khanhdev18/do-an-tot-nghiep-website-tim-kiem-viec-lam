@@ -1,18 +1,16 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   BsArrowLeft,
-  BsStars,
-  BsPencilSquare,
   BsCheckCircleFill,
-  BsBriefcase,
+  BsChevronUp,
+  BsChevronDown,
   BsGeoAlt,
-  BsCashStack,
-  BsLightningChargeFill,
-  BsPlusLg,
-  BsX,
+  BsPerson,
+  BsHeart,
   BsFloppy,
-  BsSendFill,
-  BsArrowRepeat,
+  BsSend,
+  BsXLg,
+  BsStars,
   BsCheckLg,
 } from "react-icons/bs";
 import { useSelector } from "react-redux";
@@ -26,267 +24,261 @@ import industryApi from "../../../api/industry";
 import locationApi from "../../../api/location";
 import skillApi from "../../../api/skill";
 
-const AI_TEMPLATES = {
+const AI_PRESETS = {
   backend: {
-    label: "Kỹ sư Backend / Fullstack",
-    title: "Kỹ sư Phần mềm Backend / Fullstack (Laravel, Node.js)",
-    brief:
-      "Tuyển 2 Kỹ sư Backend/Fullstack từ 2 năm kinh nghiệm phát triển RESTful API, tối ưu MySQL, Docker, lương 20 - 35 triệu, thưởng dự án và review lương 2 lần/năm.",
-    minSalary: 20,
-    maxSalary: 35,
+    label: "Kỹ sư Backend Java / Laravel",
+    title: "Kỹ sư Backend Java / Spring Boot - Thu nhập đến 35 triệu",
+    workMode: "Tại văn phòng (Onsite)",
+    minVnd: "18.000.000",
+    maxVnd: "35.000.000",
+    edu: "Đại học",
+    expLabel: "2 năm",
     yoe: 2,
-    amount: 2,
-    skillKeywords: ["php", "laravel", "nodejs", "javascript", "mysql", "docker", "git", "rest"],
-    industryHint: "công nghệ",
-    desc: [
-      "Thiết kế, phát triển và tối ưu hệ thống RESTful API hiệu năng cao phục vụ nền tảng web và mobile.",
-      "Phối hợp chặt chẽ với đội ngũ Frontend, Product và QA/QC trong quy trình Agile/Scrum.",
-      "Tối ưu câu truy vấn cơ sở dữ liệu MySQL, caching và đảm bảo tính bảo mật, ổn định của hệ thống.",
-      "Tham gia review code, đề xuất giải pháp kiến trúc microservices và cải tiến CI/CD.",
-    ].join("\n• "),
-    req: [
-      "Từ 2 năm kinh nghiệm lập trình Backend với PHP (Laravel) hoặc Node.js / TypeScript.",
-      "Nắm vững thiết kế cơ sở dữ liệu quan hệ (MySQL/PostgreSQL), tối ưu index và truy vấn phức tạp.",
-      "Thành thạo Git, Docker cơ bản và nguyên lý bảo mật RESTful API / JWT.",
-      "Tư duy giải quyết vấn đề tốt, chủ động và có tinh thần trách nhiệm cao trong công việc.",
-    ].join("\n• "),
-    benefit: [
-      "Thu nhập hấp dẫn từ 20 - 35 triệu VNĐ/tháng + thưởng hiệu suất dự án hàng quý.",
-      "Lương tháng 13, xét duyệt tăng lương định kỳ 2 lần/năm theo năng lực thực tế.",
-      "Cấp đầy đủ trang thiết bị làm việc hiện đại (MacBook/Laptop cấu hình cao, màn hình rời).",
-      "Đóng BHXH, BHYT, BHTN đầy đủ + gói bảo hiểm sức khỏe cao cấp và 12 ngày phép/năm.",
-    ].join("\n• "),
+    age: "22 - 35 tuổi",
+    langReq: "Tiếng Anh đọc hiểu tài liệu",
+    desc: "• Thiết kế và phát triển hệ thống RESTful API, Microservices chịu tải cao.\n• Tối ưu truy vấn cơ sở dữ liệu MySQL/PostgreSQL và bộ nhớ đệm Redis.\n• Phối hợp cùng đội ngũ Frontend, BA, QA trong quy trình phát triển Agile/Scrum.",
+    req: "• Tối thiểu 2 năm kinh nghiệm lập trình Backend (Java Spring Boot, PHP Laravel hoặc Node.js).\n• Nắm vững kiến trúc OOP, SOLID, REST API, Git và Docker.\n• Tư duy giải quyết vấn đề tốt, chủ động và trách nhiệm cao.",
+    ben: "• Thu nhập hấp dẫn 18 - 35 triệu VNĐ + thưởng hiệu suất dự án hàng quý.\n• Lương tháng 13, xét tăng lương định kỳ 2 lần/năm.\n• Đóng đầy đủ BHXH, BHYT + gói bảo hiểm sức khỏe cao cấp và 12 ngày phép/năm.",
   },
   frontend: {
-    label: "Lập trình viên Frontend ReactJS",
-    title: "Senior / Middle Frontend Developer (ReactJS, TypeScript)",
-    brief:
-      "Cần tuyển 2 Frontend ReactJS/Next.js từ 1-2 năm kinh nghiệm, tối ưu UI/UX & hiệu năng web, lương 18 - 30 triệu.",
-    minSalary: 18,
-    maxSalary: 30,
+    label: "Frontend ReactJS / Next.js",
+    title: "Chuyên viên Lập trình Frontend ReactJS - Thu nhập 18 - 30 triệu",
+    workMode: "Linh hoạt (Hybrid)",
+    minVnd: "18.000.000",
+    maxVnd: "30.000.000",
+    edu: "Đại học",
+    expLabel: "2 năm",
     yoe: 2,
-    amount: 2,
-    skillKeywords: ["react", "javascript", "typescript", "html", "css", "git"],
-    industryHint: "công nghệ",
-    desc: [
-      "Phát triển giao diện người dùng mượt mà, chuẩn responsive bằng ReactJS, Next.js và TypeScript.",
-      "Chuyển đổi bản thiết kế Figma thành các UI component tái sử dụng với độ chính xác cao.",
-      "Tối ưu tốc độ tải trang (Core Web Vitals) và trải nghiệm tương tác trên đa thiết bị.",
-    ].join("\n• "),
-    req: [
-      "Từ 1 - 2 năm kinh nghiệm làm việc thực tế với ReactJS, Redux Toolkit, HTML5/CSS3 và ES6+.",
-      "Có kinh nghiệm tích hợp RESTful API, xử lý bất đồng bộ và tối ưu render trong React.",
-      "Có gu thẩm mỹ UI/UX tốt, tỉ mỉ trong từng chi tiết giao diện.",
-    ].join("\n• "),
-    benefit: [
-      "Mức lương cạnh tranh 18 - 30 triệu VNĐ + thưởng KPI dự án.",
-      "Môi trường công nghệ cởi mở, làm việc từ Thứ 2 - Thứ 6, hỗ trợ hybrid linh hoạt.",
-      "Khám sức khỏe định kỳ hàng năm, du lịch công ty và ngân sách đào tạo chứng chỉ.",
-    ].join("\n• "),
-  },
-  ai: {
-    label: "Kỹ sư AI / Machine Learning",
-    title: "Kỹ sư AI / Machine Learning (NLP & Recommendation)",
-    brief:
-      "Tuyển 1 Kỹ sư AI/ML thành thạo Python, PyTorch, triển khai mô hình gợi ý & NLP vào sản phẩm thực tế, lương 25 - 45 triệu.",
-    minSalary: 25,
-    maxSalary: 45,
-    yoe: 2,
-    amount: 1,
-    skillKeywords: ["python", "ai", "sql", "docker", "data"],
-    industryHint: "công nghệ",
-    desc: [
-      "Nghiên cứu, huấn luyện và triển khai các mô hình NLP, LLM và hệ thống gợi ý (Recommendation System).",
-      "Xây dựng pipeline xử lý dữ liệu và đóng gói API suy luận tốc độ cao bằng FastAPI / Docker.",
-      "Đo lường chất lượng mô hình qua A/B testing và giám sát hiệu năng trên môi trường production.",
-    ].join("\n• "),
-    req: [
-      "Tốt nghiệp ĐH chuyên ngành Khoa học Máy tính, AI, Toán - Tin hoặc tương đương.",
-      "Thành thạo Python, PyTorch/TensorFlow, SQL và các kỹ thuật xử lý ngôn ngữ tự nhiên.",
-      "Ưu tiên ứng viên có kinh nghiệm triển khai MLOps, Docker hoặc tích hợp LLM/RAG.",
-    ].join("\n• "),
-    benefit: [
-      "Thu nhập 25 - 45 triệu VNĐ + thưởng sáng kiến công nghệ.",
-      "Cung cấp hạ tầng GPU server chuyên dụng phục vụ nghiên cứu và huấn luyện mô hình.",
-      "Cơ hội làm việc trực tiếp với bài toán dữ liệu hàng triệu người dùng.",
-    ].join("\n• "),
-  },
-  marketing: {
-    label: "Digital Marketing",
-    title: "Chuyên viên Digital Marketing (Performance Ads & SEO)",
-    brief:
-      "Tuyển 2 Digital Marketing vận hành Google Ads, Facebook Ads và SEO tổng thể, lương 12 - 22 triệu + thưởng KPI.",
-    minSalary: 12,
-    maxSalary: 22,
-    yoe: 1,
-    amount: 2,
-    skillKeywords: ["marketing", "seo", "content", "ads", "google"],
-    industryHint: "marketing",
-    desc: [
-      "Lập kế hoạch và trực tiếp triển khai các chiến dịch quảng cáo Google Ads, Facebook/TikTok Ads.",
-      "Phối hợp đội ngũ Content tối ưu bài viết chuẩn SEO và trang đích chuyển đổi (Landing Page).",
-      "Theo dõi báo cáo GA4, kiểm soát chi phí CPA/ROAS và đề xuất phương án tối ưu ngân sách.",
-    ].join("\n• "),
-    req: [
-      "Tối thiểu 1 năm kinh nghiệm chạy Performance Marketing hoặc SEO tại doanh nghiệp/agency.",
-      "Sử dụng thành thạo Google Analytics, Meta Business Suite và các công cụ đo lường từ khóa.",
-      "Tư duy phân tích số liệu nhạy bén, sáng tạo và bắt kịp xu hướng thị trường.",
-    ].join("\n• "),
-    benefit: [
-      "Lương cứng 12 - 22 triệu VNĐ + thưởng % vượt KPI chiến dịch hàng tháng.",
-      "Được tài trợ các khóa học nâng cao chuyên môn Digital & AI Marketing.",
-      "Đầy đủ chế độ bảo hiểm, thưởng lễ Tết, team building hàng quý.",
-    ].join("\n• "),
+    age: "22 - 32 tuổi",
+    langReq: "Tiếng Anh giao tiếp cơ bản",
+    desc: "• Xây dựng giao diện web hiện đại, chuẩn responsive bằng ReactJS, TypeScript và Next.js.\n• Chuyển đổi thiết kế từ Figma sang UI component tái sử dụng chuẩn pixel-perfect.\n• Tối ưu tốc độ tải trang (Core Web Vitals) và trải nghiệm người dùng.",
+    req: "• Từ 1 - 2 năm kinh nghiệm làm việc thực tế với ReactJS, Redux, HTML5/CSS3.\n• Thành thạo tích hợp RESTful API và quản lý state phức tạp.\n• Có thẩm mỹ UI/UX tốt, cẩn thận và tỉ mỉ.",
+    ben: "• Mức lương 18 - 30 triệu + thưởng dự án.\n• Hỗ trợ làm việc Hybrid linh hoạt, cấp MacBook/Laptop cấu hình cao.\n• Du lịch hàng năm, khám sức khỏe định kỳ và ngân sách học tập.",
   },
   sales: {
-    label: "Chuyên viên Kinh doanh B2B",
-    title: "Chuyên viên Kinh doanh Giải pháp Doanh nghiệp (B2B Sales)",
-    brief:
-      "Tuyển 3 Chuyên viên Kinh doanh B2B tư vấn khách hàng doanh nghiệp, lương cứng 12 - 18tr + hoa hồng hấp dẫn (thu nhập 25 - 40tr).",
-    minSalary: 15,
-    maxSalary: 35,
+    label: "Nhân viên Kinh doanh B2B",
+    title: "Chuyên viên Kinh doanh B2B - Thu nhập 15 - 35 triệu",
+    workMode: "Tại văn phòng (Onsite)",
+    minVnd: "15.000.000",
+    maxVnd: "35.000.000",
+    edu: "Cao đẳng / Đại học",
+    expLabel: "1 năm",
     yoe: 1,
-    amount: 3,
-    skillKeywords: ["sales", "kinh doanh", "giao tiếp", "đàm phán", "crm"],
-    industryHint: "kinh doanh",
-    desc: [
-      "Tìm kiếm, tiếp cận và tư vấn giải pháp dịch vụ cho nhóm khách hàng doanh nghiệp (B2B).",
-      "Xây dựng báo giá, thuyết trình giải pháp, đàm phán và ký kết hợp đồng thương mại.",
-      "Chăm sóc khách hàng hiện hữu, duy trì tỷ lệ tái ký và mở rộng doanh thu trên tập khách hàng.",
-    ].join("\n• "),
-    req: [
-      "Từ 1 năm kinh nghiệm B2B Sales, Tư vấn giải pháp, Phần mềm, Tài chính hoặc lĩnh vực tương đương.",
-      "Kỹ năng giao tiếp, thuyết trình và đàm phán thương lượng thuyết phục.",
-      "Nhiệt huyết, chủ động và định hướng mục tiêu doanh số rõ ràng.",
-    ].join("\n• "),
-    benefit: [
-      "Thu nhập không giới hạn từ 15 - 35+ triệu VNĐ (Lương cứng đảm bảo + Hoa hồng lũy tiến cao).",
-      "Được cung cấp sẵn nguồn data khách hàng tiềm năng từ bộ phận Marketing.",
-      "Lộ trình thăng tiến rõ ràng lên Team Leader / Sales Manager sau 6 - 12 tháng.",
-    ].join("\n• "),
+    age: "21 - 35 tuổi",
+    langReq: "Không yêu cầu",
+    desc: "• Tìm kiếm, tư vấn và giới thiệu giải pháp dịch vụ tới khách hàng doanh nghiệp.\n• Đàm phán thương lượng, xây dựng báo giá và ký kết hợp đồng.\n• Chăm sóc khách hàng hiện hữu và mở rộng doanh số bền vững.",
+    req: "• Từ 1 năm kinh nghiệm Sales B2B, Tư vấn giải pháp hoặc tương đương.\n• Kỹ năng giao tiếp, thuyết trình và xử lý từ chối khéo léo.\n• Nhiệt huyết, chủ động và yêu thích chinh phục mục tiêu thu nhập.",
+    ben: "• Lương cứng đảm bảo + Hoa hồng lũy tiến không giới hạn (Thu nhập 15 - 35+ triệu).\n• Được hỗ trợ sẵn nguồn khách hàng tiềm năng từ Marketing.\n• Lộ trình thăng tiến rõ ràng lên Trưởng nhóm Kinh doanh sau 6 tháng.",
   },
 };
 
-const pageCss = `
-.jcp-wrap{max-width:1280px;margin:0 auto;display:grid;gap:18px;padding-bottom:48px}
-.jcp-topbar{
-  background:#fff;border:1px solid #e6edf5;border-radius:16px;padding:16px 22px;
-  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;
-  box-shadow:0 2px 10px rgba(15,23,42,.04);
+const manualCss = `
+.mjc-page{margin:-16px -16px 0;background:#f3f6f9;min-height:calc(100vh - 54px);display:flex;flex-direction:column}
+.mjc-subbar{
+  background:#fff;border-bottom:1px solid #e2e8f0;padding:10px 24px;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
 }
-.jcp-mode-tabs{display:inline-flex;background:#f1f5f9;border-radius:12px;padding:4px;gap:4px}
-.jcp-mode-tab{
-  border:0;background:transparent;border-radius:9px;padding:8px 16px;font-size:13.5px;
-  font-weight:700;color:#475569;display:inline-flex;align-items:center;gap:7px;cursor:pointer;transition:all .15s;
+.mjc-back-btn{
+  border:1px solid #dbe3ed;background:#fff;color:#334155;border-radius:8px;
+  padding:5px 12px;font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:6px;cursor:pointer;
 }
-.jcp-mode-tab.active{background:#fff;color:#0077a8;box-shadow:0 2px 8px rgba(15,23,42,.08)}
+.mjc-back-btn:hover{border-color:#0099cc;color:#0077a8}
 
-.jcp-ai-hero{
-  background:linear-gradient(125deg,#082032 0%,#0b3b54 55%,#0088be 100%);
-  border-radius:18px;padding:22px 26px;color:#fff;box-shadow:0 10px 26px rgba(8,32,50,.16);
+.mjc-grid{
+  max-width:1380px;width:100%;margin:0 auto;padding:18px 20px 84px;
+  display:grid;grid-template-columns:245px minmax(0,1fr) 340px;gap:18px;align-items:start;
 }
-.jcp-ai-chip{
-  border:1px solid rgba(255,255,255,.24);background:rgba(255,255,255,.1);color:#fff;
-  border-radius:999px;padding:5px 13px;font-size:12.5px;font-weight:600;cursor:pointer;transition:all .15s;
-}
-.jcp-ai-chip:hover,.jcp-ai-chip.active{background:#fff;color:#082032;border-color:#fff}
-.jcp-ai-input{
-  width:100%;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.11);
-  border-radius:12px;padding:12px 14px;color:#fff;font-size:13.5px;outline:none;resize:vertical;
-}
-.jcp-ai-input::placeholder{color:rgba(255,255,255,.65)}
-.jcp-ai-input:focus{background:rgba(255,255,255,.16);border-color:#7dd3fc}
 
-.jcp-grid{display:grid;grid-template-columns:1.7fr 1fr;gap:20px;align-items:start}
-.jcp-card{
-  background:#fff;border:1px solid #e6edf5;border-radius:16px;padding:22px 24px;
-  box-shadow:0 2px 10px rgba(15,23,42,.03);
+/* Cột trái: Nội dung tin */
+.mjc-left{
+  background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:16px;
+  position:sticky;top:70px;box-shadow:0 2px 8px rgba(15,23,42,.03);
 }
-.jcp-card h5{font-size:16px;font-weight:800;color:#0f172a;margin:0 0 4px;display:flex;align-items:center;gap:8px}
-.jcp-card-sub{font-size:12.5px;color:#64748b;margin-bottom:16px}
-.jcp-label{font-size:13px;font-weight:700;color:#1e293b;margin-bottom:6px;display:block}
-.jcp-pill{
-  border:1px solid #dbe3ed;background:#f8fafc;color:#334155;border-radius:999px;
-  padding:5px 12px;font-size:12.5px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:5px;transition:all .14s;
+.mjc-prog-bar{height:5px;border-radius:99px;background:#e2e8f0;overflow:hidden;margin:8px 0 14px}
+.mjc-prog-bar>div{height:100%;background:#0099cc;border-radius:99px;transition:width .25s}
+.mjc-nav-group{border-radius:10px;padding:10px 11px;margin-bottom:8px;cursor:pointer;transition:background .15s}
+.mjc-nav-group.active{background:#eaf6fb}
+.mjc-step-num{
+  width:22px;height:22px;border-radius:50%;font-size:11.5px;font-weight:700;
+  display:grid;place-items:center;background:#e2e8f0;color:#475569;flex-shrink:0;
 }
-.jcp-pill:hover{border-color:#0099cc;color:#0077a8}
-.jcp-pill.active{background:#e7f4fb;border-color:#0099cc;color:#0077a8;font-weight:700}
+.mjc-step-num.done{background:#0088b8;color:#fff}
+.mjc-sub-list{list-style:none;padding:6px 0 0 28px;margin:0;display:grid;gap:5px;font-size:12.2px;color:#64748b}
+.mjc-sub-dot{
+  width:7px;height:7px;border-radius:50%;border:1.5px solid #cbd5e1;display:inline-block;margin-right:7px;
+}
+.mjc-sub-dot.ok{background:#0088b8;border-color:#0088b8}
 
-.jcp-btn-primary{
-  height:40px;border-radius:10px;border:0;background:#0099cc;color:#fff;
-  padding:0 20px;font-size:13.5px;font-weight:700;display:inline-flex;align-items:center;gap:7px;
-  cursor:pointer;box-shadow:0 4px 12px rgba(0,153,204,.25);
+/* Cột giữa: Biểu mẫu chính */
+.mjc-quota{
+  background:#eaf6fb;border:1px solid #bfe3f4;border-radius:12px;padding:11px 16px;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;font-size:13px;
 }
-.jcp-btn-primary:hover:not(:disabled){background:#007ea8}
-.jcp-btn-ghost{
-  height:40px;border-radius:10px;border:1px solid #d0dbe7;background:#fff;color:#334155;
-  padding:0 16px;font-size:13.5px;font-weight:600;display:inline-flex;align-items:center;gap:7px;cursor:pointer;
+.mjc-sec-card{
+  background:#fff;border:1px solid #e2e8f0;border-radius:14px;overflow:hidden;
+  margin-bottom:16px;box-shadow:0 2px 8px rgba(15,23,42,.03);
 }
-.jcp-btn-ghost:hover{border-color:#0099cc;color:#0077a8}
+.mjc-sec-head{
+  padding:13px 18px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;
+  background:#f8fafc;color:#0f172a;font-weight:700;font-size:14.5px;border-bottom:1px solid #e2e8f0;
+}
+.mjc-sec-head.open{background:#006d9c;color:#fff;border-bottom-color:#006d9c}
+.mjc-sec-badge{
+  width:22px;height:22px;border-radius:50%;display:inline-grid;place-items:center;
+  font-size:12px;font-weight:800;margin-right:9px;background:rgba(255,255,255,.92);color:#006d9c;
+}
+.mjc-sec-head:not(.open) .mjc-sec-badge{background:#e2e8f0;color:#334155}
+.mjc-sec-body{padding:20px 22px}
 
-.jcp-sticky{position:sticky;top:78px;display:grid;gap:16px}
-@media(max-width:1050px){
-  .jcp-grid{grid-template-columns:1fr}
-  .jcp-sticky{position:static}
+.mjc-field{margin-bottom:16px}
+.mjc-label{font-size:13px;font-weight:700;color:#1e293b;margin-bottom:6px;display:block}
+.mjc-label .req{color:#dc2626;margin-right:3px}
+.mjc-input-wrap{position:relative}
+.mjc-counter{
+  position:absolute;right:12px;top:50%;transform:translateY(-50%);
+  font-size:12px;color:#94a3b8;pointer-events:none;
+}
+.mjc-vnd-suffix{
+  position:absolute;right:12px;top:50%;transform:translateY(-50%);
+  font-size:12px;font-weight:700;color:#475569;pointer-events:none;
+}
+
+/* Thanh hành động dính dưới cùng */
+.mjc-bottom-bar{
+  position:sticky;bottom:0;z-index:25;background:#fff;border-top:1px solid #e2e8f0;
+  padding:12px 24px;display:flex;align-items:center;justify-content:flex-end;gap:10px;
+  border-radius:12px;box-shadow:0 -4px 16px rgba(15,23,42,.06);
+}
+.mjc-btn-draft{
+  height:38px;border-radius:9px;border:1px solid #cbd5e1;background:#fff;color:#1e293b;
+  padding:0 18px;font-size:13.5px;font-weight:600;display:inline-flex;align-items:center;gap:7px;cursor:pointer;
+}
+.mjc-btn-draft:hover{border-color:#0099cc;color:#0077a8}
+.mjc-btn-pub{
+  height:38px;border-radius:9px;border:0;background:#0077a8;color:#fff;
+  padding:0 22px;font-size:13.5px;font-weight:700;display:inline-flex;align-items:center;gap:7px;cursor:pointer;
+}
+.mjc-btn-pub:hover:not(:disabled){background:#005f87}
+
+/* Cột phải: Xem trước tin đăng */
+.mjc-right{
+  background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:18px;
+  position:sticky;top:70px;box-shadow:0 2px 8px rgba(15,23,42,.03);
+}
+.mjc-prev-tabs{
+  background:#f1f5f9;border-radius:999px;padding:3px;display:grid;grid-template-columns:1fr 1fr;margin-bottom:14px;
+}
+.mjc-prev-tab{
+  border:0;background:transparent;border-radius:999px;padding:6px 8px;font-size:12.2px;
+  font-weight:600;color:#64748b;cursor:pointer;
+}
+.mjc-prev-tab.active{background:#fff;color:#0077a8;font-weight:700;box-shadow:0 1px 4px rgba(15,23,42,.08)}
+.mjc-prev-card{
+  border:1px solid #e2e8f0;border-radius:12px;padding:14px;background:#fff;
+}
+.mjc-full-prev-btn{
+  width:100%;height:38px;border-radius:9px;border:1px solid #0077a8;background:#fff;
+  color:#0077a8;font-size:13px;font-weight:700;margin-top:16px;cursor:pointer;transition:all .15s;
+}
+.mjc-full-prev-btn:hover{background:#eaf6fb}
+
+@media(max-width:1180px){
+  .mjc-grid{grid-template-columns:1fr}
+  .mjc-left,.mjc-right{position:static}
 }
 `;
 
-function randomGenId() {
-  return "jaig_" + Math.random().toString(16).slice(2, 14);
+function parseSalaryMillions(str, currency = "VND") {
+  if (!str) return "";
+  const digits = String(str).replace(/[^\d]/g, "");
+  if (!digits) return "";
+  const val = Number(digits);
+  if (currency === "USD") {
+    return Math.max(1, Math.round((val * 25000) / 1000000));
+  }
+  if (val >= 100000) {
+    return Math.max(1, Math.round(val / 1000000));
+  }
+  return val;
 }
 
 export default function JobCreatePage() {
   const nav = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const company = useSelector((state) => state.employerAuth.current.employer);
+  const empUser = useSelector((state) => state.employerAuth.current);
 
-  const initialMode = searchParams.get("mode") === "manual" ? "manual" : "ai_brief";
-  const initialGen = searchParams.get("generation") || "";
+  const isAiMode = searchParams.get("mode") === "ai_brief";
+  const genId = searchParams.get("generation") || "jaig_157b5e85c2cd";
 
-  const [mode, setMode] = useState(initialMode);
-  const [genId, setGenId] = useState(initialGen || randomGenId());
-  const [activePreset, setActivePreset] = useState("backend");
-  const [aiBriefText, setAiBriefText] = useState(AI_TEMPLATES.backend.brief);
-  const [aiTone, setAiTone] = useState("Chuyên nghiệp");
-  const [isGenerating, setIsGenerating] = useState(false);
+  const secRefs = {
+    1: useRef(null),
+    2: useRef(null),
+    3: useRef(null),
+    4: useRef(null),
+  };
 
-  // Danh mục từ CSDL
+  const [activeGroup, setActiveGroup] = useState(1);
+  const [openSec, setOpenSec] = useState({ 1: true, 2: true, 3: true, 4: true });
+  const [showQuota, setShowQuota] = useState(true);
+  const [previewTab, setPreviewTab] = useState("list"); // list | detail
+  const [fullPreviewOpen, setFullPreviewOpen] = useState(false);
+  const [showAiDrawer, setShowAiDrawer] = useState(isAiMode);
+
+  // Danh mục từ Backend
   const [jtypes, setJtypes] = useState([]);
   const [jlevels, setJlevels] = useState([]);
   const [industries, setIndustries] = useState([]);
   const [locations, setLocations] = useState([]);
   const [skillsList, setSkillsList] = useState([]);
-  const [skillKw, setSkillKw] = useState("");
+  const [skillMenuOpen, setSkillMenuOpen] = useState(false);
 
-  // State biểu mẫu JD
-  const [jname, setJname] = useState(AI_TEMPLATES.backend.title);
-  const [selectedIndustries, setSelectedIndustries] = useState([]);
-  const [selectedLocations, setSelectedLocations] = useState([]);
+  // Phần 1: Thông tin chung (6 mục)
+  const [jname, setJname] = useState("");
+  const [industryId, setIndustryId] = useState("");
   const [selectedSkills, setSelectedSkills] = useState([]);
-  const [jtypeId, setJtypeId] = useState("");
   const [jlevelId, setJlevelId] = useState("");
-  const [amount, setAmount] = useState(AI_TEMPLATES.backend.amount);
-  const [yoe, setYoe] = useState(AI_TEMPLATES.backend.yoe);
+  const [jtypeId, setJtypeId] = useState("");
+  const [workMode, setWorkMode] = useState("");
+  const [salaryType, setSalaryType] = useState("Thu nhập");
+  const [currency, setCurrency] = useState("VND");
   const [negotiable, setNegotiable] = useState(false);
-  const [minSalary, setMinSalary] = useState(AI_TEMPLATES.backend.minSalary);
-  const [maxSalary, setMaxSalary] = useState(AI_TEMPLATES.backend.maxSalary);
-  const [address, setAddress] = useState(company?.address || "Tầng 12, Tòa nhà Văn phòng Trung tâm");
-  const [expireAt, setExpireAt] = useState(() => dayjs().add(30, "day").format("YYYY-MM-DD"));
+  const [minSalaryRaw, setMinSalaryRaw] = useState("");
+  const [maxSalaryRaw, setMaxSalaryRaw] = useState("");
 
-  const [descPart, setDescPart] = useState("• " + AI_TEMPLATES.backend.desc);
-  const [reqPart, setReqPart] = useState("• " + AI_TEMPLATES.backend.req);
-  const [benPart, setBenPart] = useState("• " + AI_TEMPLATES.backend.benefit);
+  // Phần 2: Mô tả công việc (4 mục)
+  const [descPart, setDescPart] = useState("");
+  const [reqPart, setReqPart] = useState("");
+  const [benPart, setBenPart] = useState("");
+  const [locationId, setLocationId] = useState("");
+  const [address, setAddress] = useState(company?.address || "");
+
+  // Phần 3: Kỳ vọng về ứng viên (4 mục)
+  const [eduLevel, setEduLevel] = useState("");
+  const [expSelect, setExpSelect] = useState("");
+  const [ageRange, setAgeRange] = useState("");
+  const [foreignLang, setForeignLang] = useState("");
+
+  // Phần 4: Thông tin nhận hồ sơ (5 mục - mặc định điền sẵn 5/5 giống ProCV!)
+  const [expireAt, setExpireAt] = useState(() => dayjs().add(30, "day").format("YYYY-MM-DD"));
+  const [amount, setAmount] = useState(2);
+  const [receiverName, setReceiverName] = useState(
+    company?.contact_name || `Phòng Nhân sự - ${company?.name || "Doanh nghiệp"}`
+  );
+  const [receiverPhone, setReceiverPhone] = useState(company?.phone || "0901234567");
+  const [receiverEmail, setReceiverEmail] = useState(empUser?.email || "tuyendung@company.vn");
   const [submitting, setSubmitting] = useState(false);
 
-  // Tải dữ liệu danh mục từ API
   useEffect(() => {
-    Promise.all([
-      jtypeApi.getAll().catch(() => ({ inf: [] })),
-      jlevelApi.getAll().catch(() => ({ inf: [] })),
-      industryApi.getAll().catch(() => ({ inf: [] })),
-      locationApi.getAll().catch(() => []),
-      skillApi.getReqSkills().catch(() => []),
-    ]).then(([jtRes, jlRes, indRes, locRes, skRes]) => {
+    let mounted = true;
+    const loadCatalogs = async () => {
+      const jtRes = await jtypeApi.getAll().catch(() => ({ inf: [] }));
+      const jlRes = await jlevelApi.getAll().catch(() => ({ inf: [] }));
+      const indRes = await industryApi.getAll().catch(() => ({ inf: [] }));
+      const locRes = await locationApi.getAll().catch(() => []);
+      const skRes = await skillApi.getReqSkills().catch(() => []);
+      if (!mounted) return;
+
       const jt = jtRes?.inf || [];
       const jl = jlRes?.inf || [];
       const inds = indRes?.inf || [];
@@ -299,167 +291,200 @@ export default function JobCreatePage() {
       setLocations(locs);
       setSkillsList(sks);
 
-      if (jt[0]) setJtypeId(jt[0].id);
-      if (jl[0]) setJlevelId(jl[0].id);
-      if (inds[0]) setSelectedIndustries([inds[0].id]);
-      if (locs[0]) setSelectedLocations([locs[0].id]);
-
-      // Tự động khớp kỹ năng mặc định cho mẫu AI Brief ban đầu
-      const matchedSk = sks
-        .filter((s) =>
-          AI_TEMPLATES.backend.skillKeywords.some((kw) =>
-            s.name.toLowerCase().includes(kw)
-          )
-        )
-        .slice(0, 6)
-        .map((s) => s.id);
-      if (matchedSk.length > 0) setSelectedSkills(matchedSk);
-    });
-  }, []);
-
-  useEffect(() => {
-    if (company?.address && !address) {
-      setAddress(company.address);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [company?.address]);
-
-  // Đồng bộ URL query khi mở bằng mode=ai_brief
-  useEffect(() => {
-    if (mode === "ai_brief" && !searchParams.get("generation")) {
-      setSearchParams({ mode: "ai_brief", generation: genId }, { replace: true });
-    }
+      if (isAiMode) {
+        applyAiPreset("backend", inds, jt, jl, locs, sks);
+      }
+    };
+    loadCatalogs();
+    return () => {
+      mounted = false;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const switchMode = (nextMode) => {
-    setMode(nextMode);
-    if (nextMode === "ai_brief") {
-      setSearchParams({ mode: "ai_brief", generation: genId });
-    } else {
-      setSearchParams({ mode: "manual" });
+  const applyAiPreset = (
+    key,
+    inds = industries,
+    jt = jtypes,
+    jl = jlevels,
+    locs = locations,
+    sks = skillsList
+  ) => {
+    const p = AI_PRESETS[key] || AI_PRESETS.backend;
+    setJname(p.title);
+    setWorkMode(p.workMode);
+    setNegotiable(false);
+    setMinSalaryRaw(p.minVnd);
+    setMaxSalaryRaw(p.maxVnd);
+    setDescPart(p.desc);
+    setReqPart(p.req);
+    setBenPart(p.ben);
+    setEduLevel(p.edu);
+    setExpSelect(p.expLabel);
+    setAgeRange(p.age);
+    setForeignLang(p.langReq);
+
+    if (inds[0]) setIndustryId(String(inds[0].id));
+    if (jl[0]) setJlevelId(String(jl[0].id));
+    if (jt[0]) setJtypeId(String(jt[0].id));
+    if (locs[0]) setLocationId(String(locs[0].id));
+    if (!address) setAddress(company?.address || "Tầng 10, Tòa nhà Văn phòng Trung tâm");
+    if (sks.length > 0) {
+      setSelectedSkills(sks.slice(0, 4).map((s) => Number(s.id)));
     }
+    toast.success(`Đã tự động điền nội dung mẫu: ${p.label}`);
   };
 
-  // Trình sinh JD thông minh từ AI Brief
-  const handleGenerateFromBrief = (presetKeyOverride = null) => {
-    const key = presetKeyOverride || activePreset;
-    const tpl = AI_TEMPLATES[key] || AI_TEMPLATES.backend;
-    const brief = presetKeyOverride ? tpl.brief : aiBriefText;
+  // Trạng thái hoàn thành từng trường nhỏ trong 4 nhóm (Tổng 19 mục -> 5/19 = 26% đúng y hệt ảnh!)
+  const checks = useMemo(() => {
+    const hasSalary = negotiable || Boolean(minSalaryRaw.trim() || maxSalaryRaw.trim());
+    const hasLocation = Boolean(locationId && address.trim());
+    return {
+      g1: [
+        ["Tiêu đề tin", Boolean(jname.trim())],
+        ["Vị trí chuyên môn", Boolean(industryId)],
+        ["Cấp bậc", Boolean(jlevelId)],
+        ["Loại công việc", Boolean(jtypeId)],
+        ["Hình thức làm việc", Boolean(workMode)],
+        ["Mức lương", hasSalary],
+      ],
+      g2: [
+        ["Mô tả công việc", Boolean(descPart.trim())],
+        ["Yêu cầu ứng viên", Boolean(reqPart.trim())],
+        ["Quyền lợi ứng viên", Boolean(benPart.trim())],
+        ["Địa điểm làm việc", hasLocation],
+      ],
+      g3: [
+        ["Học vấn", Boolean(eduLevel)],
+        ["Kinh nghiệm", Boolean(expSelect)],
+        ["Độ tuổi", Boolean(ageRange)],
+        ["Ngoại ngữ", Boolean(foreignLang)],
+      ],
+      g4: [
+        ["Hạn nhận hồ sơ", Boolean(expireAt)],
+        ["Số lượng tuyển", Number(amount) >= 1],
+        ["Người nhận hồ sơ", Boolean(receiverName.trim())],
+        ["Số điện thoại", Boolean(receiverPhone.trim())],
+        ["Email nhận hồ sơ", Boolean(receiverEmail.trim())],
+      ],
+    };
+  }, [
+    jname,
+    industryId,
+    jlevelId,
+    jtypeId,
+    workMode,
+    negotiable,
+    minSalaryRaw,
+    maxSalaryRaw,
+    descPart,
+    reqPart,
+    benPart,
+    locationId,
+    address,
+    eduLevel,
+    expSelect,
+    ageRange,
+    foreignLang,
+    expireAt,
+    amount,
+    receiverName,
+    receiverPhone,
+    receiverEmail,
+  ]);
 
-    setIsGenerating(true);
-    const nextGen = randomGenId();
-    setGenId(nextGen);
-    setSearchParams({ mode: "ai_brief", generation: nextGen });
+  const countDone = (arr) => arr.filter((x) => x[1]).length;
+  const c1 = countDone(checks.g1);
+  const c2 = countDone(checks.g2);
+  const c3 = countDone(checks.g3);
+  const c4 = countDone(checks.g4);
+  const progressPct = Math.round(((c1 + c2 + c3 + c4) / 19) * 100);
 
-    setTimeout(() => {
-      // Trích xuất lương / năm KN nếu người dùng gõ tự do trong brief
-      const salMatch = brief.match(/(\d{1,2})\s*[-–đến]+\s*(\d{1,3})\s*(tr|triệu)/i);
-      const yoeMatch = brief.match(/(\d+)\s*năm/i);
-      const amountMatch = brief.match(/tuyển\s*(\d+)/i);
-
-      setJname(tpl.title);
-      setMinSalary(salMatch ? Number(salMatch[1]) : tpl.minSalary);
-      setMaxSalary(salMatch ? Number(salMatch[2]) : tpl.maxSalary);
-      setNegotiable(false);
-      setYoe(yoeMatch ? Number(yoeMatch[1]) : tpl.yoe);
-      setAmount(amountMatch ? Number(amountMatch[1]) : tpl.amount);
-
-      const tonePrefix =
-        aiTone === "Trẻ trung năng động"
-          ? "• Gia nhập đội ngũ trẻ trung, giàu nhiệt huyết để cùng xây dựng sản phẩm đột phá.\n• "
-          : "• ";
-
-      setDescPart(tonePrefix + tpl.desc);
-      setReqPart("• " + tpl.req);
-      setBenPart("• " + tpl.benefit);
-
-      // Gợi ý ngành nghề & kỹ năng tự động từ CSDL
-      if (industries.length > 0) {
-        const indMatch = industries.find((ind) =>
-          ind.name.toLowerCase().includes(tpl.industryHint)
-        );
-        if (indMatch) setSelectedIndustries([indMatch.id]);
-      }
-
-      if (skillsList.length > 0) {
-        const autoSkills = skillsList
-          .filter((s) =>
-            tpl.skillKeywords.some((kw) => s.name.toLowerCase().includes(kw)) ||
-            brief.toLowerCase().includes(s.name.toLowerCase())
-          )
-          .slice(0, 7)
-          .map((s) => s.id);
-        if (autoSkills.length > 0) setSelectedSkills(autoSkills);
-      }
-
-      setIsGenerating(false);
-      toast.success(`AI Brief (${nextGen}) đã tạo xong nội dung tin tuyển dụng!`);
-    }, 350);
+  const scrollToGroup = (num) => {
+    setActiveGroup(num);
+    setOpenSec((prev) => ({ ...prev, [num]: true }));
+    secRefs[num]?.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
-  const toggleItem = (list, setList, id) => {
-    const numId = Number(id);
-    if (list.includes(numId)) {
-      setList(list.filter((x) => x !== numId));
-    } else {
-      setList([...list, numId]);
-    }
+  const minMil = parseSalaryMillions(minSalaryRaw, currency);
+  const maxMil = parseSalaryMillions(maxSalaryRaw, currency);
+
+  const salaryDisplay = useMemo(() => {
+    if (negotiable || (!minMil && !maxMil)) return "Thỏa thuận";
+    if (minMil && maxMil) return `${minMil} - ${maxMil} triệu`;
+    if (minMil) return `Từ ${minMil} triệu`;
+    return `Đến ${maxMil} triệu`;
+  }, [negotiable, minMil, maxMil]);
+
+  const selectedLocName = useMemo(() => {
+    const found = locations.find((l) => String(l.id) === String(locationId));
+    return found?.name || "Địa điểm làm việc";
+  }, [locations, locationId]);
+
+  const mapYoeNumber = (label) => {
+    if (!label || label.includes("Không") || label.includes("Dưới")) return 0;
+    const m = label.match(/(\d+)/);
+    return m ? Number(m[1]) : 0;
   };
 
-  // Tính điểm chất lượng JD
-  const jdQuality = useMemo(() => {
-    let score = 20;
-    if (jname.trim().length >= 10) score += 20;
-    if (!negotiable && minSalary > 0 && maxSalary >= minSalary) score += 20;
-    if (descPart.length > 50 && reqPart.length > 50 && benPart.length > 40) score += 20;
-    if (selectedSkills.length >= 3) score += 20;
-    return Math.min(100, score);
-  }, [jname, negotiable, minSalary, maxSalary, descPart, reqPart, benPart, selectedSkills]);
-
-  const handleSaveJob = async (isActiveStatus = 1) => {
+  const handleSave = async (isActiveStatus = 1) => {
     if (!jname.trim()) {
-      toast.warning("Vui lòng nhập tiêu đề tin tuyển dụng!");
+      toast.warning("Vui lòng nhập Tiêu đề tin tuyển dụng!");
+      scrollToGroup(1);
       return;
     }
-    if (selectedIndustries.length === 0) {
-      toast.warning("Vui lòng chọn ít nhất 1 ngành nghề!");
+    const finalInd = industryId || industries[0]?.id;
+    const finalLoc = locationId || locations[0]?.id;
+    const finalJtype = jtypeId || jtypes[0]?.id;
+    const finalJlevel = jlevelId || jlevels[0]?.id;
+
+    if (!finalInd || !finalLoc || !finalJtype || !finalJlevel) {
+      toast.warning("Vui lòng chọn Vị trí chuyên môn, Cấp bậc, Loại công việc và Địa điểm!");
       return;
     }
-    if (selectedLocations.length === 0) {
-      toast.warning("Vui lòng chọn ít nhất 1 tỉnh/thành phố làm việc!");
-      return;
-    }
+
+    const extraExpectations = [
+      eduLevel ? `• Trình độ học vấn: ${eduLevel}` : "",
+      expSelect ? `• Kinh nghiệm: ${expSelect}` : "",
+      ageRange ? `• Độ tuổi: ${ageRange}` : "",
+      foreignLang ? `• Ngoại ngữ: ${foreignLang}` : "",
+      workMode ? `• Hình thức làm việc: ${workMode}` : "",
+    ]
+      .filter(Boolean)
+      .join("\n");
 
     const fullDescription = [
       "MÔ TẢ CÔNG VIỆC:",
-      descPart.trim(),
+      descPart.trim() || "• Thực hiện các công việc chuyên môn theo phân công của quản lý trực tiếp.",
       "",
       "YÊU CẦU ỨNG VIÊN:",
-      reqPart.trim(),
+      reqPart.trim() || "• Có tinh thần trách nhiệm, chủ động trong công việc.",
+      extraExpectations,
       "",
       "QUYỀN LỢI ĐƯỢC HƯỞNG:",
-      benPart.trim(),
-    ].join("\n");
+      benPart.trim() || "• Đầy đủ chế độ bảo hiểm, thưởng lễ Tết và xét tăng lương định kỳ.",
+    ]
+      .filter(Boolean)
+      .join("\n");
 
     const payload = {
       jname: jname.trim(),
-      jtype_id: Number(jtypeId || jtypes[0]?.id || 1),
-      jlevel_id: Number(jlevelId || jlevels[0]?.id || 1),
-      address: address.trim() || "Theo địa chỉ văn phòng công ty",
+      jtype_id: Number(finalJtype),
+      jlevel_id: Number(finalJlevel),
+      address: address.trim() || company?.address || selectedLocName,
       amount: Math.max(1, Number(amount) || 1),
-      yoe: Math.max(0, Number(yoe) || 0),
+      yoe: mapYoeNumber(expSelect),
       expire_at: expireAt || dayjs().add(30, "day").format("YYYY-MM-DD"),
-      industries: selectedIndustries,
-      locations: selectedLocations,
+      industries: [Number(finalInd)],
+      locations: [Number(finalLoc)],
       skills: selectedSkills,
       description: fullDescription,
       is_active: isActiveStatus,
     };
 
-    if (!negotiable && minSalary !== "" && maxSalary !== "") {
-      payload.min_salary = Math.max(0, Number(minSalary));
-      payload.max_salary = Math.max(payload.min_salary, Number(maxSalary));
+    if (!negotiable && (minMil || maxMil)) {
+      payload.min_salary = Number(minMil || maxMil);
+      payload.max_salary = Math.max(payload.min_salary, Number(maxMil || minMil));
     }
 
     setSubmitting(true);
@@ -467,603 +492,881 @@ export default function JobCreatePage() {
       await jobApi.create(payload);
       toast.success(
         isActiveStatus === 1
-          ? "Đã đăng tin tuyển dụng mới thành công!"
+          ? "Đăng tin tuyển dụng thành công!"
           : "Đã lưu bản nháp tin tuyển dụng!"
       );
       nav("/employer/app/tin-tuyen-dung");
     } catch (err) {
       toast.error(
-        err?.response?.data?.message ||
-          "Không thể lưu tin tuyển dụng, vui lòng kiểm tra lại các trường bắt buộc!"
+        err?.response?.data?.message || "Không thể lưu tin đăng, vui lòng kiểm tra lại thông tin!"
       );
     } finally {
       setSubmitting(false);
     }
   };
 
-  const filteredSkills = skillsList.filter((s) =>
-    s.name.toLowerCase().includes(skillKw.toLowerCase())
-  );
-
-  const selectedLocNames = locations
-    .filter((l) => selectedLocations.includes(Number(l.id)))
-    .map((l) => l.name);
-
   return (
-    <div className="jcp-wrap">
-      <style>{pageCss}</style>
+    <div className="mjc-page">
+      <style>{manualCss}</style>
 
-      {/* ===== 1. THANH TIÊU ĐỀ & CHUYỂN CHẾ ĐỘ AI BRIEF / THỦ CÔNG ===== */}
-      <div className="jcp-topbar">
+      {/* ===== THANH TIÊU ĐỀ PHỤ: [← Quay lại] Đăng tin tuyển dụng ===== */}
+      <div className="mjc-subbar">
         <div className="d-flex align-items-center gap-3">
           <button
             type="button"
-            className="jcp-btn-ghost px-3"
+            className="mjc-back-btn"
             onClick={() => nav("/employer/app/tin-tuyen-dung")}
           >
-            <BsArrowLeft /> Danh sách tin
+            <BsArrowLeft /> Quay lại
           </button>
-          <div>
-            <div className="d-flex align-items-center gap-2">
-              <h4 className="fw-bold mb-0" style={{ fontSize: 19, color: "#0f172a" }}>
-                Tạo mới tin tuyển dụng
-              </h4>
-              {mode === "ai_brief" && (
-                <span
-                  className="badge rounded-pill px-2 py-1"
-                  style={{ background: "#e7f4fb", color: "#0077a8", fontSize: 11.5 }}
-                >
-                  <BsStars className="me-1" />
-                  {genId}
-                </span>
-              )}
-            </div>
-            <small className="text-muted">
-              Soạn thảo nhanh bằng trợ lý AI Brief hoặc tùy chỉnh chi tiết từng hạng mục tuyển dụng
-            </small>
-          </div>
+          <span className="fw-bold text-dark" style={{ fontSize: 15.5 }}>
+            Đăng tin tuyển dụng
+          </span>
+          {isAiMode && (
+            <span
+              className="badge rounded-pill"
+              style={{ background: "#eaf6fb", color: "#0077a8", fontSize: 11.5 }}
+            >
+              AI Brief • {genId}
+            </span>
+          )}
         </div>
 
-        <div className="d-flex flex-wrap align-items-center gap-2">
-          <div className="jcp-mode-tabs">
-            <button
-              type="button"
-              className={`jcp-mode-tab ${mode === "ai_brief" ? "active" : ""}`}
-              onClick={() => switchMode("ai_brief")}
-            >
-              <BsStars /> AI Brief
-            </button>
-            <button
-              type="button"
-              className={`jcp-mode-tab ${mode === "manual" ? "active" : ""}`}
-              onClick={() => switchMode("manual")}
-            >
-              <BsPencilSquare /> Tự soạn thảo
-            </button>
-          </div>
-
-          <button
-            type="button"
-            className="jcp-btn-ghost"
-            disabled={submitting}
-            onClick={() => handleSaveJob(0)}
-          >
-            <BsFloppy /> Lưu nháp
-          </button>
-
-          <button
-            type="button"
-            className="jcp-btn-primary"
-            disabled={submitting}
-            onClick={() => handleSaveJob(1)}
-          >
-            <BsSendFill /> {submitting ? "Đang xử lý..." : "Đăng tin ngay"}
-          </button>
-        </div>
+        <button
+          type="button"
+          className="mjc-back-btn"
+          style={{ borderColor: "#bae6fd", background: "#f0f9ff", color: "#0077a8" }}
+          onClick={() => {
+            const next = !showAiDrawer;
+            setShowAiDrawer(next);
+            setSearchParams({ mode: next ? "ai_brief" : "manual", ...(next ? { generation: genId } : {}) });
+          }}
+        >
+          <BsStars className="text-warning" />
+          {showAiDrawer ? "Ẩn gợi ý AI Brief" : "Điền nhanh bằng AI Brief"}
+        </button>
       </div>
 
-      {/* ===== 2. KHỐI TRỢ LÝ AI BRIEF (HIỆN KHI MODE = ai_brief) ===== */}
-      {mode === "ai_brief" && (
-        <div className="jcp-ai-hero">
-          <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
-            <div className="d-flex align-items-center gap-2">
-              <BsStars className="fs-5 text-warning" />
-              <strong style={{ fontSize: 16 }}>
-                Trợ lý AI tạo bản mô tả công việc (AI Brief)
-              </strong>
-            </div>
-            <div className="d-flex align-items-center gap-2 small">
-              <span className="opacity-75">Văn phong JD:</span>
-              {["Chuyên nghiệp", "Trẻ trung năng động", "Ngắn gọn súc tích"].map((t) => (
-                <button
-                  key={t}
-                  type="button"
-                  className={`jcp-ai-chip ${aiTone === t ? "active" : ""}`}
-                  onClick={() => setAiTone(t)}
-                >
-                  {t}
-                </button>
-              ))}
-            </div>
+      {/* ===== BỐ CỤC 3 CỘT CHUẨN PROCV ===== */}
+      <div className="mjc-grid">
+        {/* ==================== CỘT TRÁI: NỘI DUNG TIN (%) ==================== */}
+        <aside className="mjc-left">
+          <div className="d-flex align-items-center justify-content-between">
+            <span className="fw-bold text-dark" style={{ fontSize: 14 }}>
+              Nội dung tin
+            </span>
+            <span className="fw-bold" style={{ fontSize: 13.5, color: "#0077a8" }}>
+              {progressPct}%
+            </span>
+          </div>
+          <div className="mjc-prog-bar">
+            <div style={{ width: `${progressPct}%` }} />
           </div>
 
-          <p className="small opacity-75 mb-3">
-            Chọn nhanh mẫu vị trí phổ biến hoặc mô tả ngắn gọn yêu cầu của bạn (số lượng, năm kinh nghiệm, công nghệ, mức lương), AI sẽ tự động dựng đầy đủ bản tin chuẩn cấu trúc.
-          </p>
-
-          <div className="d-flex flex-wrap gap-2 mb-3">
-            {Object.entries(AI_TEMPLATES).map(([k, item]) => (
-              <button
-                key={k}
-                type="button"
-                className={`jcp-ai-chip ${activePreset === k ? "active" : ""}`}
-                onClick={() => {
-                  setActivePreset(k);
-                  setAiBriefText(item.brief);
-                  handleGenerateFromBrief(k);
-                }}
+          {[
+            { num: 1, title: "Thông tin chung", done: c1, total: 6, list: checks.g1 },
+            { num: 2, title: "Mô tả công việc", done: c2, total: 4, list: checks.g2 },
+            { num: 3, title: "Kỳ vọng về ứng viên", done: c3, total: 4, list: checks.g3 },
+            { num: 4, title: "Thông tin nhận hồ sơ", done: c4, total: 5, list: checks.g4 },
+          ].map((g) => {
+            const isComplete = g.done === g.total;
+            return (
+              <div
+                key={g.num}
+                className={`mjc-nav-group ${activeGroup === g.num ? "active" : ""}`}
+                onClick={() => scrollToGroup(g.num)}
               >
-                + {item.label}
+                <div className="d-flex align-items-center justify-content-between">
+                  <div className="d-flex align-items-center gap-2">
+                    <span className={`mjc-step-num ${isComplete ? "done" : ""}`}>
+                      {isComplete ? <BsCheckLg /> : g.num}
+                    </span>
+                    <span className="fw-bold text-dark" style={{ fontSize: 13 }}>
+                      {g.title}
+                    </span>
+                  </div>
+                  <span className="text-muted" style={{ fontSize: 11.5 }}>
+                    {g.done}/{g.total}
+                  </span>
+                </div>
+
+                <ul className="mjc-sub-list">
+                  {g.list.map(([label, ok]) => (
+                    <li key={label} className="d-flex align-items-center">
+                      <span className={`mjc-sub-dot ${ok ? "ok" : ""}`} />
+                      <span style={{ color: ok ? "#0f172a" : "#64748b" }}>{label}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            );
+          })}
+        </aside>
+
+        {/* ==================== CỘT GIỮA: FORM NHẬP TIN ==================== */}
+        <div>
+          {/* Thanh thông báo Hạn mức đăng tin */}
+          {showQuota && (
+            <div className="mjc-quota">
+              <div className="d-flex align-items-center gap-2 flex-wrap">
+                <BsCheckCircleFill style={{ color: "#0077a8" }} className="fs-6" />
+                <strong style={{ color: "#005a82" }}>Hạn mức đăng tin</strong>
+                <span
+                  className="badge rounded-pill"
+                  style={{ background: "#fff", color: "#0077a8", border: "1px solid #bae6fd" }}
+                >
+                  ĐÃ MỞ
+                </span>
+                <span className="text-secondary">
+                  Còn 3/20 lượt đăng tin · Tài khoản xác thực Cấp 3.
+                </span>
+              </div>
+              <button
+                type="button"
+                className="btn btn-sm p-0 border-0 text-secondary"
+                onClick={() => setShowQuota(false)}
+              >
+                <BsXLg />
               </button>
-            ))}
+            </div>
+          )}
+
+          {/* Thanh chọn nhanh mẫu AI nếu bật */}
+          {showAiDrawer && (
+            <div
+              className="p-3 rounded-3 mb-3 text-white"
+              style={{ background: "linear-gradient(120deg,#082032,#0077a8)" }}
+            >
+              <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                <span className="fw-bold small">
+                  <BsStars className="text-warning me-1" /> Chọn mẫu AI Brief để tự động điền nhanh 4 mục:
+                </span>
+                <div className="d-flex flex-wrap gap-2">
+                  {Object.entries(AI_PRESETS).map(([k, item]) => (
+                    <button
+                      key={k}
+                      type="button"
+                      className="btn btn-sm btn-light rounded-pill px-3 fw-semibold"
+                      style={{ fontSize: 12 }}
+                      onClick={() => applyAiPreset(k)}
+                    >
+                      + {item.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* ---------- MỤC 1: THÔNG TIN CHUNG ---------- */}
+          <div className="mjc-sec-card" ref={secRefs[1]}>
+            <div
+              className={`mjc-sec-head ${openSec[1] ? "open" : ""}`}
+              onClick={() => setOpenSec((p) => ({ ...p, 1: !p[1] }))}
+            >
+              <div>
+                <span className="mjc-sec-badge">1</span>
+                Thông tin chung
+              </div>
+              <div className="d-flex align-items-center gap-2" style={{ fontSize: 13 }}>
+                <span>{c1}/6</span>
+                {openSec[1] ? <BsChevronUp /> : <BsChevronDown />}
+              </div>
+            </div>
+
+            {openSec[1] && (
+              <div className="mjc-sec-body">
+                <div className="mjc-field">
+                  <label className="mjc-label">
+                    <span className="req">*</span>Tiêu đề tin
+                  </label>
+                  <div className="mjc-input-wrap">
+                    <input
+                      type="text"
+                      maxLength={255}
+                      className="form-control pe-5"
+                      placeholder="Ví dụ: Kỹ sư Backend Java - Thu nhập đến 35 triệu"
+                      value={jname}
+                      onChange={(e) => setJname(e.target.value)}
+                    />
+                    <span className="mjc-counter">{jname.length} / 255</span>
+                  </div>
+                </div>
+
+                <div className="mjc-field">
+                  <label className="mjc-label">
+                    <span className="req">*</span>Vị trí chuyên môn
+                  </label>
+                  <select
+                    className="form-select"
+                    value={industryId}
+                    onChange={(e) => setIndustryId(e.target.value)}
+                  >
+                    <option value="">Chọn Nhóm nghề / Nghề / Vị trí chuyên môn</option>
+                    {industries.map((ind) => (
+                      <option key={ind.id} value={ind.id}>
+                        {ind.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="mjc-field position-relative">
+                  <label className="mjc-label">Kiến thức chuyên ngành</label>
+                  <div
+                    className="form-select d-flex flex-wrap align-items-center gap-1"
+                    style={{ minHeight: 38, cursor: "pointer" }}
+                    onClick={() => setSkillMenuOpen((v) => !v)}
+                  >
+                    {selectedSkills.length === 0 ? (
+                      <span className="text-muted">Có thể chọn nhiều chuyên ngành</span>
+                    ) : (
+                      selectedSkills.map((id) => {
+                        const sk = skillsList.find((s) => Number(s.id) === Number(id));
+                        return (
+                          <span
+                            key={id}
+                            className="badge rounded-pill"
+                            style={{ background: "#eaf6fb", color: "#0077a8", fontWeight: 600 }}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setSelectedSkills((prev) => prev.filter((x) => x !== id));
+                            }}
+                          >
+                            {sk?.name || id} ×
+                          </span>
+                        );
+                      })
+                    )}
+                  </div>
+
+                  {skillMenuOpen && (
+                    <div
+                      className="border rounded-3 bg-white shadow p-2 mt-1 d-flex flex-wrap gap-1"
+                      style={{ maxHeight: 160, overflowY: "auto" }}
+                    >
+                      {skillsList.map((sk) => {
+                        const active = selectedSkills.includes(Number(sk.id));
+                        return (
+                          <button
+                            key={sk.id}
+                            type="button"
+                            className={`btn btn-sm rounded-pill ${
+                              active ? "btn-primary" : "btn-light border"
+                            }`}
+                            style={{ fontSize: 12 }}
+                            onClick={() => {
+                              const num = Number(sk.id);
+                              setSelectedSkills((prev) =>
+                                prev.includes(num) ? prev.filter((x) => x !== num) : [...prev, num]
+                              );
+                            }}
+                          >
+                            {sk.name}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+
+                <div className="mjc-field">
+                  <label className="mjc-label">
+                    <span className="req">*</span>Cấp bậc
+                  </label>
+                  <select
+                    className="form-select"
+                    value={jlevelId}
+                    onChange={(e) => setJlevelId(e.target.value)}
+                  >
+                    <option value="">-- Chọn cấp bậc --</option>
+                    {jlevels.map((jl) => (
+                      <option key={jl.id} value={jl.id}>
+                        {jl.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="row g-3 mb-3">
+                  <div className="col-md-6">
+                    <label className="mjc-label">
+                      <span className="req">*</span>Loại công việc
+                    </label>
+                    <select
+                      className="form-select"
+                      value={jtypeId}
+                      onChange={(e) => setJtypeId(e.target.value)}
+                    >
+                      <option value="">-- Chọn loại công việc --</option>
+                      {jtypes.map((jt) => (
+                        <option key={jt.id} value={jt.id}>
+                          {jt.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="col-md-6">
+                    <label className="mjc-label">
+                      <span className="req">*</span>Hình thức làm việc
+                    </label>
+                    <select
+                      className="form-select"
+                      value={workMode}
+                      onChange={(e) => setWorkMode(e.target.value)}
+                    >
+                      <option value="">Có thể chọn nhiều hình thức</option>
+                      <option value="Tại văn phòng (Onsite)">Tại văn phòng (Onsite)</option>
+                      <option value="Linh hoạt (Hybrid)">Linh hoạt (Hybrid)</option>
+                      <option value="Từ xa (Remote)">Từ xa (Remote)</option>
+                    </select>
+                  </div>
+                </div>
+
+                {/* Dòng cấu hình Thu nhập / VND / Thỏa thuận */}
+                <div className="d-flex flex-wrap align-items-center gap-3 mb-3">
+                  <select
+                    className="form-select"
+                    style={{ width: 155 }}
+                    value={salaryType}
+                    onChange={(e) => setSalaryType(e.target.value)}
+                  >
+                    <option value="Thu nhập">Thu nhập</option>
+                    <option value="Trong khoảng">Trong khoảng</option>
+                    <option value="Từ mức">Từ mức</option>
+                    <option value="Đến mức">Đến mức</option>
+                  </select>
+
+                  <select
+                    className="form-select"
+                    style={{ width: 120 }}
+                    value={currency}
+                    onChange={(e) => setCurrency(e.target.value)}
+                  >
+                    <option value="VND">VND (₫)</option>
+                    <option value="USD">USD ($)</option>
+                  </select>
+
+                  <label className="form-check d-inline-flex align-items-center gap-2 mb-0">
+                    <input
+                      type="checkbox"
+                      className="form-check-input mt-0"
+                      checked={negotiable}
+                      onChange={(e) => setNegotiable(e.target.checked)}
+                    />
+                    <span className="small fw-semibold text-dark">Thỏa thuận</span>
+                  </label>
+                </div>
+
+                {!negotiable && (
+                  <div className="row g-3">
+                    <div className="col-md-6">
+                      <label className="mjc-label fw-semibold">Từ mức</label>
+                      <div className="mjc-input-wrap">
+                        <input
+                          type="text"
+                          className="form-control pe-5"
+                          placeholder="10.000.000"
+                          value={minSalaryRaw}
+                          onChange={(e) => setMinSalaryRaw(e.target.value)}
+                        />
+                        <span className="mjc-vnd-suffix">{currency}</span>
+                      </div>
+                    </div>
+
+                    <div className="col-md-6">
+                      <label className="mjc-label fw-semibold">Đến mức</label>
+                      <div className="mjc-input-wrap">
+                        <input
+                          type="text"
+                          className="form-control pe-5"
+                          placeholder="30.000.000"
+                          value={maxSalaryRaw}
+                          onChange={(e) => setMaxSalaryRaw(e.target.value)}
+                        />
+                        <span className="mjc-vnd-suffix">{currency}</span>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
 
-          <textarea
-            rows={2}
-            className="jcp-ai-input mb-3"
-            placeholder="Nhập tóm tắt nhu cầu tuyển dụng (VD: Tuyển 2 Kỹ sư Backend Laravel 2 năm kinh nghiệm tại TP.HCM, lương 20 - 35 triệu...)"
-            value={aiBriefText}
-            onChange={(e) => setAiBriefText(e.target.value)}
-          />
+          {/* ---------- MỤC 2: MÔ TẢ CÔNG VIỆC ---------- */}
+          <div className="mjc-sec-card" ref={secRefs[2]}>
+            <div
+              className={`mjc-sec-head ${openSec[2] ? "open" : ""}`}
+              onClick={() => setOpenSec((p) => ({ ...p, 2: !p[2] }))}
+            >
+              <div>
+                <span className="mjc-sec-badge">2</span>
+                Mô tả công việc
+              </div>
+              <div className="d-flex align-items-center gap-2" style={{ fontSize: 13 }}>
+                <span>{c2}/4</span>
+                {openSec[2] ? <BsChevronUp /> : <BsChevronDown />}
+              </div>
+            </div>
 
-          <div className="d-flex flex-wrap align-items-center justify-content-between gap-2">
-            <small className="opacity-75">
-              Mã phiên khởi tạo hiện tại: <b>{genId}</b>
-            </small>
+            {openSec[2] && (
+              <div className="mjc-sec-body">
+                <div className="mjc-field">
+                  <label className="mjc-label">
+                    <span className="req">*</span>Mô tả công việc
+                  </label>
+                  <textarea
+                    rows={4}
+                    className="form-control"
+                    placeholder="Nhập các đầu việc và trách nhiệm chính của vị trí này..."
+                    value={descPart}
+                    onChange={(e) => setDescPart(e.target.value)}
+                  />
+                </div>
+
+                <div className="mjc-field">
+                  <label className="mjc-label">
+                    <span className="req">*</span>Yêu cầu ứng viên
+                  </label>
+                  <textarea
+                    rows={4}
+                    className="form-control"
+                    placeholder="Kỹ năng chuyên môn, công cụ và tố chất cần thiết..."
+                    value={reqPart}
+                    onChange={(e) => setReqPart(e.target.value)}
+                  />
+                </div>
+
+                <div className="mjc-field">
+                  <label className="mjc-label">
+                    <span className="req">*</span>Quyền lợi ứng viên
+                  </label>
+                  <textarea
+                    rows={4}
+                    className="form-control"
+                    placeholder="Chế độ thưởng, bảo hiểm, phụ cấp, lộ trình thăng tiến..."
+                    value={benPart}
+                    onChange={(e) => setBenPart(e.target.value)}
+                  />
+                </div>
+
+                <div className="row g-3">
+                  <div className="col-md-5">
+                    <label className="mjc-label">
+                      <span className="req">*</span>Tỉnh / Thành phố
+                    </label>
+                    <select
+                      className="form-select"
+                      value={locationId}
+                      onChange={(e) => setLocationId(e.target.value)}
+                    >
+                      <option value="">-- Chọn Tỉnh / Thành phố --</option>
+                      {locations.map((loc) => (
+                        <option key={loc.id} value={loc.id}>
+                          {loc.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="col-md-7">
+                    <label className="mjc-label">
+                      <span className="req">*</span>Địa điểm làm việc cụ thể
+                    </label>
+                    <input
+                      type="text"
+                      className="form-control"
+                      placeholder="Số nhà, đường, tòa nhà, quận/huyện..."
+                      value={address}
+                      onChange={(e) => setAddress(e.target.value)}
+                    />
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* ---------- MỤC 3: KỲ VỌNG VỀ ỨNG VIÊN ---------- */}
+          <div className="mjc-sec-card" ref={secRefs[3]}>
+            <div
+              className={`mjc-sec-head ${openSec[3] ? "open" : ""}`}
+              onClick={() => setOpenSec((p) => ({ ...p, 3: !p[3] }))}
+            >
+              <div>
+                <span className="mjc-sec-badge">3</span>
+                Kỳ vọng về ứng viên
+              </div>
+              <div className="d-flex align-items-center gap-2" style={{ fontSize: 13 }}>
+                <span>{c3}/4</span>
+                {openSec[3] ? <BsChevronUp /> : <BsChevronDown />}
+              </div>
+            </div>
+
+            {openSec[3] && (
+              <div className="mjc-sec-body">
+                <div className="row g-3">
+                  <div className="col-md-6">
+                    <label className="mjc-label">Học vấn</label>
+                    <select
+                      className="form-select"
+                      value={eduLevel}
+                      onChange={(e) => setEduLevel(e.target.value)}
+                    >
+                      <option value="">-- Chọn trình độ học vấn --</option>
+                      <option value="Không yêu cầu">Không yêu cầu</option>
+                      <option value="Trung cấp / Nghề">Trung cấp / Nghề</option>
+                      <option value="Cao đẳng">Cao đẳng</option>
+                      <option value="Đại học">Đại học</option>
+                      <option value="Sau đại học">Sau đại học</option>
+                    </select>
+                  </div>
+
+                  <div className="col-md-6">
+                    <label className="mjc-label">Kinh nghiệm</label>
+                    <select
+                      className="form-select"
+                      value={expSelect}
+                      onChange={(e) => setExpSelect(e.target.value)}
+                    >
+                      <option value="">-- Chọn số năm kinh nghiệm --</option>
+                      <option value="Không yêu cầu kinh nghiệm">Không yêu cầu kinh nghiệm</option>
+                      <option value="Dưới 1 năm">Dưới 1 năm</option>
+                      <option value="1 năm">1 năm</option>
+                      <option value="2 năm">2 năm</option>
+                      <option value="3 năm">3 năm</option>
+                      <option value="Từ 5 năm trở lên">Từ 5 năm trở lên</option>
+                    </select>
+                  </div>
+
+                  <div className="col-md-6">
+                    <label className="mjc-label">Độ tuổi</label>
+                    <select
+                      className="form-select"
+                      value={ageRange}
+                      onChange={(e) => setAgeRange(e.target.value)}
+                    >
+                      <option value="">-- Chọn độ tuổi --</option>
+                      <option value="Không giới hạn tuổi">Không giới hạn tuổi</option>
+                      <option value="18 - 25 tuổi">18 - 25 tuổi</option>
+                      <option value="22 - 32 tuổi">22 - 32 tuổi</option>
+                      <option value="25 - 40 tuổi">25 - 40 tuổi</option>
+                    </select>
+                  </div>
+
+                  <div className="col-md-6">
+                    <label className="mjc-label">Ngoại ngữ</label>
+                    <select
+                      className="form-select"
+                      value={foreignLang}
+                      onChange={(e) => setForeignLang(e.target.value)}
+                    >
+                      <option value="">-- Chọn yêu cầu ngoại ngữ --</option>
+                      <option value="Không yêu cầu">Không yêu cầu</option>
+                      <option value="Tiếng Anh đọc hiểu tài liệu">Tiếng Anh đọc hiểu tài liệu</option>
+                      <option value="Tiếng Anh giao tiếp tốt">Tiếng Anh giao tiếp tốt</option>
+                      <option value="Tiếng Nhật (N3 trở lên)">Tiếng Nhật (N3 trở lên)</option>
+                      <option value="Tiếng Trung giao tiếp">Tiếng Trung giao tiếp</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* ---------- MỤC 4: THÔNG TIN NHẬN HỒ SƠ ---------- */}
+          <div className="mjc-sec-card" ref={secRefs[4]}>
+            <div
+              className={`mjc-sec-head ${openSec[4] ? "open" : ""}`}
+              onClick={() => setOpenSec((p) => ({ ...p, 4: !p[4] }))}
+            >
+              <div>
+                <span className="mjc-sec-badge">4</span>
+                Thông tin nhận hồ sơ
+              </div>
+              <div className="d-flex align-items-center gap-2" style={{ fontSize: 13 }}>
+                <span>{c4}/5</span>
+                {openSec[4] ? <BsChevronUp /> : <BsChevronDown />}
+              </div>
+            </div>
+
+            {openSec[4] && (
+              <div className="mjc-sec-body">
+                <div className="row g-3">
+                  <div className="col-md-6">
+                    <label className="mjc-label">
+                      <span className="req">*</span>Hạn nhận hồ sơ
+                    </label>
+                    <input
+                      type="date"
+                      className="form-control"
+                      value={expireAt}
+                      onChange={(e) => setExpireAt(e.target.value)}
+                    />
+                  </div>
+
+                  <div className="col-md-6">
+                    <label className="mjc-label">
+                      <span className="req">*</span>Số lượng tuyển
+                    </label>
+                    <input
+                      type="number"
+                      min={1}
+                      className="form-control"
+                      value={amount}
+                      onChange={(e) => setAmount(e.target.value)}
+                    />
+                  </div>
+
+                  <div className="col-md-4">
+                    <label className="mjc-label">
+                      <span className="req">*</span>Người nhận hồ sơ
+                    </label>
+                    <input
+                      type="text"
+                      className="form-control"
+                      value={receiverName}
+                      onChange={(e) => setReceiverName(e.target.value)}
+                    />
+                  </div>
+
+                  <div className="col-md-4">
+                    <label className="mjc-label">
+                      <span className="req">*</span>Số điện thoại
+                    </label>
+                    <input
+                      type="text"
+                      className="form-control"
+                      value={receiverPhone}
+                      onChange={(e) => setReceiverPhone(e.target.value)}
+                    />
+                  </div>
+
+                  <div className="col-md-4">
+                    <label className="mjc-label">
+                      <span className="req">*</span>Email nhận hồ sơ
+                    </label>
+                    <input
+                      type="email"
+                      className="form-control"
+                      value={receiverEmail}
+                      onChange={(e) => setReceiverEmail(e.target.value)}
+                    />
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Thanh hành động Lưu nháp / Đăng tin dính dưới */}
+          <div className="mjc-bottom-bar">
             <button
               type="button"
-              className="btn bg-white fw-bold rounded-pill px-4 py-2 d-inline-flex align-items-center gap-2"
-              style={{ color: "#082032" }}
-              disabled={isGenerating}
-              onClick={() => handleGenerateFromBrief()}
+              className="mjc-btn-draft"
+              disabled={submitting}
+              onClick={() => handleSave(0)}
             >
-              <BsArrowRepeat />
-              {isGenerating ? "Đang sinh nội dung JD..." : "Tạo lại JD từ AI Brief"}
+              <BsFloppy /> Lưu nháp
             </button>
+            <button
+              type="button"
+              className="mjc-btn-pub"
+              disabled={submitting}
+              onClick={() => handleSave(1)}
+            >
+              <BsSend /> {submitting ? "Đang đăng..." : "Đăng tin"}
+            </button>
+          </div>
+        </div>
+
+        {/* ==================== CỘT PHẢI: XEM TRƯỚC TIN ĐĂNG ==================== */}
+        <aside className="mjc-right">
+          <div className="fw-bold text-dark mb-2" style={{ fontSize: 15 }}>
+            Xem trước tin đăng
+          </div>
+          <div className="text-muted mb-2" style={{ fontSize: 12 }}>
+            Trên trang:
+          </div>
+
+          <div className="mjc-prev-tabs">
+            <button
+              type="button"
+              className={`mjc-prev-tab ${previewTab === "list" ? "active" : ""}`}
+              onClick={() => setPreviewTab("list")}
+            >
+              Danh sách việc làm
+            </button>
+            <button
+              type="button"
+              className={`mjc-prev-tab ${previewTab === "detail" ? "active" : ""}`}
+              onClick={() => setPreviewTab("detail")}
+            >
+              Chi tiết tin tuyển dụng
+            </button>
+          </div>
+
+          {previewTab === "list" ? (
+            <div className="mjc-prev-card">
+              <div className="d-flex align-items-start justify-content-between gap-2 mb-2">
+                <div className="d-flex align-items-start gap-2 overflow-hidden">
+                  <div
+                    className="rounded-3 d-grid place-items-center fw-bold flex-shrink-0"
+                    style={{
+                      width: 40,
+                      height: 40,
+                      background: "#eaf6fb",
+                      color: "#0077a8",
+                      fontSize: 15,
+                    }}
+                  >
+                    {(company?.name || "C").charAt(0).toUpperCase()}
+                  </div>
+                  <div className="overflow-hidden">
+                    <div className="fw-bold text-dark text-truncate" style={{ fontSize: 13.5 }}>
+                      {jname || "Tiêu đề tin tuyển dụng"}
+                    </div>
+                    <div
+                      className="text-muted text-uppercase text-truncate"
+                      style={{ fontSize: 11 }}
+                    >
+                      {company?.name || "CÔNG TY CỦA BẠN"}
+                    </div>
+                  </div>
+                </div>
+                <span
+                  className="fw-bold flex-shrink-0"
+                  style={{ color: "#0077a8", fontSize: 12.2 }}
+                >
+                  {salaryDisplay}
+                </span>
+              </div>
+
+              <div className="d-flex flex-wrap gap-1 mb-2">
+                <span
+                  className="badge rounded-pill fw-medium"
+                  style={{ background: "#eaf6fb", color: "#0077a8", fontSize: 11 }}
+                >
+                  <BsGeoAlt className="me-1" />
+                  {selectedLocName}
+                </span>
+                <span
+                  className="badge rounded-pill fw-medium"
+                  style={{ background: "#f1f5f9", color: "#475569", fontSize: 11 }}
+                >
+                  <BsPerson className="me-1" />
+                  {expSelect || "Kinh nghiệm làm việc"}
+                </span>
+              </div>
+
+              <div className="text-muted mb-2" style={{ fontSize: 11.5 }}>
+                {workMode || "Kinh nghiệm làm việc"}
+              </div>
+
+              <div className="d-flex align-items-center justify-content-between pt-2 border-top text-muted" style={{ fontSize: 11.5 }}>
+                <span>Đăng hôm nay</span>
+                <span
+                  className="rounded-circle border d-grid place-items-center"
+                  style={{ width: 24, height: 24 }}
+                >
+                  <BsHeart style={{ fontSize: 11 }} />
+                </span>
+              </div>
+            </div>
+          ) : (
+            <div
+              className="mjc-prev-card"
+              style={{ maxHeight: 340, overflowY: "auto", fontSize: 12.2, lineHeight: 1.55 }}
+            >
+              <div className="fw-bold text-dark mb-1" style={{ fontSize: 14 }}>
+                {jname || "Tiêu đề tin tuyển dụng"}
+              </div>
+              <div className="fw-bold mb-2" style={{ color: "#0077a8" }}>
+                {salaryDisplay} • {selectedLocName}
+              </div>
+              <div className="fw-bold text-dark mt-2">Mô tả công việc</div>
+              <div className="text-secondary" style={{ whiteSpace: "pre-line" }}>
+                {descPart || "Chưa nhập mô tả công việc."}
+              </div>
+              <div className="fw-bold text-dark mt-2">Yêu cầu ứng viên</div>
+              <div className="text-secondary" style={{ whiteSpace: "pre-line" }}>
+                {reqPart || "Chưa nhập yêu cầu ứng viên."}
+              </div>
+              <div className="fw-bold text-dark mt-2">Quyền lợi</div>
+              <div className="text-secondary" style={{ whiteSpace: "pre-line" }}>
+                {benPart || "Chưa nhập quyền lợi."}
+              </div>
+            </div>
+          )}
+
+          <button
+            type="button"
+            className="mjc-full-prev-btn"
+            onClick={() => setFullPreviewOpen(true)}
+          >
+            Mở bản xem trước đầy đủ
+          </button>
+        </aside>
+      </div>
+
+      {/* Modal xem trước đầy đủ */}
+      {fullPreviewOpen && (
+        <div
+          className="position-fixed top-0 start-0 end-0 bottom-0 d-flex align-items-center justify-content-center p-3"
+          style={{ background: "rgba(15,23,42,.6)", zIndex: 1060 }}
+          onClick={() => setFullPreviewOpen(false)}
+        >
+          <div
+            className="bg-white rounded-4 shadow-lg p-4 overflow-auto"
+            style={{ maxWidth: 780, width: "100%", maxHeight: "90vh" }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="d-flex align-items-center justify-content-between pb-3 mb-3 border-bottom">
+              <div>
+                <h5 className="fw-bold mb-1">{jname || "Tiêu đề tin tuyển dụng"}</h5>
+                <div className="text-muted small">
+                  {company?.name || "Doanh nghiệp"} • {selectedLocName} •{" "}
+                  <b style={{ color: "#0077a8" }}>{salaryDisplay}</b>
+                </div>
+              </div>
+              <button
+                type="button"
+                className="btn btn-light border rounded-pill px-3"
+                onClick={() => setFullPreviewOpen(false)}
+              >
+                Đóng
+              </button>
+            </div>
+
+            <div className="d-grid gap-3 small">
+              <div>
+                <h6 className="fw-bold text-dark">1. Mô tả công việc</h6>
+                <div style={{ whiteSpace: "pre-line" }}>
+                  {descPart || "Chưa nhập nội dung mô tả công việc."}
+                </div>
+              </div>
+              <div>
+                <h6 className="fw-bold text-dark">2. Yêu cầu ứng viên</h6>
+                <div style={{ whiteSpace: "pre-line" }}>
+                  {reqPart || "Chưa nhập nội dung yêu cầu ứng viên."}
+                </div>
+              </div>
+              <div>
+                <h6 className="fw-bold text-dark">3. Quyền lợi được hưởng</h6>
+                <div style={{ whiteSpace: "pre-line" }}>
+                  {benPart || "Chưa nhập nội dung quyền lợi."}
+                </div>
+              </div>
+              <div>
+                <h6 className="fw-bold text-dark">4. Địa điểm &amp; Nhận hồ sơ</h6>
+                <div>Địa chỉ: {address || selectedLocName}</div>
+                <div>
+                  Hạn nộp: {expireAt} • Số lượng: {amount} người • Liên hệ: {receiverName} ({receiverPhone})
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       )}
-
-      {/* ===== 3. FORM BIÊN TẬP CHI TIẾT (TRÁI) & XEM TRƯỚC + CHẤM ĐIỂM JD (PHẢI) ===== */}
-      <div className="jcp-grid">
-        <div className="d-grid gap-3">
-          {/* Card 1: Thông tin chung */}
-          <div className="jcp-card">
-            <h5>1. Thông tin chung</h5>
-            <div className="jcp-card-sub">
-              Cung cấp chức danh và phân loại vị trí để ứng viên dễ dàng tìm thấy tin đăng
-            </div>
-
-            <div className="row g-3">
-              <div className="col-12">
-                <label className="jcp-label">
-                  Tiêu đề tin tuyển dụng <span className="text-danger">*</span>
-                </label>
-                <input
-                  type="text"
-                  className="form-control rounded-3"
-                  placeholder="VD: Kỹ sư Phần mềm Backend / Fullstack"
-                  value={jname}
-                  onChange={(e) => setJname(e.target.value)}
-                />
-              </div>
-
-              <div className="col-md-6">
-                <label className="jcp-label">
-                  Hình thức làm việc <span className="text-danger">*</span>
-                </label>
-                <select
-                  className="form-select rounded-3"
-                  value={jtypeId}
-                  onChange={(e) => setJtypeId(e.target.value)}
-                >
-                  {jtypes.map((jt) => (
-                    <option key={jt.id} value={jt.id}>
-                      {jt.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="col-md-6">
-                <label className="jcp-label">
-                  Cấp bậc <span className="text-danger">*</span>
-                </label>
-                <select
-                  className="form-select rounded-3"
-                  value={jlevelId}
-                  onChange={(e) => setJlevelId(e.target.value)}
-                >
-                  {jlevels.map((jl) => (
-                    <option key={jl.id} value={jl.id}>
-                      {jl.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="col-md-4">
-                <label className="jcp-label">
-                  Số lượng cần tuyển <span className="text-danger">*</span>
-                </label>
-                <input
-                  type="number"
-                  min={1}
-                  className="form-control rounded-3"
-                  value={amount}
-                  onChange={(e) => setAmount(e.target.value)}
-                />
-              </div>
-
-              <div className="col-md-4">
-                <label className="jcp-label">Số năm kinh nghiệm</label>
-                <input
-                  type="number"
-                  min={0}
-                  className="form-control rounded-3"
-                  value={yoe}
-                  onChange={(e) => setYoe(e.target.value)}
-                />
-              </div>
-
-              <div className="col-md-4">
-                <label className="jcp-label">
-                  Hạn nộp hồ sơ <span className="text-danger">*</span>
-                </label>
-                <input
-                  type="date"
-                  className="form-control rounded-3"
-                  value={expireAt}
-                  onChange={(e) => setExpireAt(e.target.value)}
-                />
-              </div>
-
-              <div className="col-12">
-                <label className="jcp-label">
-                  Ngành nghề liên quan <span className="text-danger">*</span>
-                </label>
-                <div className="d-flex flex-wrap gap-2">
-                  {industries.map((ind) => {
-                    const active = selectedIndustries.includes(Number(ind.id));
-                    return (
-                      <button
-                        key={ind.id}
-                        type="button"
-                        className={`jcp-pill ${active ? "active" : ""}`}
-                        onClick={() =>
-                          toggleItem(selectedIndustries, setSelectedIndustries, ind.id)
-                        }
-                      >
-                        {active && <BsCheckLg />}
-                        {ind.name}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Card 2: Mức lương & Địa điểm */}
-          <div className="jcp-card">
-            <h5>2. Mức lương &amp; Địa điểm làm việc</h5>
-            <div className="jcp-card-sub">
-              Tin tuyển dụng công khai mức lương rõ ràng thường thu hút nhiều hơn 45% hồ sơ ứng tuyển
-            </div>
-
-            <div className="row g-3">
-              <div className="col-12">
-                <label className="form-check form-switch">
-                  <input
-                    type="checkbox"
-                    className="form-check-input"
-                    checked={negotiable}
-                    onChange={(e) => setNegotiable(e.target.checked)}
-                  />
-                  <span className="fw-semibold small">Mức lương Thỏa thuận</span>
-                </label>
-              </div>
-
-              {!negotiable && (
-                <>
-                  <div className="col-md-6">
-                    <label className="jcp-label">Lương tối thiểu (Triệu VNĐ)</label>
-                    <input
-                      type="number"
-                      min={0}
-                      className="form-control rounded-3"
-                      value={minSalary}
-                      onChange={(e) => setMinSalary(e.target.value)}
-                    />
-                  </div>
-                  <div className="col-md-6">
-                    <label className="jcp-label">Lương tối đa (Triệu VNĐ)</label>
-                    <input
-                      type="number"
-                      min={0}
-                      className="form-control rounded-3"
-                      value={maxSalary}
-                      onChange={(e) => setMaxSalary(e.target.value)}
-                    />
-                  </div>
-                </>
-              )}
-
-              <div className="col-12">
-                <label className="jcp-label">
-                  Khu vực / Tỉnh thành <span className="text-danger">*</span>
-                </label>
-                <div
-                  className="d-flex flex-wrap gap-2 p-2 rounded-3 border bg-light bg-opacity-50"
-                  style={{ maxHeight: 145, overflowY: "auto" }}
-                >
-                  {locations.map((loc) => {
-                    const active = selectedLocations.includes(Number(loc.id));
-                    return (
-                      <button
-                        key={loc.id}
-                        type="button"
-                        className={`jcp-pill ${active ? "active" : ""}`}
-                        onClick={() =>
-                          toggleItem(selectedLocations, setSelectedLocations, loc.id)
-                        }
-                      >
-                        {active && <BsCheckLg />}
-                        {loc.name}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div className="col-12">
-                <label className="jcp-label">
-                  Địa chỉ làm việc chi tiết <span className="text-danger">*</span>
-                </label>
-                <input
-                  type="text"
-                  className="form-control rounded-3"
-                  placeholder="Số nhà, tên đường, tòa nhà, quận/huyện..."
-                  value={address}
-                  onChange={(e) => setAddress(e.target.value)}
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* Card 3: Nội dung chi tiết 3 phần */}
-          <div className="jcp-card">
-            <h5>3. Nội dung chi tiết công việc</h5>
-            <div className="jcp-card-sub">
-              Tách rõ 3 mục giúp trang chi tiết việc làm của ứng viên hiển thị trực quan và dễ đọc nhất
-            </div>
-
-            <div className="d-grid gap-3">
-              <div>
-                <label className="jcp-label">
-                  Mô tả công việc <span className="text-danger">*</span>
-                </label>
-                <textarea
-                  rows={5}
-                  className="form-control rounded-3"
-                  value={descPart}
-                  onChange={(e) => setDescPart(e.target.value)}
-                />
-              </div>
-
-              <div>
-                <label className="jcp-label">
-                  Yêu cầu ứng viên <span className="text-danger">*</span>
-                </label>
-                <textarea
-                  rows={5}
-                  className="form-control rounded-3"
-                  value={reqPart}
-                  onChange={(e) => setReqPart(e.target.value)}
-                />
-              </div>
-
-              <div>
-                <label className="jcp-label">
-                  Quyền lợi được hưởng <span className="text-danger">*</span>
-                </label>
-                <textarea
-                  rows={4}
-                  className="form-control rounded-3"
-                  value={benPart}
-                  onChange={(e) => setBenPart(e.target.value)}
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* Card 4: Kỹ năng chuyên môn phục vụ AI Match */}
-          <div className="jcp-card">
-            <h5>
-              4. Kỹ năng chuyên môn (AI Match)
-              <span className="badge rounded-pill bg-primary-subtle text-primary fw-bold ms-1" style={{ fontSize: 11.5 }}>
-                Đã chọn {selectedSkills.length}
-              </span>
-            </h5>
-            <div className="jcp-card-sub">
-              Hệ thống dựa vào các kỹ năng này để chấm điểm % phù hợp và gợi ý ứng viên tự động cho bạn
-            </div>
-
-            <input
-              type="text"
-              className="form-control rounded-3 mb-2"
-              placeholder="Tìm kiếm kỹ năng (VD: ReactJS, PHP, Python, SQL, SEO, Sales...)"
-              value={skillKw}
-              onChange={(e) => setSkillKw(e.target.value)}
-            />
-
-            {selectedSkills.length > 0 && (
-              <div className="d-flex flex-wrap gap-1 mb-2 p-2 rounded-3 bg-light border">
-                {selectedSkills.map((id) => {
-                  const sk = skillsList.find((x) => Number(x.id) === Number(id));
-                  return (
-                    <span
-                      key={id}
-                      className="badge rounded-pill px-3 py-2 d-inline-flex align-items-center gap-1"
-                      style={{ background: "#0099cc", color: "#fff", cursor: "pointer" }}
-                      onClick={() => toggleItem(selectedSkills, setSelectedSkills, id)}
-                    >
-                      {sk?.name || id} <BsX className="fs-6" />
-                    </span>
-                  );
-                })}
-              </div>
-            )}
-
-            <div
-              className="d-flex flex-wrap gap-1 p-2 rounded-3 border"
-              style={{ maxHeight: 165, overflowY: "auto" }}
-            >
-              {filteredSkills.map((sk) => {
-                const active = selectedSkills.includes(Number(sk.id));
-                return (
-                  <button
-                    key={sk.id}
-                    type="button"
-                    className={`jcp-pill ${active ? "active" : ""}`}
-                    onClick={() => toggleItem(selectedSkills, setSelectedSkills, sk.id)}
-                  >
-                    {active ? <BsCheckLg /> : <BsPlusLg style={{ fontSize: 10 }} />}
-                    {sk.name}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-
-        {/* ===== CỘT PHẢI: CHẤM ĐIỂM CHẤT LƯỢNG JD & XEM TRƯỚC TRỰC TIẾP ===== */}
-        <div className="jcp-sticky">
-          <div className="jcp-card">
-            <div className="d-flex align-items-center justify-content-between mb-2">
-              <h5 className="mb-0">Điểm tối ưu JD</h5>
-              <span
-                className="badge rounded-pill px-3 py-1 fw-bold"
-                style={{ background: "#e7f4fb", color: "#0077a8", fontSize: 13 }}
-              >
-                {jdQuality}/100
-              </span>
-            </div>
-            <div className="progress mb-3" style={{ height: 8 }}>
-              <div
-                className="progress-bar"
-                style={{ width: `${jdQuality}%`, backgroundColor: "#0099cc" }}
-              />
-            </div>
-
-            <div className="d-grid gap-2 small text-secondary">
-              <div className="d-flex align-items-center gap-2">
-                <BsCheckCircleFill className={jname.length >= 10 ? "text-success" : "text-muted"} />
-                <span>Tiêu đề vị trí cụ thể, rõ cấp bậc</span>
-              </div>
-              <div className="d-flex align-items-center gap-2">
-                <BsCheckCircleFill className={!negotiable ? "text-success" : "text-muted"} />
-                <span>Công khai khoảng lương minh bạch</span>
-              </div>
-              <div className="d-flex align-items-center gap-2">
-                <BsCheckCircleFill
-                  className={descPart && reqPart && benPart ? "text-success" : "text-muted"}
-                />
-                <span>Đầy đủ Mô tả • Yêu cầu • Quyền lợi</span>
-              </div>
-              <div className="d-flex align-items-center gap-2">
-                <BsCheckCircleFill
-                  className={selectedSkills.length >= 3 ? "text-success" : "text-muted"}
-                />
-                <span>Gắn từ 3 thẻ kỹ năng AI Match trở lên</span>
-              </div>
-            </div>
-          </div>
-
-          {/* Xem trước thẻ tin như bên trang Ứng viên */}
-          <div className="jcp-card">
-            <h5 className="mb-1">Xem trước thẻ tin tuyển dụng</h5>
-            <div className="jcp-card-sub">Hiển thị trên trang tìm kiếm việc làm của ứng viên</div>
-
-            <div className="p-3 rounded-4 border bg-light bg-opacity-50">
-              <div className="d-flex align-items-center gap-2 mb-1">
-                <span
-                  className="badge rounded-pill px-2 py-1"
-                  style={{ background: "#e7f4fb", color: "#0077a8", fontSize: 11 }}
-                >
-                  <BsLightningChargeFill className="text-warning me-1" /> Phản hồi nhanh
-                </span>
-              </div>
-
-              <div className="fw-bold text-dark" style={{ fontSize: 15.5 }}>
-                {jname || "Tiêu đề tin tuyển dụng"}
-              </div>
-              <div className="small text-muted mb-2">
-                {company?.name || "Doanh nghiệp xác thực"}
-              </div>
-
-              <div className="d-flex flex-wrap gap-2 mb-2 small">
-                <span className="badge bg-white text-primary border">
-                  <BsCashStack className="me-1" />
-                  {negotiable ? "Thỏa thuận" : `${minSalary} - ${maxSalary} triệu`}
-                </span>
-                <span className="badge bg-white text-secondary border">
-                  <BsGeoAlt className="me-1" />
-                  {selectedLocNames[0] || "Toàn quốc"}
-                </span>
-                <span className="badge bg-white text-secondary border">
-                  <BsBriefcase className="me-1" />
-                  {Number(yoe) > 0 ? `${yoe} năm KN` : "Không yêu cầu KN"}
-                </span>
-              </div>
-
-              <div className="d-flex flex-wrap gap-1">
-                {selectedSkills.slice(0, 4).map((id) => {
-                  const sk = skillsList.find((x) => Number(x.id) === Number(id));
-                  return (
-                    <span
-                      key={id}
-                      className="badge rounded-pill"
-                      style={{ background: "#eef6fc", color: "#0077a8", fontWeight: 600 }}
-                    >
-                      {sk?.name}
-                    </span>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div className="d-grid gap-2 mt-3">
-              <button
-                type="button"
-                className="jcp-btn-primary w-100 justify-content-center"
-                disabled={submitting}
-                onClick={() => handleSaveJob(1)}
-              >
-                <BsSendFill /> Đăng tin tuyển dụng ngay
-              </button>
-              <button
-                type="button"
-                className="jcp-btn-ghost w-100 justify-content-center"
-                disabled={submitting}
-                onClick={() => handleSaveJob(0)}
-              >
-                <BsFloppy /> Lưu thành bản nháp
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
     </div>
   );
 }

@@ -1,14 +1,7 @@
-@media screen and (min-width: 992px) {
-    .menu-part {
-        width: 20%;
-        height: 100vh;        
-    }
-    .content-part {
-        width: 80%;
-        height: 100vh;
-        overflow-y: auto;
-    }
+.content-part {
+  width: 100%;
+  min-height: calc(100vh - 54px);
 }
 .page-body {
-    background-color: #eceff2dd;
+  background-color: #f3f6f9;
 }

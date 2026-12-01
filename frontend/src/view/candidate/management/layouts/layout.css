@@ -1,11 +1,1 @@
-@media screen and (min-width: 992px) {
-    .menu-part {
-        width: 20%;
-        height: 100vh;        
-    }
-    .content-part {
-        width: 80%;
-        height: 100vh;
-        overflow-y: auto;
-    }
-}
+/* CandidateLayout uses Bootstrap grid (col-lg-3 / col-lg-9) */
