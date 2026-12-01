@@ -270,7 +270,7 @@ function EmployerDashboard() {
             <button
               type="button"
               className="db-hero-btn-white"
-              onClick={() => goTo("/employer/app/tin-tuyen-dung")}
+              onClick={() => goTo("/employer/app/tin-tuyen-dung/tao-moi?mode=ai_brief")}
             >
               <BsPlusLg /> Đăng tin mới
             </button>

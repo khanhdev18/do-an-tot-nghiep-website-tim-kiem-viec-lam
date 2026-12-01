@@ -150,6 +150,7 @@ class JobController extends Controller
             'locations.*' => 'integer|exists:locations,id',
             'skills' => 'nullable|array',
             'skills.*' => 'integer|exists:jskills,id',
+            'is_active' => 'nullable|integer|in:0,1',
         ]);
 
         $employer = Employer::where('user_id', Auth::id())->firstOrFail();
@@ -161,6 +162,7 @@ class JobController extends Controller
             unset($validated['industries'], $validated['locations'], $validated['skills']);
 
             $validated['employer_id'] = $employer->id;
+            $validated['is_active'] = $validated['is_active'] ?? 1;
             $job = Job::create($validated);
             $job->industries()->sync($industries);
             $job->locations()->sync($locations);

@@ -1,5 +1,6 @@
-import { BsEye, BsBriefcaseFill, BsCheckCircleFill, BsEyeSlashFill } from "react-icons/bs";
+import { BsEye, BsBriefcaseFill, BsCheckCircleFill, BsEyeSlashFill, BsStars } from "react-icons/bs";
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import "./style.css";
 import { useForm } from "react-hook-form";
 import { AiOutlinePlus } from "react-icons/ai";
@@ -69,6 +70,7 @@ const css = `
 `;
 
 function JobManagement() {
+  const nav = useNavigate();
   const [jobs, setJobs] = useState([]);
   const [curJob, setCurJob] = useState({ industries: [], locations: [] });
   const [jtypes, setJtypes] = useState([]);
@@ -188,15 +190,25 @@ function JobManagement() {
             <button type="submit">Tìm kiếm</button>
           </form>
 
-          <button
-            type="button"
-            className="jm-btn-create"
-            data-bs-toggle="modal"
-            data-bs-target="#jobCreating"
-          >
-            <AiOutlinePlus className="fs-5" />
-            Tạo mới việc làm
-          </button>
+          <div className="d-flex flex-wrap gap-2">
+            <button
+              type="button"
+              className="jm-btn-create"
+              style={{ background: "#0099cc" }}
+              onClick={() => nav("/employer/app/tin-tuyen-dung/tao-moi?mode=ai_brief")}
+            >
+              <BsStars className="fs-5 text-warning" />
+              Tạo nhanh bằng AI Brief
+            </button>
+            <button
+              type="button"
+              className="jm-btn-create"
+              onClick={() => nav("/employer/app/tin-tuyen-dung/tao-moi?mode=manual")}
+            >
+              <AiOutlinePlus className="fs-5" />
+              Tạo mới thủ công
+            </button>
+          </div>
         </div>
       </div>
 

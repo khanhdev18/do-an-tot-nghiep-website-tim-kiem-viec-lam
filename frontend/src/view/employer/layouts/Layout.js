@@ -507,7 +507,7 @@ function Layout(props) {
                 <button
                   type="button"
                   className="btn btn-sm bg-main text-white rounded-pill px-3 fw-bold border-0"
-                  onClick={() => handleChangePage("/employer/jobs")}
+                  onClick={() => handleChangePage("/employer/app/tin-tuyen-dung/tao-moi?mode=ai_brief")}
                 >
                   Đăng tin tuyển dụng
                 </button>

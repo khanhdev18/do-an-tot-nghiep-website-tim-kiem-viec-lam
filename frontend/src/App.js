@@ -19,6 +19,7 @@ import EmployerDashboard from "./view/employer/Dashboard";
 import CompanyProfile from "./view/employer/CompanyProfile";
 import CandidateList from "./view/employer/candidates/CandidateList";
 import JobManagement from "./view/employer/jobs/JobManagement";
+import JobCreatePage from "./view/employer/jobs/JobCreatePage";
 import {
   CampaignsPage,
   TalentPoolPage,
@@ -84,6 +85,15 @@ function App() {
                   <Route path="mau-cv/:catSlug" element={<CvTemplates />} />
                   <Route path="cv/:cvSlug/chinh-sua" element={<CvEditor />} />
                   <Route path="cv/:cvSlug/da-luu" element={<CvSavedPage />} />
+                  <Route
+                    path="app/tin-tuyen-dung/tao-moi"
+                    element={
+                      <Navigate
+                        to={`/employer/app/tin-tuyen-dung/tao-moi${window.location.search}`}
+                        replace
+                      />
+                    }
+                  />
                   <Route path="candidate/resumes/create" element={<CvEditor />} />
                   <Route path="candidate/resumes/:id" element={<CvEditor />} />
                   <Route path="so-sanh-viec-lam" element={<CompareJobs />} />
@@ -146,6 +156,8 @@ function App() {
                   <Route path="app/tong-quan" element={<EmployerDashboard />} />
                   <Route path="app/chien-dich" element={<CampaignsPage />} />
                   <Route path="app/tin-tuyen-dung" element={<JobManagement />} />
+                  <Route path="app/tin-tuyen-dung/tao-moi" element={<JobCreatePage />} />
+                  <Route path="jobs/create" element={<JobCreatePage />} />
                   <Route path="app/trang-cong-ty" element={<CompanyProfile />} />
                   <Route path="app/ho-so-ung-tuyen" element={<CandidateList />} />
                   <Route path="app/tim-ung-vien" element={<CandidateList defaultStep="step4" />} />
