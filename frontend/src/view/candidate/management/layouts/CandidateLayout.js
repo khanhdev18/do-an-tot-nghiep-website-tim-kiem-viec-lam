@@ -14,9 +14,7 @@ import otherApi from "../../../../api/other";
 import jobApi from "../../../../api/job";
 import clsx from "clsx";
 import { AppContext } from "../../../../App";
-import Modal from "react-bootstrap/Modal";
-import Button from "react-bootstrap/Button";
-import Form from "react-bootstrap/Form";
+import ApplyJobModal from "../../components/ApplyJobModal";
 import {
   BsPersonBadgeFill,
   BsFileEarmarkTextFill,
@@ -59,8 +57,7 @@ function CandidateLayout(props) {
   // State quản lý Modal nộp hồ sơ toàn cục
   const [showApplyModal, setShowApplyModal] = useState(false);
   const [selectedCv, setSelectedCv] = useState(null);
-  const [targetJobId, setTargetJobId] = useState("");
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [selectedJobObj, setSelectedJobObj] = useState(null);
 
   const getPersonal = async () => {
     const res = await candidateApi.getCurrent();
@@ -119,40 +116,10 @@ function CandidateLayout(props) {
   };
 
   // HÀM MỞ MODAL NỘP HỒ SƠ ĐƯỢC TRUYỀN QUA CANDIDATECONTEXT
-  const openApplyModal = (cvItem, jobId = "") => {
-    setSelectedCv(cvItem);
-    setTargetJobId(jobId);
+  const openApplyModal = (cvItem, jobObj = null) => {
+    setSelectedCv(cvItem || null);
+    setSelectedJobObj(jobObj && typeof jobObj === "object" ? jobObj : null);
     setShowApplyModal(true);
-  };
-
-  // HÀM XỬ LÝ GỬI DỮ LIỆU NỘP HỒ SƠ LÊN CSDL LARAVEL
-  const handleConfirmApply = async (e) => {
-    e.preventDefault();
-    if (!targetJobId) {
-      alert("Vui lòng nhập Mã công việc (Job ID) muốn ứng tuyển!");
-      return;
-    }
-
-    setIsSubmitting(true);
-    try {
-      const formData = new FormData();
-      formData.append("resume_id", selectedCv?.id || "");
-      formData.append("cv_title", selectedCv?.title || "Hồ sơ cá nhân");
-      formData.append("candidate_id", personal?.id || "");
-
-      // Gọi API nộp hồ sơ
-      await jobApi.apply(targetJobId, formData);
-      
-      alert(`Nộp hồ sơ thành công cho công việc ID ${targetJobId}!`);
-      setShowApplyModal(false);
-      setTargetJobId("");
-      nav("/candidate/applied-jobs"); // Tự động chuyển hướng sang trang Việc làm đã nộp
-    } catch (error) {
-      console.error("Lỗi khi nộp hồ sơ:", error);
-      alert("Nộp hồ sơ thất bại, vui lòng kiểm tra lại mã công việc!");
-    } finally {
-      setIsSubmitting(false);
-    }
   };
 
   return (
@@ -332,52 +299,13 @@ function CandidateLayout(props) {
         </div>
       </div>
 
-      {/* POPUP NỘP HỒ SƠ TRỰC TUYẾN TOÀN CỤC */}
-      <Modal show={showApplyModal} onHide={() => setShowApplyModal(false)} centered>
-        <Modal.Header closeButton>
-          <Modal.Title className="fw-bold text-success fs-5 d-flex align-items-center gap-2">
-            <BsSendFill /> Nộp hồ sơ ứng tuyển
-          </Modal.Title>
-        </Modal.Header>
-        <Form onSubmit={handleConfirmApply}>
-          <Modal.Body>
-            <div className="mb-3">
-              <label className="fw-bold text-secondary mb-1">Hồ sơ ứng tuyển:</label>
-              <div className="p-2 bg-light border rounded fw-bold text-dark">
-                {selectedCv?.title || "Hồ sơ xin việc trực tuyến"}
-              </div>
-            </div>
-
-            <div className="mb-3">
-              <label className="fw-bold text-secondary mb-1">Ứng viên:</label>
-              <div className="p-2 bg-light border rounded text-secondary">
-                {personal?.firstname ? `${personal.lastname || ""} ${personal.firstname}` : "Ứng viên DK CV"} - {personal?.email || ""}
-              </div>
-            </div>
-
-            <Form.Group className="mb-3">
-              <Form.Label className="fw-bold text-secondary">
-                Nhập Mã việc làm (Job ID) ứng tuyển:
-              </Form.Label>
-              <Form.Control
-                type="text"
-                placeholder="Ví dụ: 10"
-                value={targetJobId}
-                onChange={(e) => setTargetJobId(e.target.value)}
-                required
-              />
-            </Form.Group>
-          </Modal.Body>
-          <Modal.Footer>
-            <Button variant="secondary" onClick={() => setShowApplyModal(false)}>
-              Đóng
-            </Button>
-            <Button variant="success" type="submit" disabled={isSubmitting}>
-              {isSubmitting ? "Đang gửi..." : "Xác nhận nộp hồ sơ"}
-            </Button>
-          </Modal.Footer>
-        </Form>
-      </Modal>
+      {/* POPUP NỘP HỒ SƠ TRỰC TUYẾN CHUẨN PROCV */}
+      <ApplyJobModal
+        show={showApplyModal}
+        onHide={() => setShowApplyModal(false)}
+        initialCv={selectedCv}
+        job={selectedJobObj}
+      />
     </CandidateContext.Provider>
   );
 }

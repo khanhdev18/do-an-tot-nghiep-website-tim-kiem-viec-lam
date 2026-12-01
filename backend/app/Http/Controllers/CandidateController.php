@@ -59,13 +59,28 @@ class CandidateController extends Controller
 
     public function getAppliedJobs($id)
     {
-        $jobs = Job::join('job_applying', 'id', '=', 'job_id')
-            ->join('employers', 'employer_id', '=', 'employers.id')
-            ->where('candidate_id', $id)
+        $authId = Auth::id() ?? $id;
+        $candId = Candidate::where('user_id', $authId)->value('id') ?? $id;
+        $ids = array_values(array_unique(array_filter([$candId, $id, $authId])));
+
+        $jobs = Job::join('job_applying', 'jobs.id', '=', 'job_applying.job_id')
+            ->join('employers', 'jobs.employer_id', '=', 'employers.id')
+            ->whereIn('job_applying.candidate_id', $ids)
             ->select(
-                'jobs.id', 'jname', 'employers.name', 'cv_link', 'status',
-                DB::raw('DATE_FORMAT(job_applying.created_at, "%d/%m/%Y") as postDate')
+                'jobs.id',
+                'jobs.jname',
+                'jobs.employer_id',
+                'jobs.min_salary',
+                'jobs.max_salary',
+                'employers.name',
+                'employers.logo as employer_logo',
+                'job_applying.cv_link',
+                'job_applying.status',
+                'job_applying.created_at',
+                'job_applying.updated_at',
+                DB::raw('DATE_FORMAT(job_applying.created_at, "%d/%m/%Y %H:%i") as postDate')
             )
+            ->orderByDesc('job_applying.updated_at')
             ->orderByDesc('job_applying.created_at')
             ->get();
 

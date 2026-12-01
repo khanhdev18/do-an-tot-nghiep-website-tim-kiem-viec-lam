@@ -25,10 +25,12 @@ import { MdOutlineAttachMoney } from "react-icons/md";
 import { IoMdPeople } from "react-icons/io";
 import { useSelector } from "react-redux";
 import dayjs from "dayjs";
+import { toast } from "react-toastify";
 import jobApi from "../../api/job";
 import candidateApi from "../../api/candidate";
 import skillApi from "../../api/skill";
 import { AppContext } from "../../App";
+import ApplyJobModal from "./components/ApplyJobModal";
 
 const user_icon = process.env.PUBLIC_URL + "/image/user_icon.png";
 
@@ -92,9 +94,8 @@ function Job() {
   const user = useSelector((state) => state.candAuth.current);
   const isAuth = useSelector((state) => state.candAuth.isAuth);
   const [isApplied, setIsApplied] = useState(false);
-  const [isUpload, setIsUpload] = useState(false);
+  const [showApplyModal, setShowApplyModal] = useState(false);
   const [isSaved, setIsSaved] = useState(false);
-  const [file, setFile] = useState();
   const [industries, setIndustries] = useState([]);
   const [candSkills, setCandSkills] = useState([]);
 
@@ -196,23 +197,13 @@ function Job() {
     } catch (e) {}
   };
 
-  const handleApply = async () => {
-    if (!file) {
-      alert("Vui lòng chọn hoặc tải lên hồ sơ/CV của bạn!");
+  const handleOpenApply = () => {
+    if (!isAuth && !localStorage.getItem("candidate_jwt")) {
+      toast.info("Vui lòng đăng nhập tài khoản ứng viên để ứng tuyển!");
+      nav("/dang-nhap");
       return;
     }
-    const formData = new FormData();
-    formData.append("cv", file);
-    formData.append("fname", file.name);
-
-    try {
-      await jobApi.apply(id, formData);
-      alert("Ứng tuyển thành công!");
-      window.location.reload();
-    } catch (error) {
-      console.error("Lỗi ứng tuyển:", error);
-      alert("Ứng tuyển thất bại. Vui lòng thử lại!");
-    }
+    setShowApplyModal(true);
   };
 
   const checkJobSaved = async () => {
@@ -363,14 +354,19 @@ function Job() {
                 <button
                   type="button"
                   className="btn bg-main text-white fw-bold px-4 py-2 rounded-3 flex-grow-1 border-0 d-flex align-items-center justify-content-center gap-2"
-                  data-bs-toggle={isAuth ? "modal" : ""}
-                  data-bs-target={isAuth ? "#applying_dialog" : ""}
-                  disabled={isApplied === true}
-                  onClick={() => !isAuth && alert("Vui lòng đăng nhập tài khoản ứng viên để ứng tuyển!")}
+                  onClick={handleOpenApply}
                 >
                   <BsSendFill />
-                  {isApplied === true ? "Đã ứng tuyển vị trí này" : "Ứng tuyển ngay"}
+                  {isApplied === true ? "Ứng tuyển lại" : "Ứng tuyển ngay"}
                 </button>
+                {isApplied === true && (
+                  <Link
+                    to="/tai-khoan/viec-lam-da-ung-tuyen"
+                    className="btn btn-outline-success px-3 py-2 rounded-3 fw-bold d-flex align-items-center gap-1"
+                  >
+                    <BsCheckCircleFill /> Đã ứng tuyển
+                  </Link>
+                )}
 
                 <button
                   type="button"
@@ -493,12 +489,9 @@ function Job() {
                 <button
                   type="button"
                   className="btn bg-main text-white fw-bold px-4 rounded-pill border-0"
-                  data-bs-toggle={isAuth ? "modal" : ""}
-                  data-bs-target={isAuth ? "#applying_dialog" : ""}
-                  disabled={isApplied === true}
-                  onClick={() => !isAuth && alert("Vui lòng đăng nhập tài khoản ứng viên để ứng tuyển!")}
+                  onClick={handleOpenApply}
                 >
-                  {isApplied === true ? "Đã ứng tuyển" : "Ứng tuyển ngay"}
+                  {isApplied === true ? "Ứng tuyển lại" : "Ứng tuyển ngay"}
                 </button>
               </div>
             </div>
@@ -732,79 +725,13 @@ function Job() {
         </div>
       </div>
 
-      {/* Modal Ứng tuyển */}
-      {isAuth && (
-        <div className="modal fade" id="applying_dialog" tabIndex="-1">
-          <div className="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
-            <div className="modal-content p-3 rounded-4 border-0 shadow">
-              <div className="modal-header border-bottom-0">
-                <h5 className="modal-title fw-bold">Ứng tuyển vị trí</h5>
-                <button type="button" className="btn-close" data-bs-dismiss="modal" />
-              </div>
-              <div className="modal-body">
-                <h5 className="text-main fw-bold mb-1">{job.jname}</h5>
-                <p className="text-secondary small">{job.employer?.name}</p>
-
-                <div className="mb-2">
-                  <label className="form-label small fw-bold">Họ và tên</label>
-                  <input
-                    type="text"
-                    className="form-control"
-                    value={user?.name ? `${user.name.lastname || ""} ${user.name.firstname || ""}` : "Ứng viên"}
-                    disabled
-                  />
-                </div>
-                <div className="mb-3">
-                  <label className="form-label small fw-bold">Email</label>
-                  <input type="text" className="form-control" value={user?.email || ""} disabled />
-                </div>
-
-                <label className="form-label small fw-bold">Chọn hồ sơ ứng tuyển:</label>
-                <div className="d-flex flex-column gap-2">
-                  <button
-                    type="button"
-                    className="btn btn-outline-primary text-start"
-                    data-bs-dismiss="modal"
-                    onClick={() => nav("/candidate/resumes")}
-                  >
-                    <AiOutlinePlus className="me-2" /> Tạo hồ sơ trực tuyến trên hệ thống
-                  </button>
-                  <button
-                    type="button"
-                    className="btn btn-outline-primary text-start"
-                    onClick={() => setIsUpload(!isUpload)}
-                  >
-                    <BsUpload className="me-2" /> Tải lên CV có sẵn từ máy tính (.pdf, .doc, .jpg, .png)
-                  </button>
-                  {isUpload && (
-                    <div className="mt-2 p-3 border rounded bg-light">
-                      <input
-                        type="file"
-                        className="form-control"
-                        onChange={(e) => setFile(e.target.files[0])}
-                        accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
-                      />
-                    </div>
-                  )}
-                </div>
-              </div>
-              <div className="modal-footer border-top-0">
-                <button
-                  type="button"
-                  className="btn bg-main text-white fw-bold px-4 rounded-pill border-0"
-                  onClick={handleApply}
-                  data-bs-dismiss="modal"
-                >
-                  Nộp hồ sơ ngay
-                </button>
-                <button type="button" className="btn btn-light border rounded-pill" data-bs-dismiss="modal">
-                  Đóng
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
+      {/* Modal Ứng tuyển chuẩn ProCV */}
+      <ApplyJobModal
+        show={showApplyModal}
+        onHide={() => setShowApplyModal(false)}
+        job={job}
+        onApplied={() => setIsApplied(true)}
+      />
     </div>
   );
 }

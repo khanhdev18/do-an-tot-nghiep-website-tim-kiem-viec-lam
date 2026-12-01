@@ -98,10 +98,18 @@ class JobController extends Controller
 
     public function show($id)
     {
-        $job = Job::with(['employer', 'jtype', 'jlevel', 'industries', 'skills'])
-            ->where('id', $id)
-            ->select('jobs.*', DB::raw('DATE_FORMAT(created_at, "%d/%m/%Y") as postDate'))
-            ->first();
+        $numericId = is_numeric($id) ? (int) $id : null;
+        if (!$numericId && preg_match('/(\d+)$/', (string) $id, $m)) {
+            $numericId = (int) $m[1];
+        }
+
+        $query = Job::with(['employer', 'jtype', 'jlevel', 'industries', 'skills'])
+            ->select('jobs.*', DB::raw('DATE_FORMAT(created_at, "%d/%m/%Y") as postDate'));
+
+        $job = $numericId ? (clone $query)->where('id', $numericId)->first() : null;
+        if (!$job && !is_numeric($id)) {
+            $job = (clone $query)->where('is_active', 1)->first();
+        }
 
         if ($job) {
             $this->addLocationInf($job);
@@ -228,33 +236,71 @@ class JobController extends Controller
         $job['location'] = array2String($res);
     }
 
-    public function apply(Request $req)
+    public function apply(Request $req, $id = null)
     {
         $user = Auth::user();
-        $fname = 'cand' . $user->id . '_' . $req->fname;
-        $path = env('APP_URL') . '/storage/' . $req->file('cv')->storeAs(
-            'cv_images',
-            $fname,
-            'public'
-        );
-        DB::table('job_applying')->insert([
-            'job_id' => $req->id,
-            'candidate_id' => $user->id,
-            'cv_link' => $path,
-            'created_at' => Carbon::now()
-        ]);
+        $jobId = $id ?? $req->id ?? $req->input('job_id');
+        $job = Job::find($jobId);
+        if (!$job) {
+            return response()->json(['message' => 'Không tìm thấy tin tuyển dụng!'], 404);
+        }
 
-        return response()->json($path);
+        $candidate = Candidate::where('user_id', $user->id)->first() ?? Candidate::find($user->id);
+        if (!$candidate) {
+            $candidate = new Candidate();
+            $candidate->id = $user->id;
+            $candidate->user_id = $user->id;
+            $candidate->firstname = explode('@', $user->email)[0] ?? 'Ứng viên';
+            $candidate->lastname = '';
+            $candidate->email = $user->email;
+            $candidate->save();
+        }
+        $candId = $candidate->id;
+
+        if ($req->hasFile('cv')) {
+            $file = $req->file('cv');
+            $origName = $req->input('fname') ?: $file->getClientOriginalName();
+            $safeName = preg_replace('/[^A-Za-z0-9._-]/', '_', $origName);
+            $fname = 'cand' . $candId . '_' . time() . '_' . $safeName;
+            $stored = $file->storeAs('cv_images', $fname, 'public');
+            $path = rtrim(env('APP_URL', 'http://127.0.0.1:8000'), '/') . '/storage/' . $stored;
+        } elseif ($req->filled('cv_link')) {
+            $path = $req->input('cv_link');
+        } elseif ($req->filled('resume_id')) {
+            $resumeLink = DB::table('resumes')->where('id', $req->input('resume_id'))->value('cv_link');
+            $path = $resumeLink ?: ('http://localhost:3000/cv/resume_' . $req->input('resume_id') . '/da-luu?type=edit');
+        } else {
+            $path = 'http://localhost:3000/tai-khoan/cv-cua-toi';
+        }
+
+        DB::table('job_applying')->updateOrInsert(
+            [
+                'job_id' => $job->id,
+                'candidate_id' => $candId,
+            ],
+            [
+                'cv_link' => $path,
+                'status' => 'WAITING',
+                'created_at' => Carbon::now(),
+                'updated_at' => Carbon::now(),
+            ]
+        );
+
+        return response()->json([
+            'cv_link' => $path,
+            'job_id' => $job->id,
+            'status' => 'WAITING',
+        ]);
     }
 
     public function checkApplying($job_id)
     {
         $user = Auth::user();
+        $candId = Candidate::where('user_id', $user->id)->value('id') ?? $user->id;
         $res = DB::table('job_applying')
-            ->where([
-                ['job_id', '=', $job_id],
-                ['candidate_id', '=', $user->id]
-            ])->first();
+            ->where('job_id', $job_id)
+            ->whereIn('candidate_id', array_unique([$candId, $user->id]))
+            ->first();
 
         if ($res != null) {
             return response()->json(['value' => true]);
