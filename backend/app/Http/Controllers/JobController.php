@@ -416,7 +416,7 @@ class JobController extends Controller
 
         $jobYoe = (int) $job->yoe;
 
-        $candidates = Candidate::with(['skills', 'experiences', 'user'])->get();
+        $candidates = Candidate::with(['skills', 'experiences', 'educations'])->get();
         $scoredCandidates = [];
 
         foreach ($candidates as $cand) {

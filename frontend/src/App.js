@@ -22,6 +22,7 @@ import JobManagement from "./view/employer/jobs/JobManagement";
 import JobCreatePage from "./view/employer/jobs/JobCreatePage";
 import {
   CampaignsPage,
+  CampaignCreatePage,
   TalentPoolPage,
   BlacklistPage,
   ActivityHistoryPage,
@@ -94,6 +95,10 @@ function App() {
                       />
                     }
                   />
+                  <Route
+                    path="app/chien-dich/tao-moi"
+                    element={<Navigate to="/employer/app/chien-dich/tao-moi" replace />}
+                  />
                   <Route path="candidate/resumes/create" element={<CvEditor />} />
                   <Route path="candidate/resumes/:id" element={<CvEditor />} />
                   <Route path="so-sanh-viec-lam" element={<CompareJobs />} />
@@ -155,6 +160,8 @@ function App() {
                   <Route path="dashboard" element={<EmployerDashboard />} />
                   <Route path="app/tong-quan" element={<EmployerDashboard />} />
                   <Route path="app/chien-dich" element={<CampaignsPage />} />
+                  <Route path="app/chien-dich/tao-moi" element={<CampaignCreatePage />} />
+                  <Route path="chien-dich/tao-moi" element={<CampaignCreatePage />} />
                   <Route path="app/tin-tuyen-dung" element={<JobManagement />} />
                   <Route path="app/tin-tuyen-dung/tao-moi" element={<JobCreatePage />} />
                   <Route path="jobs/create" element={<JobCreatePage />} />

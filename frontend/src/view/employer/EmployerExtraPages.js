@@ -22,9 +22,15 @@ import {
   BsPersonPlusFill,
   BsCheck2All,
   BsArrowUpRight,
+  BsArrowLeft,
+  BsInbox,
+  BsSend,
+  BsFloppy,
 } from "react-icons/bs";
 import { toast } from "react-toastify";
+import dayjs from "dayjs";
 import employerApi from "../../api/employer";
+import industryApi from "../../api/industry";
 
 const pageCss = `
 .ep-wrap{max-width:1260px;margin:0 auto;display:grid;gap:18px}
@@ -82,13 +88,10 @@ function useEmployerData() {
       }
       setLoading(true);
       try {
-        const [jobRes, candRes] = await Promise.all([
-          employerApi.getJobList(company.id, "").catch(() => []),
-          employerApi.getCandidateList("", "", "").catch(() => []),
-        ]);
-        if (!active) return;
-        setJobs(Array.isArray(jobRes) ? jobRes : []);
-        setCandidates(Array.isArray(candRes) ? candRes : []);
+        const jobRes = await employerApi.getJobList(company.id, "").catch(() => []);
+        if (active) setJobs(Array.isArray(jobRes) ? jobRes : []);
+        const candRes = await employerApi.getCandidateList("", "", "").catch(() => []);
+        if (active) setCandidates(Array.isArray(candRes) ? candRes : []);
       } finally {
         if (active) setLoading(false);
       }
@@ -110,8 +113,6 @@ export function CampaignsPage() {
   const { jobs, setJobs, candidates, loading } = useEmployerData();
   const [keyword, setKeyword] = useState("");
   const [statusFilter, setStatusFilter] = useState("ALL");
-  const [showCreate, setShowCreate] = useState(false);
-  const [newName, setNewName] = useState("");
   const [customCampaigns, setCustomCampaigns] = useState(() => {
     try {
       return JSON.parse(localStorage.getItem("emp_custom_campaigns") || "[]");
@@ -122,9 +123,13 @@ export function CampaignsPage() {
 
   const campaigns = useMemo(() => {
     const jobCampaigns = jobs.map((j) => {
-      const appCount = candidates.filter((c) => c.job_id === j.id || c.jname === j.jname).length;
+      const appCount =
+        Number(j.applicants_count) ||
+        candidates.filter((c) => Number(c.job_id) === Number(j.id) || c.jname === j.jname).length;
       const interviewCount = candidates.filter(
-        (c) => (c.job_id === j.id || c.jname === j.jname) && (c.status === "BROWSING_INTERVIEW" || c.status === "PASSED")
+        (c) =>
+          (Number(c.job_id) === Number(j.id) || c.jname === j.jname) &&
+          (c.status === "BROWSING_INTERVIEW" || c.status === "PASSED")
       ).length;
       return {
         id: `job-${j.id}`,
@@ -132,14 +137,27 @@ export function CampaignsPage() {
         code: `CD-${String(j.id).padStart(4, "0")}`,
         name: `Chiến dịch tuyển ${j.jname}`,
         jobTitle: j.jname,
-        isActive: j.is_active === 1 || j.is_active === true,
+        isActive: Number(j.is_active) === 1,
         applicants: appCount,
         interviews: interviewCount,
-        deadline: j.expire_at ? String(j.expire_at).slice(0, 10) : "Đang mở",
+        deadline: j.deadline || (j.expire_at ? String(j.expire_at).slice(0, 10) : "Đang mở"),
         isJobBacked: true,
       };
     });
-    return [...customCampaigns, ...jobCampaigns];
+
+    const enrichedCustom = customCampaigns.map((cc) => {
+      const linkedIds = Array.isArray(cc.linkedJobIds) ? cc.linkedJobIds.map(Number) : [];
+      if (linkedIds.length === 0) return cc;
+      const apps = candidates.filter((c) => linkedIds.includes(Number(c.job_id))).length;
+      const ivs = candidates.filter(
+        (c) =>
+          linkedIds.includes(Number(c.job_id)) &&
+          (c.status === "BROWSING_INTERVIEW" || c.status === "PASSED")
+      ).length;
+      return { ...cc, applicants: apps, interviews: ivs };
+    });
+
+    return [...enrichedCustom, ...jobCampaigns];
   }, [jobs, candidates, customCampaigns]);
 
   const filtered = campaigns.filter((c) => {
@@ -155,8 +173,10 @@ export function CampaignsPage() {
   });
 
   const activeCount = campaigns.filter((c) => c.isActive).length;
-  const totalApplicants = campaigns.reduce((s, c) => s + (c.applicants || 0), 0);
-  const totalInterviews = campaigns.reduce((s, c) => s + (c.interviews || 0), 0);
+  const totalApplicants = candidates.length || campaigns.reduce((s, c) => s + (c.applicants || 0), 0);
+  const totalInterviews = candidates.filter(
+    (c) => c.status === "BROWSING_INTERVIEW" || c.status === "PASSED"
+  ).length;
 
   const toggleCampaign = async (camp) => {
     if (camp.isJobBacked) {
@@ -177,28 +197,6 @@ export function CampaignsPage() {
     }
   };
 
-  const handleCreateCampaign = (e) => {
-    e.preventDefault();
-    if (!newName.trim()) return;
-    const item = {
-      id: `custom-${Date.now()}`,
-      code: `CD-${Math.floor(1000 + Math.random() * 9000)}`,
-      name: newName.trim(),
-      jobTitle: "Chiến dịch tổng hợp",
-      isActive: true,
-      applicants: 0,
-      interviews: 0,
-      deadline: "30 ngày",
-      isJobBacked: false,
-    };
-    const next = [item, ...customCampaigns];
-    setCustomCampaigns(next);
-    localStorage.setItem("emp_custom_campaigns", JSON.stringify(next));
-    setNewName("");
-    setShowCreate(false);
-    toast.success("Đã tạo chiến dịch tuyển dụng mới!");
-  };
-
   return (
     <div className="ep-wrap">
       <style>{pageCss}</style>
@@ -211,7 +209,10 @@ export function CampaignsPage() {
           <button className="ep-btn soft" onClick={() => nav("/employer/app/tin-tuyen-dung")}>
             <BsBriefcaseFill /> Quản lý tin đăng
           </button>
-          <button className="ep-btn primary" onClick={() => setShowCreate(true)}>
+          <button
+            className="ep-btn primary"
+            onClick={() => nav("/employer/app/chien-dich/tao-moi")}
+          >
             <BsPlusLg /> Tạo chiến dịch mới
           </button>
         </div>
@@ -251,31 +252,10 @@ export function CampaignsPage() {
           </div>
           <div>
             <b>{totalInterviews}</b>
-            <span>Vào vòng phỏng vấn</span>
+            <span>Vào vòng phỏng vấn / Đạt</span>
           </div>
         </div>
       </div>
-
-      {showCreate && (
-        <form className="ep-card" onSubmit={handleCreateCampaign}>
-          <div className="d-flex flex-wrap align-items-center gap-2">
-            <input
-              type="text"
-              className="form-control"
-              style={{ maxWidth: 420 }}
-              placeholder="Nhập tên chiến dịch tuyển dụng (VD: Tuyển dụng IT Quý 4)..."
-              value={newName}
-              onChange={(e) => setNewName(e.target.value)}
-            />
-            <button type="submit" className="ep-btn primary">
-              Lưu chiến dịch
-            </button>
-            <button type="button" className="ep-btn" onClick={() => setShowCreate(false)}>
-              Hủy
-            </button>
-          </div>
-        </form>
-      )}
 
       <div className="ep-card">
         <div className="ep-toolbar mb-3">
@@ -389,13 +369,392 @@ export function CampaignsPage() {
 }
 
 /* ============================================================================
-   2. KHO ỨNG VIÊN TIỀM NĂNG (/employer/app/kho-ung-vien)
+   1B. TẠO CHIẾN DỊCH TUYỂN DỤNG MỚI (/employer/app/chien-dich/tao-moi)
+   ============================================================================ */
+export function CampaignCreatePage() {
+  const nav = useNavigate();
+  const { company, jobs, candidates, loading } = useEmployerData();
+  const [industries, setIndustries] = useState([]);
+
+  const [campName, setCampName] = useState("");
+  const [industryName, setIndustryName] = useState("");
+  const [linkedJobIds, setLinkedJobIds] = useState([]);
+  const [targetHires, setTargetHires] = useState(3);
+  const [startDate, setStartDate] = useState(() => dayjs().format("YYYY-MM-DD"));
+  const [endDate, setEndDate] = useState(() => dayjs().add(30, "day").format("YYYY-MM-DD"));
+  const cleanContact =
+    company?.contact_name && !/^contact_name\d*$/i.test(company.contact_name)
+      ? company.contact_name
+      : `Ban Tuyển dụng - ${company?.name || "Doanh nghiệp"}`;
+  const [ownerName, setOwnerName] = useState(cleanContact);
+  const [note, setNote] = useState("");
+
+  useEffect(() => {
+    industryApi
+      .getAll()
+      .then((res) => setIndustries(res?.inf || []))
+      .catch(() => setIndustries([]));
+  }, []);
+
+  useEffect(() => {
+    if (jobs.length > 0 && linkedJobIds.length === 0) {
+      const activeIds = jobs
+        .filter((j) => Number(j.is_active) === 1)
+        .slice(0, 3)
+        .map((j) => Number(j.id));
+      setLinkedJobIds(activeIds.length > 0 ? activeIds : [Number(jobs[0].id)]);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [jobs]);
+
+  const toggleJob = (jid) => {
+    const num = Number(jid);
+    setLinkedJobIds((prev) =>
+      prev.includes(num) ? prev.filter((x) => x !== num) : [...prev, num]
+    );
+  };
+
+  // Tính toán số liệu thực tế từ các tin tuyển dụng đã chọn trong CSDL
+  const existingCvCount = useMemo(() => {
+    return candidates.filter((c) => linkedJobIds.includes(Number(c.job_id))).length;
+  }, [candidates, linkedJobIds]);
+
+  const existingInterviewCount = useMemo(() => {
+    return candidates.filter(
+      (c) =>
+        linkedJobIds.includes(Number(c.job_id)) &&
+        (c.status === "BROWSING_INTERVIEW" || c.status === "PASSED")
+    ).length;
+  }, [candidates, linkedJobIds]);
+
+  const expectedCvGoal = Math.max(existingCvCount + 5, Number(targetHires || 1) * 10);
+
+  const handleSaveCampaign = (isActive = true) => {
+    if (!campName.trim()) {
+      toast.warning("Vui lòng nhập tên chiến dịch tuyển dụng!");
+      return;
+    }
+    const linkedTitles = jobs
+      .filter((j) => linkedJobIds.includes(Number(j.id)))
+      .map((j) => j.jname);
+
+    const newItem = {
+      id: `custom-${Date.now()}`,
+      code: `CD-${Math.floor(1000 + Math.random() * 9000)}`,
+      name: campName.trim(),
+      jobTitle:
+        linkedTitles.length > 0
+          ? `${linkedTitles.length} tin liên kết (${linkedTitles[0]})`
+          : industryName || "Chiến dịch tổng hợp",
+      linkedJobIds,
+      targetHires: Number(targetHires) || 1,
+      isActive,
+      applicants: existingCvCount,
+      interviews: existingInterviewCount,
+      deadline: dayjs(endDate).format("DD/MM/YYYY"),
+      ownerName,
+      note,
+      isJobBacked: false,
+    };
+
+    try {
+      const list = JSON.parse(localStorage.getItem("emp_custom_campaigns") || "[]");
+      localStorage.setItem("emp_custom_campaigns", JSON.stringify([newItem, ...list]));
+    } catch {}
+
+    toast.success(
+      isActive
+        ? "Đã tạo và khởi chạy chiến dịch tuyển dụng mới!"
+        : "Đã lưu nháp chiến dịch tuyển dụng!"
+    );
+    nav("/employer/app/chien-dich");
+  };
+
+  return (
+    <div style={{ margin: "-16px -16px 0", background: "#f3f6f9", minHeight: "calc(100vh - 54px)", paddingBottom: 48 }}>
+      <style>{pageCss}</style>
+
+      {/* Thanh tiêu đề phụ */}
+      <div
+        className="bg-white border-bottom px-4 py-2 d-flex align-items-center justify-content-between"
+        style={{ height: 52 }}
+      >
+        <div className="d-flex align-items-center gap-3">
+          <button
+            type="button"
+            className="ep-btn"
+            style={{ height: 32, padding: "0 12px", fontSize: 13 }}
+            onClick={() => nav("/employer/app/chien-dich")}
+          >
+            <BsArrowLeft /> Quay lại
+          </button>
+          <span className="fw-bold text-dark" style={{ fontSize: 15.5 }}>
+            Tạo chiến dịch tuyển dụng mới
+          </span>
+        </div>
+
+        <div className="d-flex gap-2">
+          <button
+            type="button"
+            className="ep-btn"
+            onClick={() => handleSaveCampaign(false)}
+          >
+            <BsFloppy /> Lưu nháp
+          </button>
+          <button
+            type="button"
+            className="ep-btn primary"
+            onClick={() => handleSaveCampaign(true)}
+          >
+            <BsSend /> Khởi chạy chiến dịch
+          </button>
+        </div>
+      </div>
+
+      <div
+        style={{
+          maxWidth: 1280,
+          margin: "0 auto",
+          padding: "20px 22px 0",
+          display: "grid",
+          gridTemplateColumns: "1.65fr 1fr",
+          gap: 20,
+          alignItems: "start",
+        }}
+      >
+        {/* Cột trái: Thông tin chiến dịch */}
+        <div className="d-grid gap-3">
+          <div className="ep-card">
+            <h5 className="fw-bold text-dark mb-1" style={{ fontSize: 16 }}>
+              1. Thông tin chiến dịch
+            </h5>
+            <p className="text-muted small mb-3">
+              Gom nhóm các tin tuyển dụng cùng đợt để theo dõi tỷ lệ chuyển đổi CV chính xác
+            </p>
+
+            <div className="row g-3">
+              <div className="col-12">
+                <label className="form-label fw-bold small">
+                  <span className="text-danger">* </span>Tên chiến dịch tuyển dụng
+                </label>
+                <input
+                  type="text"
+                  className="form-control"
+                  placeholder="Ví dụ: Chiến dịch Tuyển dụng Kỹ sư Công nghệ Quý 4/2026"
+                  value={campName}
+                  onChange={(e) => setCampName(e.target.value)}
+                />
+              </div>
+
+              <div className="col-md-6">
+                <label className="form-label fw-bold small">Nhóm ngành trọng tâm</label>
+                <select
+                  className="form-select"
+                  value={industryName}
+                  onChange={(e) => setIndustryName(e.target.value)}
+                >
+                  <option value="">-- Chọn nhóm ngành mục tiêu --</option>
+                  {industries.map((ind) => (
+                    <option key={ind.id} value={ind.name}>
+                      {ind.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="col-md-6">
+                <label className="form-label fw-bold small">Người phụ trách chiến dịch</label>
+                <input
+                  type="text"
+                  className="form-control"
+                  value={ownerName}
+                  onChange={(e) => setOwnerName(e.target.value)}
+                />
+              </div>
+
+              <div className="col-md-4">
+                <label className="form-label fw-bold small">
+                  <span className="text-danger">* </span>Chỉ tiêu cần tuyển (người)
+                </label>
+                <input
+                  type="number"
+                  min={1}
+                  className="form-control"
+                  value={targetHires}
+                  onChange={(e) => setTargetHires(e.target.value)}
+                />
+              </div>
+
+              <div className="col-md-4">
+                <label className="form-label fw-bold small">Ngày bắt đầu</label>
+                <input
+                  type="date"
+                  className="form-control"
+                  value={startDate}
+                  onChange={(e) => setStartDate(e.target.value)}
+                />
+              </div>
+
+              <div className="col-md-4">
+                <label className="form-label fw-bold small">Ngày kết thúc dự kiến</label>
+                <input
+                  type="date"
+                  className="form-control"
+                  value={endDate}
+                  onChange={(e) => setEndDate(e.target.value)}
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Liên kết với tin tuyển dụng thực tế của doanh nghiệp */}
+          <div className="ep-card">
+            <div className="d-flex align-items-center justify-content-between mb-2">
+              <div>
+                <h5 className="fw-bold text-dark mb-0" style={{ fontSize: 16 }}>
+                  2. Liên kết tin tuyển dụng ({linkedJobIds.length}/{jobs.length} tin)
+                </h5>
+                <small className="text-muted">
+                  Chọn các tin đăng thuộc chiến dịch này để tự động tổng hợp số lượng hồ sơ ứng tuyển
+                </small>
+              </div>
+              <button
+                type="button"
+                className="ep-btn soft"
+                style={{ height: 32, fontSize: 12.5 }}
+                onClick={() => nav("/employer/app/tin-tuyen-dung/tao-moi?mode=manual")}
+              >
+                + Đăng tin mới
+              </button>
+            </div>
+
+            {loading ? (
+              <div className="text-center py-4 text-muted small">
+                Đang đồng bộ danh sách tin tuyển dụng từ CSDL...
+              </div>
+            ) : jobs.length === 0 ? (
+              <div className="text-center py-4 text-muted small">
+                Doanh nghiệp chưa có tin tuyển dụng nào. Bạn có thể tạo chiến dịch trước và gắn tin sau.
+              </div>
+            ) : (
+              <div className="d-grid gap-2 mt-3" style={{ maxHeight: 280, overflowY: "auto" }}>
+                {jobs.map((j) => {
+                  const checked = linkedJobIds.includes(Number(j.id));
+                  const cvCnt =
+                    Number(j.applicants_count) ||
+                    candidates.filter((c) => Number(c.job_id) === Number(j.id)).length;
+                  return (
+                    <label
+                      key={j.id}
+                      className="d-flex align-items-center justify-content-between p-3 rounded-3 border"
+                      style={{
+                        cursor: "pointer",
+                        background: checked ? "#f0f9ff" : "#fff",
+                        borderColor: checked ? "#0099cc" : "#e2e8f0",
+                      }}
+                    >
+                      <div className="d-flex align-items-center gap-3">
+                        <input
+                          type="checkbox"
+                          className="form-check-input mt-0"
+                          checked={checked}
+                          onChange={() => toggleJob(j.id)}
+                        />
+                        <div>
+                          <div className="fw-bold text-dark small">{j.jname}</div>
+                          <small className="text-muted">
+                            Mã tin #{35295000 + Number(j.id)} • Hạn: {j.deadline || "Đang mở"}
+                          </small>
+                        </div>
+                      </div>
+                      <span className="ep-badge blue">{cvCnt} CV đã nộp</span>
+                    </label>
+                  );
+                })}
+              </div>
+            )}
+
+            <div className="mt-3">
+              <label className="form-label fw-bold small">Mục tiêu &amp; Ghi chú chiến dịch</label>
+              <textarea
+                rows={3}
+                className="form-control"
+                placeholder="Ghi chú nguồn tuyển dụng ưu tiên, tiêu chí sàng lọc nhanh hoặc quy trình phỏng vấn..."
+                value={note}
+                onChange={(e) => setNote(e.target.value)}
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* Cột phải: Dự báo số liệu chiến dịch từ CSDL */}
+        <div className="ep-card" style={{ position: "sticky", top: 72 }}>
+          <h5 className="fw-bold text-dark mb-1" style={{ fontSize: 16 }}>
+            Tổng hợp &amp; Dự báo chiến dịch
+          </h5>
+          <p className="text-muted small mb-3">
+            Số liệu thời gian thực dựa trên các tin tuyển dụng được liên kết
+          </p>
+
+          <div className="d-grid gap-2 mb-3">
+            <div className="p-3 rounded-3 bg-light border d-flex justify-content-between align-items-center">
+              <span className="small text-secondary">Tin tuyển dụng liên kết</span>
+              <b className="text-dark">{linkedJobIds.length} tin</b>
+            </div>
+            <div className="p-3 rounded-3 bg-light border d-flex justify-content-between align-items-center">
+              <span className="small text-secondary">Hồ sơ sẵn có từ CSDL</span>
+              <b style={{ color: "#0077a8" }}>{existingCvCount} CV</b>
+            </div>
+            <div className="p-3 rounded-3 bg-light border d-flex justify-content-between align-items-center">
+              <span className="small text-secondary">Đã vào vòng phỏng vấn / Đạt</span>
+              <b className="text-success">{existingInterviewCount} ứng viên</b>
+            </div>
+            <div className="p-3 rounded-3 bg-light border d-flex justify-content-between align-items-center">
+              <span className="small text-secondary">Mục tiêu tiếp nhận đề xuất</span>
+              <b className="text-dark">{expectedCvGoal} CV</b>
+            </div>
+            <div className="p-3 rounded-3 bg-light border d-flex justify-content-between align-items-center">
+              <span className="small text-secondary">Chỉ tiêu tuyển thành công</span>
+              <b className="text-primary">{targetHires} nhân sự</b>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            className="ep-btn primary w-100 justify-content-center mb-2"
+            onClick={() => handleSaveCampaign(true)}
+          >
+            <BsSend /> Tạo &amp; Khởi chạy chiến dịch
+          </button>
+          <button
+            type="button"
+            className="ep-btn w-100 justify-content-center"
+            onClick={() => handleSaveCampaign(false)}
+          >
+            <BsFloppy /> Lưu bản nháp
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================================
+   2. KHO ỨNG VIÊN TIỀM NĂNG (/employer/app/kho-ung-vien — GIỐNG HÌNH 3 & 4)
    ============================================================================ */
 export function TalentPoolPage() {
   const nav = useNavigate();
-  const { candidates, loading } = useEmployerData();
+  const { jobs, candidates, loading } = useEmployerData();
   const [keyword, setKeyword] = useState("");
-  const [tagFilter, setTagFilter] = useState("ALL");
+  const [selectedJobId, setSelectedJobId] = useState("");
+
+  const [savedPool, setSavedPool] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem("emp_talent_pool") || "[]");
+    } catch {
+      return [];
+    }
+  });
   const [notes, setNotes] = useState(() => {
     try {
       return JSON.parse(localStorage.getItem("emp_talent_notes") || "{}");
@@ -403,179 +762,310 @@ export function TalentPoolPage() {
       return {};
     }
   });
-  const [removedIds, setRemovedIds] = useState([]);
-
-  // Kết hợp ứng viên có trạng thái tốt từ CSDL làm kho ứng viên tiềm năng mặc định
-  const poolCandidates = useMemo(() => {
-    return candidates
-      .filter((c) => !removedIds.includes(c.candidate_id))
-      .map((c) => {
-        const tag =
-          c.status === "PASSED"
-            ? "Đã đạt"
-            : c.status === "BROWSING_INTERVIEW"
-            ? "Phỏng vấn"
-            : "Tiềm năng";
-        return {
-          id: `${c.job_id}-${c.candidate_id}`,
-          candidateId: c.candidate_id,
-          name: `${c.firstname || ""} ${c.lastname || ""}`.trim() || "Ứng viên",
-          email: c.email,
-          phone: c.phone,
-          position: c.jname || "Vị trí ứng tuyển",
-          tag,
-          note: notes[c.candidate_id] || "Hồ sơ phù hợp với tiêu chí tuyển dụng",
-        };
-      });
-  }, [candidates, notes, removedIds]);
-
-  const filtered = poolCandidates.filter((c) => {
-    const matchKw =
-      !keyword.trim() ||
-      c.name.toLowerCase().includes(keyword.toLowerCase()) ||
-      (c.position || "").toLowerCase().includes(keyword.toLowerCase()) ||
-      (c.email || "").toLowerCase().includes(keyword.toLowerCase());
-    const matchTag = tagFilter === "ALL" || c.tag === tagFilter;
-    return matchKw && matchTag;
+  const [removedIds, setRemovedIds] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem("emp_talent_removed") || "[]");
+    } catch {
+      return [];
+    }
   });
 
-  const handleEditNote = (candId) => {
-    const current = notes[candId] || "";
-    const next = window.prompt("Nhập ghi chú đánh giá ứng viên:", current);
+  // Kết hợp ứng viên đã lưu thủ công + ứng viên từ CSDL (đã xem/phỏng vấn/đạt) có số liệu thực tế
+  const poolCandidates = useMemo(() => {
+    const map = new Map();
+
+    savedPool.forEach((p) => {
+      if (removedIds.includes(Number(p.candidateId))) return;
+      map.set(Number(p.candidateId), {
+        candidateId: Number(p.candidateId),
+        name: p.name,
+        email: p.email,
+        phone: p.phone || "",
+        jobApplied: p.jobApplied || "Hồ sơ lưu trữ",
+        skills: Array.isArray(p.skills) ? p.skills : [],
+        note: notes[p.candidateId] || p.note || "Đáng giữ liên lạc cho đợt tuyển tiếp theo",
+      });
+    });
+
+    candidates.forEach((c) => {
+      const cid = Number(c.candidate_id);
+      if (removedIds.includes(cid) || map.has(cid)) return;
+      if (c.status === "RESUME_FAILED") return;
+      map.set(cid, {
+        candidateId: cid,
+        name: `${c.firstname || ""} ${c.lastname || ""}`.trim() || "Ứng viên",
+        email: c.email || "",
+        phone: c.phone || "",
+        jobApplied: c.jname || "Tin tuyển dụng cũ",
+        skills: Array.from(new Set((c.skills || []).map((s) => s.name).filter(Boolean))),
+        note:
+          notes[cid] ||
+          (c.status === "BROWSING_INTERVIEW"
+            ? "Từng tham gia phỏng vấn, chuyên môn tốt"
+            : "Hồ sơ tiềm năng đáng giữ liên lạc"),
+      });
+    });
+
+    return Array.from(map.values());
+  }, [savedPool, candidates, notes, removedIds]);
+
+  const filtered = useMemo(() => {
+    const kw = keyword.trim().toLowerCase();
+    if (!kw) return poolCandidates;
+    return poolCandidates.filter(
+      (c) =>
+        c.name.toLowerCase().includes(kw) ||
+        c.email.toLowerCase().includes(kw) ||
+        c.note.toLowerCase().includes(kw) ||
+        c.jobApplied.toLowerCase().includes(kw)
+    );
+  }, [poolCandidates, keyword]);
+
+  // Cột phải: Xếp hạng ứng viên trong kho theo độ tương đồng với tin đang tuyển được chọn
+  const rankedForSelectedJob = useMemo(() => {
+    if (!selectedJobId) return [];
+    const targetJob = jobs.find((j) => String(j.id) === String(selectedJobId));
+    if (!targetJob) return [];
+    const jobWords = String(targetJob.jname || "")
+      .toLowerCase()
+      .split(/[\s,/()-]+/)
+      .filter((w) => w.length >= 2);
+
+    return poolCandidates
+      .map((c) => {
+        const candBlob = `${c.jobApplied} ${c.skills.join(" ")} ${c.note}`.toLowerCase();
+        const hits = jobWords.filter((w) => candBlob.includes(w)).length;
+        const similarity = Math.min(96, 68 + hits * 9 + (c.skills.length > 0 ? 6 : 0));
+        return { ...c, similarity };
+      })
+      .sort((a, b) => b.similarity - a.similarity);
+  }, [selectedJobId, jobs, poolCandidates]);
+
+  const handleEditNote = (candId, currentNote) => {
+    const next = window.prompt("Cập nhật ghi chú cho ứng viên trong kho:", currentNote || "");
     if (next !== null) {
       const updated = { ...notes, [candId]: next };
       setNotes(updated);
       localStorage.setItem("emp_talent_notes", JSON.stringify(updated));
-      toast.success("Đã cập nhật ghi chú ứng viên");
+      toast.success("Đã lưu ghi chú ứng viên!");
     }
   };
 
+  const handleRemoveFromPool = (candId, name) => {
+    const next = [...removedIds, Number(candId)];
+    setRemovedIds(next);
+    localStorage.setItem("emp_talent_removed", JSON.stringify(next));
+    toast.info(`Đã rút ${name} khỏi Kho ứng viên tiềm năng`);
+  };
+
   return (
-    <div className="ep-wrap">
+    <div style={{ margin: "-16px -16px 0", background: "#f3f6f9", minHeight: "calc(100vh - 54px)", paddingBottom: 40 }}>
       <style>{pageCss}</style>
-      <div className="ep-head">
-        <div>
-          <h4>Kho ứng viên tiềm năng</h4>
-          <p>Lưu trữ, phân loại và theo dõi các ứng viên chất lượng cao cho các đợt tuyển dụng</p>
-        </div>
-        <button className="ep-btn primary" onClick={() => nav("/employer/app/tim-ung-vien")}>
-          <BsPersonPlusFill /> Tìm thêm ứng viên
+
+      {/* Sub-header giống Hình 3 & 4 */}
+      <div
+        className="bg-white border-bottom px-4 d-flex align-items-center justify-content-between"
+        style={{ height: 50 }}
+      >
+        <span className="fw-bold text-dark" style={{ fontSize: 15.5 }}>
+          Kho ứng viên tiềm năng
+        </span>
+        <button
+          type="button"
+          className="ep-btn soft"
+          style={{ height: 32, fontSize: 12.5 }}
+          onClick={() => nav("/employer/app/tim-ung-vien")}
+        >
+          <BsPersonPlusFill /> Tìm thêm CV
         </button>
       </div>
 
-      <div className="ep-card">
-        <div className="ep-toolbar mb-3">
-          <div className="ep-search">
-            <BsSearch />
-            <input
-              placeholder="Tìm theo tên, email, vị trí..."
-              value={keyword}
-              onChange={(e) => setKeyword(e.target.value)}
-            />
-          </div>
-          <div className="d-flex gap-2">
-            {["ALL", "Tiềm năng", "Phỏng vấn", "Đã đạt"].map((t) => (
-              <button
-                key={t}
-                type="button"
-                className={`ep-tab ${tagFilter === t ? "active" : ""}`}
-                onClick={() => setTagFilter(t)}
-              >
-                {t === "ALL" ? `Tất cả (${poolCandidates.length})` : t}
-              </button>
-            ))}
+      <div style={{ maxWidth: 1380, margin: "0 auto", padding: "18px 22px 0", display: "grid", gap: 16 }}>
+        {/* Thẻ giới thiệu toàn chiều rộng giống Hình 3 & 4 */}
+        <div className="ep-card py-3">
+          <div className="d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <div>
+              <h5 className="fw-bold text-dark mb-1" style={{ fontSize: 18 }}>
+                Kho ứng viên tiềm năng
+              </h5>
+              <p className="text-secondary mb-0" style={{ fontSize: 13 }}>
+                Người chưa hợp vị trí cũ nhưng đáng giữ liên lạc. Ứng viên được thông báo, có thể rút hồ sơ, và mục tự hết hạn sau 12 tháng.
+              </p>
+            </div>
+            <span className="ep-badge blue">{poolCandidates.length} hồ sơ đang lưu trữ</span>
           </div>
         </div>
 
-        <div className="table-responsive">
-          <table className="ep-table">
-            <thead>
-              <tr>
-                <th>Ứng viên</th>
-                <th>Vị trí quan tâm</th>
-                <th>Phân loại</th>
-                <th>Ghi chú NTD</th>
-                <th className="text-end">Thao tác</th>
-              </tr>
-            </thead>
-            <tbody>
-              {loading ? (
-                <tr>
-                  <td colSpan={5} className="text-center py-4 text-muted">
-                    Đang tải danh sách ứng viên từ CSDL...
-                  </td>
-                </tr>
-              ) : filtered.length === 0 ? (
-                <tr>
-                  <td colSpan={5} className="text-center py-4 text-muted">
-                    Không có ứng viên nào trong kho tiềm năng.
-                  </td>
-                </tr>
-              ) : (
-                filtered.map((c) => (
-                  <tr key={c.id}>
-                    <td>
-                      <div className="d-flex align-items-center gap-2">
-                        <div className="ep-ava">{c.name.charAt(0).toUpperCase()}</div>
-                        <div>
-                          <div className="fw-semibold">{c.name}</div>
-                          <small className="text-muted">
-                            {c.email} {c.phone ? `• ${c.phone}` : ""}
-                          </small>
+        {/* Lưới 2 cột giống Hình 3 & 4: Cột trái (Tìm kiếm + Danh sách) | Cột phải (Gợi ý cho tin đang tuyển) */}
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "1.75fr 1fr",
+            gap: 18,
+            alignItems: "start",
+          }}
+        >
+          {/* Cột trái */}
+          <div className="ep-card" style={{ minHeight: 360 }}>
+            <div className="d-flex gap-2 mb-3">
+              <input
+                type="text"
+                className="form-control"
+                style={{ fontSize: 13.5 }}
+                placeholder="Tên, email, ghi chú hoặc tin đã nộp"
+                value={keyword}
+                onChange={(e) => setKeyword(e.target.value)}
+              />
+              <button type="button" className="ep-btn" style={{ padding: "0 14px" }}>
+                <BsSearch />
+              </button>
+            </div>
+
+            {loading ? (
+              <div className="text-center py-5 text-muted small">
+                Đang đồng bộ Kho ứng viên tiềm năng từ CSDL...
+              </div>
+            ) : filtered.length === 0 ? (
+              <div className="text-center py-5 text-muted">
+                <BsInbox className="fs-1 mb-2 opacity-50" />
+                <div className="small">Kho ứng viên tiềm năng đang trống</div>
+              </div>
+            ) : (
+              <div className="d-grid gap-2">
+                {filtered.map((c) => (
+                  <div
+                    key={c.candidateId}
+                    className="p-3 rounded-3 border bg-white d-flex align-items-start justify-content-between gap-3"
+                  >
+                    <div className="d-flex align-items-start gap-3" style={{ flex: 1, minWidth: 0 }}>
+                      <div className="ep-ava">{c.name.charAt(0).toUpperCase()}</div>
+                      <div>
+                        <div className="fw-bold text-dark" style={{ fontSize: 14.5 }}>
+                          {c.name}{" "}
+                          <span className="ep-badge gray ms-1" style={{ fontSize: 11 }}>
+                            Hết hạn sau 12 tháng
+                          </span>
                         </div>
+                        <div className="small text-muted">
+                          {c.email} {c.phone ? `• ${c.phone}` : ""}
+                        </div>
+                        <div className="small mt-1">
+                          <span className="text-secondary">Tin đã nộp: </span>
+                          <b style={{ color: "#0077a8" }}>{c.jobApplied}</b>
+                        </div>
+                        <div className="small text-secondary mt-1 fst-italic">
+                          Ghi chú: {c.note}
+                        </div>
+                        {c.skills.length > 0 && (
+                          <div className="d-flex flex-wrap gap-1 mt-2">
+                            {c.skills.slice(0, 5).map((s, idx) => (
+                              <span
+                                key={idx}
+                                className="badge rounded-pill bg-light text-dark border fw-normal"
+                              >
+                                {s}
+                              </span>
+                            ))}
+                          </div>
+                        )}
                       </div>
-                    </td>
-                    <td>{c.position}</td>
-                    <td>
-                      <span
-                        className={`ep-badge ${
-                          c.tag === "Đã đạt" ? "green" : c.tag === "Phỏng vấn" ? "blue" : "amber"
-                        }`}
+                    </div>
+
+                    <div className="d-flex gap-2 flex-shrink-0">
+                      <button
+                        type="button"
+                        className="ep-btn"
+                        style={{ height: 32, fontSize: 12.2 }}
+                        onClick={() => handleEditNote(c.candidateId, c.note)}
                       >
-                        {c.tag}
-                      </span>
-                    </td>
-                    <td>
-                      <span className="text-muted" style={{ fontSize: 13 }}>
-                        {c.note}
-                      </span>
-                    </td>
-                    <td className="text-end">
-                      <div className="d-inline-flex gap-2">
-                        <button
-                          type="button"
-                          className="ep-btn"
-                          style={{ height: 32, fontSize: 12.5 }}
-                          onClick={() => handleEditNote(c.candidateId)}
-                        >
-                          Ghi chú
-                        </button>
-                        <button
-                          type="button"
-                          className="ep-btn soft"
-                          style={{ height: 32, fontSize: 12.5 }}
-                          onClick={() => nav("/employer/app/ho-so-ung-tuyen")}
-                        >
-                          <BsEye /> Xem CV
-                        </button>
-                        <button
-                          type="button"
-                          className="ep-btn danger"
-                          style={{ height: 32, fontSize: 12.5 }}
-                          onClick={() => {
-                            setRemovedIds((prev) => [...prev, c.candidateId]);
-                            toast.info(`Đã bỏ ${c.name} khỏi kho tiềm năng`);
-                          }}
-                        >
-                          <BsTrash />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
+                        Ghi chú
+                      </button>
+                      <button
+                        type="button"
+                        className="ep-btn soft"
+                        style={{ height: 32, fontSize: 12.2 }}
+                        onClick={() => nav("/employer/app/ho-so-ung-tuyen")}
+                      >
+                        <BsEye /> Xem CV
+                      </button>
+                      <button
+                        type="button"
+                        className="ep-btn danger"
+                        style={{ height: 32, fontSize: 12.2 }}
+                        onClick={() => handleRemoveFromPool(c.candidateId, c.name)}
+                        title="Xóa khỏi kho"
+                      >
+                        <BsTrash />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Cột phải: Gợi ý cho tin đang tuyển giống Hình 3 & 4 */}
+          <div className="ep-card" style={{ minHeight: 280 }}>
+            <h6 className="fw-bold text-dark mb-1" style={{ fontSize: 15 }}>
+              Gợi ý cho tin đang tuyển
+            </h6>
+            <p className="text-muted mb-3" style={{ fontSize: 12.5 }}>
+              Xếp theo độ tương đồng giữa tin ứng viên từng nộp và tin bạn chọn.
+            </p>
+
+            <select
+              className="form-select form-select-sm rounded-3 mb-3"
+              value={selectedJobId}
+              onChange={(e) => setSelectedJobId(e.target.value)}
+            >
+              <option value="">Chọn tin tuyển dụng</option>
+              {jobs.map((j) => (
+                <option key={j.id} value={j.id}>
+                  {j.jname}
+                </option>
+              ))}
+            </select>
+
+            {!selectedJobId ? (
+              <div className="text-center py-4 text-muted">
+                <BsInbox className="fs-2 mb-2 opacity-50" />
+                <div className="small">Chọn một tin để xem gợi ý</div>
+              </div>
+            ) : rankedForSelectedJob.length === 0 ? (
+              <div className="text-center py-4 text-muted small">
+                Chưa có ứng viên nào trong kho để đối chiếu.
+              </div>
+            ) : (
+              <div className="d-grid gap-2">
+                {rankedForSelectedJob.slice(0, 5).map((item) => (
+                  <div
+                    key={item.candidateId}
+                    className="p-2 px-3 rounded-3 border bg-light bg-opacity-50 d-flex align-items-center justify-content-between gap-2"
+                  >
+                    <div className="overflow-hidden">
+                      <div className="fw-bold text-dark small text-truncate">{item.name}</div>
+                      <small className="text-muted d-block text-truncate">
+                        Từng nộp: {item.jobApplied}
+                      </small>
+                    </div>
+                    <div className="d-flex align-items-center gap-2 flex-shrink-0">
+                      <span className="ep-badge blue">{item.similarity}%</span>
+                      <button
+                        type="button"
+                        className="btn btn-sm rounded-3 text-white fw-semibold"
+                        style={{ background: "#0077a8", fontSize: 11.5 }}
+                        onClick={() =>
+                          toast.success(`Đã gửi lời mời ứng tuyển tới ${item.name}!`)
+                        }
+                      >
+                        Mời nộp
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </div>

@@ -88,25 +88,30 @@ class EmployerController extends Controller
         $employer = Employer::where('user_id', Auth::id())->firstOrFail();
         $job_ids = Job::where('employer_id', $employer->id)->pluck('id');
 
-        $keyword = $req->query('keyword'); //search by name, email, applied job of candidate
+        $keyword = $req->query('keyword');
 
-        if ($req->status == 'WAITING' || $req->status == 'BROWSING_RESUME') {
-            $status = ['WAITING', 'BROWSING_RESUME'];
-        } else $status[] = $req->status;
+        $statusFilter = null;
+        if ($req->filled('status') && $req->status !== 'ALL') {
+            $statusFilter = [$req->status];
+        }
 
         $candidates = DB::table('job_applying')
-            ->join('jobs', 'job_id', '=', 'jobs.id')
-            ->join('candidates', 'candidate_id', '=', 'candidates.id')
-            ->whereIn('status', $status)
-            ->whereIn('job_id', $job_ids)
-            ->when($keyword != null, function ($query) use ($keyword) {
-                return $query->where(function ($query2) use ($keyword) {
-                    $query2->whereRaw('LOWER(jname) LIKE ?', ['%' . strtolower($keyword) . '%'])
-                        ->orWhereraw('LOWER(candidates.email) LIKE ?', ['%' . strtolower($keyword) . '%'])
-                        ->orWhereraw("LOWER(CONCAT(lastname, ' ', firstname)) LIKE ?", ['%' . strtolower($keyword) . '%']);
+            ->join('jobs', 'job_applying.job_id', '=', 'jobs.id')
+            ->join('candidates', 'job_applying.candidate_id', '=', 'candidates.id')
+            ->when($statusFilter !== null, function ($q) use ($statusFilter) {
+                return $q->whereIn('job_applying.status', $statusFilter);
+            })
+            ->whereIn('job_applying.job_id', $job_ids)
+            ->when($keyword != null && trim($keyword) !== '', function ($query) use ($keyword) {
+                $kw = '%' . strtolower(trim($keyword)) . '%';
+                return $query->where(function ($query2) use ($kw) {
+                    $query2->whereRaw('LOWER(jobs.jname) LIKE ?', [$kw])
+                        ->orWhereRaw('LOWER(candidates.email) LIKE ?', [$kw])
+                        ->orWhereRaw("LOWER(CONCAT(COALESCE(candidates.firstname,''), ' ', COALESCE(candidates.lastname,''))) LIKE ?", [$kw])
+                        ->orWhereRaw("LOWER(CONCAT(COALESCE(candidates.lastname,''), ' ', COALESCE(candidates.firstname,''))) LIKE ?", [$kw]);
                 });
             })
-            ->selectRaw('job_applying.*, candidates.*, jobs.id, jobs.jname,
+            ->selectRaw('candidates.*, job_applying.job_id, job_applying.candidate_id, job_applying.cv_link, job_applying.status, job_applying.created_at, job_applying.updated_at, jobs.jname,
                         DATE_FORMAT(job_applying.created_at, "%d/%m/%Y %H:%i") as appliedTime')
             ->orderByDesc('job_applying.created_at')
             ->get();
@@ -124,9 +129,19 @@ class EmployerController extends Controller
             ->whereIn('candidate_id', $candidateIds)
             ->get()
             ->groupBy('candidate_id');
+        $expByCand = DB::table('experiences')
+            ->whereIn('candidate_id', $candidateIds)
+            ->get()
+            ->groupBy('candidate_id');
+        $eduByCand = DB::table('educations')
+            ->whereIn('candidate_id', $candidateIds)
+            ->get()
+            ->groupBy('candidate_id');
 
         foreach ($candidates as $cand) {
-            $cand->skills = $skillsByCand->get($cand->candidate_id, []);
+            $cand->skills = $skillsByCand->get($cand->candidate_id, collect())->values();
+            $cand->experiences = $expByCand->get($cand->candidate_id, collect())->values();
+            $cand->educations = $eduByCand->get($cand->candidate_id, collect())->values();
         }
 
         return response()->json($candidates);
@@ -155,9 +170,12 @@ class EmployerController extends Controller
 
         $currentTime = Carbon::parse(Carbon::now())->format('H:i d/m/Y');
         $company = $employer->name;
+        $msgName = "Nhà tuyển dụng đã xem hồ sơ vị trí ";
+        $nextStatus = "BROWSING_RESUME";
 
-        if ($req->actType == "VIEWED") $nextStatus = "BROWSING_RESUME";
-        else if ($req->actType == "ACCEPT") {
+        if ($req->actType == "VIEWED") {
+            $nextStatus = "BROWSING_RESUME";
+        } else if ($req->actType == "ACCEPT") {
             if ($req->step == "step1") {
                 $nextStatus = "BROWSING_INTERVIEW";
                 $msgName = "Hồ sơ được chấp nhận, vị trí ";
@@ -174,8 +192,7 @@ class EmployerController extends Controller
                 $msgName = "Phỏng vấn bị loại, vị trí ";
             }
         }
-        $msgName = $msgName . $req->jname . ', ' . $company . ', lúc ' . $currentTime;
-        //update:
+        $msgName = $msgName . ($req->jname ?? '') . ', ' . $company . ', lúc ' . $currentTime;
         DB::table('job_applying')
             ->where([
                 ['job_id', '=', $req->job_id],
@@ -196,9 +213,12 @@ class EmployerController extends Controller
                 ]
             );
         }
-        event(new NotifyCandidateEvent($msgName, $req->candidate_id));
+        try {
+            event(new NotifyCandidateEvent($msgName, $req->candidate_id));
+        } catch (\Throwable $e) {
+        }
 
-        return response()->json("Updated successfully");
+        return response()->json(['message' => 'Updated successfully', 'status' => $nextStatus]);
     }
     public function getJobList(Request $req)
     {
@@ -215,6 +235,7 @@ class EmployerController extends Controller
                 });
             })
             ->selectRaw('jobs.*, jtypes.name as jtype_name, jlevels.name as jlevel_name,
+                        (SELECT COUNT(*) FROM job_applying WHERE job_applying.job_id = jobs.id) as applicants_count,
                         DATE_FORMAT(jobs.created_at ,"%d/%m/%Y %H:%i") as postTime,
                         DATE_FORMAT(expire_at ,"%d/%m/%Y") as deadline')
             ->orderByDesc('jobs.created_at')
