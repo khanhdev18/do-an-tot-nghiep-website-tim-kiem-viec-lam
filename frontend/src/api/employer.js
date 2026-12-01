@@ -35,6 +35,12 @@ const employerApi = {
   processApplying: (data) => {
     return employerAxios.post(`${prefix}/processApplying`, data);
   },
+  evaluateApplying: (data) => {
+    return employerAxios.post(`${prefix}/evaluateApplying`, data);
+  },
+  deleteApplying: (data) => {
+    return employerAxios.post(`${prefix}/deleteApplying`, data);
+  },
   changeJobStatus: (job_id, data) => {
     return employerAxios.post(`${prefix}/${job_id}/changeJobStatus`, data);
   },

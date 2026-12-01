@@ -57,6 +57,8 @@ Route::controller(EmployerController::class)->prefix('companies')->group(functio
     Route::get('{id}/getJobList', 'getJobList');
     Route::get('getCandidateList', 'getCandidateList')->middleware('jwt');
     Route::post('processApplying', 'processApplying')->middleware('jwt');
+    Route::post('evaluateApplying', 'evaluateApplying')->middleware('jwt');
+    Route::post('deleteApplying', 'deleteApplying')->middleware('jwt');
     Route::post('{job_id}/changeJobStatus', 'changeJobStatus');
 });
 

@@ -375,7 +375,13 @@ function JobManagement() {
                         type="button"
                         className="btn btn-link btn-sm p-0 fw-bold text-decoration-none"
                         style={{ color: "#0077a8" }}
-                        onClick={() => nav("/employer/app/ho-so-ung-tuyen")}
+                        onClick={() =>
+                          nav(
+                            `/employer/app/ho-so-ung-tuyen?job=${encodeURIComponent(
+                              item.job_code || item.id
+                            )}`
+                          )
+                        }
                       >
                         {appCount} hồ sơ
                       </button>

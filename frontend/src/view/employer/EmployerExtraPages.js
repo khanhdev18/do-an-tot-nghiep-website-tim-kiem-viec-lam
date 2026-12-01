@@ -134,6 +134,7 @@ export function CampaignsPage() {
       return {
         id: `job-${j.id}`,
         jobId: j.id,
+        jobCode: j.job_code || String(j.id),
         code: `CD-${String(j.id).padStart(4, "0")}`,
         name: `Chiến dịch tuyển ${j.jname}`,
         jobTitle: j.jname,
@@ -332,7 +333,13 @@ export function CampaignsPage() {
                       <button
                         type="button"
                         className="btn btn-link btn-sm p-0 fw-bold text-decoration-none"
-                        onClick={() => nav("/employer/app/ho-so-ung-tuyen")}
+                        onClick={() =>
+                          nav(
+                            camp.jobCode
+                              ? `/employer/app/ho-so-ung-tuyen?job=${encodeURIComponent(camp.jobCode)}`
+                              : "/employer/app/ho-so-ung-tuyen"
+                          )
+                        }
                       >
                         {camp.applicants} hồ sơ <BsArrowUpRight />
                       </button>
@@ -797,6 +804,8 @@ export function TalentPoolPage() {
         email: c.email || "",
         phone: c.phone || "",
         jobApplied: c.jname || "Tin tuyển dụng cũ",
+        jobCode: c.job_code || "",
+        appCode: c.app_code || "",
         skills: Array.from(new Set((c.skills || []).map((s) => s.name).filter(Boolean))),
         note:
           notes[cid] ||
@@ -984,7 +993,15 @@ export function TalentPoolPage() {
                         type="button"
                         className="ep-btn soft"
                         style={{ height: 32, fontSize: 12.2 }}
-                        onClick={() => nav("/employer/app/ho-so-ung-tuyen")}
+                        onClick={() =>
+                          nav(
+                            c.jobCode && c.appCode
+                              ? `/employer/app/ho-so-ung-tuyen?job=${encodeURIComponent(
+                                  c.jobCode
+                                )}&application=${encodeURIComponent(c.appCode)}`
+                              : "/employer/app/ho-so-ung-tuyen"
+                          )
+                        }
                       >
                         <BsEye /> Xem CV
                       </button>
