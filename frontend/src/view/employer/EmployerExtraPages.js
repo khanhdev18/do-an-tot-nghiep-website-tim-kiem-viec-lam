@@ -39,7 +39,7 @@ import employerApi from "../../api/employer";
 import industryApi from "../../api/industry";
 
 const pageCss = `
-.ep-wrap{max-width:1260px;margin:0 auto;display:grid;gap:18px}
+.ep-wrap{width:100%;max-width:1460px;margin:0 auto;display:grid;gap:18px}
 .ep-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
 .ep-head h4{margin:0;font-size:21px;font-weight:700;color:#111827}
 .ep-head p{margin:3px 0 0;font-size:13.5px;color:#64748b}
@@ -67,7 +67,7 @@ const pageCss = `
 .ep-table th{font-size:12.5px;text-transform:uppercase;letter-spacing:.3px;color:#64748b;font-weight:700;padding:10px 12px;border-bottom:1px solid #e2e8f0;text-align:left;background:#f8fafc}
 .ep-table td{padding:13px 12px;border-bottom:1px solid #f1f5f9;font-size:13.5px;color:#1e293b;vertical-align:middle}
 .ep-table tr:hover td{background:#fbfdff}
-.ep-badge{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600}
+.ep-badge{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
 .ep-badge.green{background:#ecfdf5;color:#047857}
 .ep-badge.blue{background:#e7f4fb;color:#007ea8}
 .ep-badge.amber{background:#fffbeb;color:#b45309}
@@ -396,13 +396,13 @@ export function CampaignsPage() {
           <table className="ep-table">
             <thead>
               <tr>
-                <th>Chiến dịch</th>
-                <th>Kỳ chạy</th>
-                <th>Trạng thái</th>
-                <th>Tin tuyển dụng</th>
-                <th>Ứng viên</th>
-                <th>Tiến độ tuyển</th>
-                <th className="text-end">Hành động</th>
+                <th style={{ minWidth: 250 }}>Chiến dịch</th>
+                <th style={{ minWidth: 175, whiteSpace: "nowrap" }}>Kỳ chạy</th>
+                <th style={{ minWidth: 115, whiteSpace: "nowrap" }}>Trạng thái</th>
+                <th style={{ minWidth: 135, whiteSpace: "nowrap" }}>Tin tuyển dụng</th>
+                <th style={{ minWidth: 170, whiteSpace: "nowrap" }}>Ứng viên</th>
+                <th style={{ minWidth: 130, whiteSpace: "nowrap" }}>Tiến độ tuyển</th>
+                <th className="text-end" style={{ minWidth: 145, whiteSpace: "nowrap" }}>Hành động</th>
               </tr>
             </thead>
             <tbody>
@@ -434,14 +434,14 @@ export function CampaignsPage() {
                         )
                       }
                     >
-                      <td>
-                        <div className="fw-bold text-dark" style={{ fontSize: 14 }}>
+                      <td style={{ minWidth: 250 }}>
+                        <div className="fw-bold text-dark" style={{ fontSize: 14, lineHeight: 1.35 }}>
                           {camp.name}
                         </div>
                         <small className="text-muted">{camp.subtitle}</small>
                       </td>
-                      <td style={{ maxWidth: 185, fontSize: 13 }}>{camp.periodText}</td>
-                      <td>
+                      <td style={{ whiteSpace: "nowrap", fontSize: 13 }}>{camp.periodText}</td>
+                      <td style={{ whiteSpace: "nowrap" }}>
                         <span
                           className="ep-badge"
                           style={{ background: st.bg, color: st.color }}
@@ -449,7 +449,7 @@ export function CampaignsPage() {
                           {st.label}
                         </span>
                       </td>
-                      <td>
+                      <td style={{ whiteSpace: "nowrap" }}>
                         {camp.jobCount > 0 ? (
                           <div>
                             <div className="fw-medium">{camp.jobCount} tin tuyển dụng</div>
@@ -464,11 +464,11 @@ export function CampaignsPage() {
                           <span className="text-muted">Chưa có tin</span>
                         )}
                       </td>
-                      <td>
+                      <td style={{ whiteSpace: "nowrap" }}>
                         {camp.applicants > 0 ? (
                           <div>
                             <div className="d-flex align-items-center gap-2 mb-1">
-                              <div className="d-flex">
+                              <div className="d-flex flex-shrink-0">
                                 {camp.avatars.map((ch, idx) => (
                                   <span
                                     key={idx}
@@ -487,33 +487,35 @@ export function CampaignsPage() {
                                   </span>
                                 ))}
                               </div>
-                              <span className="fw-semibold" style={{ fontSize: 13 }}>
+                              <span className="fw-semibold" style={{ fontSize: 13, whiteSpace: "nowrap" }}>
                                 {camp.applicants} ứng viên
                               </span>
                             </div>
-                            {camp.newCount > 0 && (
-                              <span
-                                className="badge rounded-pill me-1"
-                                style={{ background: "#ecfdf5", color: "#047857", fontWeight: 600, fontSize: 11 }}
-                              >
-                                {camp.newCount} mới
+                            <div className="d-flex align-items-center gap-2">
+                              {camp.newCount > 0 && (
+                                <span
+                                  className="badge rounded-pill"
+                                  style={{ background: "#ecfdf5", color: "#047857", fontWeight: 600, fontSize: 11 }}
+                                >
+                                  {camp.newCount} mới
+                                </span>
+                              )}
+                              <span className="text-muted" style={{ fontSize: 11.5 }}>
+                                {camp.applicants} hồ sơ ứng tuyển
                               </span>
-                            )}
-                            <div className="text-muted" style={{ fontSize: 11.5 }}>
-                              {camp.applicants} hồ sơ ứng tuyển
                             </div>
                           </div>
                         ) : (
                           <span className="text-muted">Chưa có ứng viên</span>
                         )}
                       </td>
-                      <td style={{ minWidth: 120 }}>
+                      <td style={{ minWidth: 130, whiteSpace: "nowrap" }}>
                         <div style={{ fontSize: 12.5, fontWeight: 500 }} className="mb-1">
                           Đã tuyển {camp.hiredCount}/{camp.target}
                         </div>
                         <div
                           className="rounded-pill overflow-hidden"
-                          style={{ height: 5, background: "#eef2f7", width: 96 }}
+                          style={{ height: 5, background: "#eef2f7", width: 104 }}
                         >
                           <div
                             style={{
@@ -524,11 +526,11 @@ export function CampaignsPage() {
                           />
                         </div>
                       </td>
-                      <td className="text-end">
+                      <td className="text-end" style={{ whiteSpace: "nowrap" }}>
                         <button
                           type="button"
                           className="ep-btn primary"
-                          style={{ height: 34, fontSize: 12.5, padding: "0 14px" }}
+                          style={{ height: 34, fontSize: 12.5, padding: "0 14px", whiteSpace: "nowrap" }}
                           onClick={(e) => {
                             e.stopPropagation();
                             nav(
