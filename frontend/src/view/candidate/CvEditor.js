@@ -124,7 +124,7 @@ function createDefaultDoc(userEmail = "") {
       certificate: false,
     },
     personal: {
-      fullname: "Nguyễn Minh Anh",
+      fullname: "Lê Duy Khánh",
       jobTitle: "Kỹ sư AI/Học máy",
       email: userEmail || "minhanh@example.com",
       phone: "0901 234 567",

@@ -147,7 +147,7 @@ export default function CvSavedPage() {
       color: "#0099cc",
       fontFamily: "'Roboto', sans-serif",
       personal: {
-        fullname: "Nguyễn Minh Anh",
+        fullname: "Lê Duy Khánh",
         jobTitle: "Kỹ sư AI/Học máy",
         email: "minhanh@example.com",
         phone: "0901 234 567",
@@ -539,3 +539,4 @@ export default function CvSavedPage() {
     </div>
   );
 }
+

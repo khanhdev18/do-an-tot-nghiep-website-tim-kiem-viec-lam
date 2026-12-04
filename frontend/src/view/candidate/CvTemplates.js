@@ -169,7 +169,7 @@ const ROLE_PRESETS = {
     viLabel: "Lập trình viên Frontend",
     enLabel: "Frontend Developer",
     vi: {
-      name: "Nguyễn Minh Anh",
+      name: "Lê Duy Khánh",
       role: "Lập trình viên Frontend",
       email: "minhanh@example.com",
       phone: "0901 234 567",
@@ -206,7 +206,7 @@ const ROLE_PRESETS = {
       specText: "JavaScript, TypeScript, React, Next.js, HTML, CSS, Git",
     },
     en: {
-      name: "Minh Anh Nguyen",
+      name: "Le Duy Khanh",
       role: "Frontend Software Engineer",
       email: "minhanh@example.com",
       phone: "+84 901 234 567",
@@ -246,7 +246,7 @@ const ROLE_PRESETS = {
     viLabel: "AI / Machine Learning Engineer",
     enLabel: "AI / Machine Learning Engineer",
     vi: {
-      name: "Nguyễn Minh Anh",
+      name: "Lê Duy Khánh",
       role: "Kỹ sư AI / Học máy",
       email: "minhanh@example.com",
       phone: "0901 234 567",
@@ -282,7 +282,7 @@ const ROLE_PRESETS = {
       specText: "PyTorch, TensorFlow, Hugging Face, Scikit-learn, FastAPI, MLflow",
     },
     en: {
-      name: "Minh Anh Nguyen",
+      name: "Le Duy Khanh",
       role: "AI / Machine Learning Engineer",
       email: "minhanh@example.com",
       phone: "+84 901 234 567",
@@ -321,7 +321,7 @@ const ROLE_PRESETS = {
     viLabel: "Chuyên viên Digital Marketing",
     enLabel: "Digital Marketing Specialist",
     vi: {
-      name: "Nguyễn Minh Anh",
+      name: "Lê Duy Khánh",
       role: "Chuyên viên Digital Marketing",
       email: "minhanh@example.com",
       phone: "0901 234 567",
@@ -356,7 +356,7 @@ const ROLE_PRESETS = {
       specText: "Google Analytics 4, Meta Business Suite, Search Console, Ahrefs",
     },
     en: {
-      name: "Minh Anh Nguyen",
+      name: "Le Duy Khanh",
       role: "Digital Marketing Specialist",
       email: "minhanh@example.com",
       phone: "+84 901 234 567",
@@ -393,7 +393,7 @@ const ROLE_PRESETS = {
     viLabel: "Chuyên viên Kinh doanh B2B",
     enLabel: "B2B Sales Executive",
     vi: {
-      name: "Nguyễn Minh Anh",
+      name: "Lê Duy Khánh",
       role: "Chuyên viên Kinh doanh B2B",
       email: "minhanh@example.com",
       phone: "0901 234 567",

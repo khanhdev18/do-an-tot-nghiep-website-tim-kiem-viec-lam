@@ -969,7 +969,7 @@ function Home() {
                       style={{ borderTop: `4px solid ${CV_BOOK_SLIDES[cvSlide].color}` }}
                     >
                       <div className="fw-bold" style={{ fontSize: "11px", color: CV_BOOK_SLIDES[cvSlide].color }}>
-                        Nguyễn Minh Anh
+                        Lê Duy Khánh
                       </div>
                       <div className="text-muted mb-2" style={{ fontSize: "9px" }}>Ứng viên chuyên nghiệp</div>
                       <div className="rounded bg-secondary opacity-25 mb-1" style={{ height: "5px", width: "90%" }} />
