@@ -21,8 +21,8 @@ function LoginPage() {
     setIsLoading(true);
     try {
       const res = await authApi.login({ ...user, role: 1 });
-      dispatch(candAuthActions.setCurrentCandidate(res.user));
       localStorage.setItem("candidate_jwt", res.authorization.token);
+      dispatch(candAuthActions.setCurrentCandidate(res.user));
       nav("/");
     } catch (error) {
       setErrorMsg("Email hoặc mật khẩu không chính xác. Vui lòng kiểm tra lại!");

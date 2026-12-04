@@ -40,6 +40,7 @@ function CandidateLayout(props) {
   const nav = useNavigate();
   const { currentPage, setCurrentPage } = useContext(AppContext);
   const isAuth = useSelector((state) => state.candAuth.isAuth);
+  const candUser = useSelector((state) => state.candAuth.current);
   
   const [personal, setPersonal] = useState({});
   const [educations, setEducations] = useState([]);
@@ -97,7 +98,7 @@ function CandidateLayout(props) {
   };
 
   useEffect(() => {
-    if (isAuth) {
+    if (isAuth && candUser?.id) {
       getPersonal();
       getEducations();
       getExperiences();
@@ -107,8 +108,18 @@ function CandidateLayout(props) {
       getPrizes();
       getActivities();
       getOthers();
+    } else {
+      setPersonal({});
+      setEducations([]);
+      setExperiences([]);
+      setProjects([]);
+      setSkills([]);
+      setCertificates([]);
+      setPrizes([]);
+      setActivities([]);
+      setOthers([]);
     }
-  }, [isAuth]);
+  }, [isAuth, candUser?.id]);
 
   const handleChangePage = (url) => {
     nav(url);

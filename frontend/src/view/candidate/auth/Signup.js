@@ -42,8 +42,8 @@ function Signup() {
           password: userInf.password,
           role: 1,
         });
-        dispatch(candAuthActions.setCurrentCandidate(loginRes.user));
         localStorage.setItem("candidate_jwt", loginRes.authorization.token);
+        dispatch(candAuthActions.setCurrentCandidate(loginRes.user));
         navigate("/hoan-thien-ho-so");
       } catch {
         alert("Đăng ký thành công! Vui lòng đăng nhập để hoàn thiện hồ sơ.");

@@ -270,21 +270,67 @@ class EmployerController extends Controller
             ->get()
             ->groupBy('job_id');
 
+        $resumeIds = [];
+        foreach ($candidates as $c) {
+            if (!empty($c->cv_link) && preg_match('/(?:resume_|\/cv\/)(\d+)/', $c->cv_link, $m)) {
+                $c->submitted_resume_id = (int) $m[1];
+                $resumeIds[] = (int) $m[1];
+            } else {
+                $c->submitted_resume_id = null;
+            }
+        }
+        $resumesById = !empty($resumeIds)
+            ? DB::table('resumes')->whereIn('id', array_unique($resumeIds))->get()->keyBy('id')
+            : collect();
+
         foreach ($candidates as $cand) {
-            $candSkills = $skillsByCand->get($cand->candidate_id, collect())
+            $rid = $cand->submitted_resume_id;
+            $rObj = $rid ? $resumesById->get($rid) : null;
+            if ($rObj) {
+                if (!empty(trim($rObj->objective ?? ''))) $cand->objective = $rObj->objective;
+                if (!empty(trim($rObj->address ?? ''))) $cand->address = $rObj->address;
+                if (!empty(trim($rObj->phone ?? ''))) $cand->phone = $rObj->phone;
+                if (!empty(trim($rObj->email ?? ''))) $cand->email = $rObj->email;
+                if (!empty(trim($rObj->fullname ?? ''))) {
+                    $parts = preg_split('/\s+/', trim($rObj->fullname));
+                    if (count($parts) >= 2) {
+                        $cand->lastname = array_pop($parts);
+                        $cand->firstname = implode(' ', $parts);
+                    }
+                }
+                if (!empty($rObj->cv_link)) $cand->cv_link = $rObj->cv_link;
+                $cand->resume_title = $rObj->title ?? null;
+            }
+
+            $rawSkills = $skillsByCand->get($cand->candidate_id, collect());
+            $rawExps = $expByCand->get($cand->candidate_id, collect());
+            $rawEdus = $eduByCand->get($cand->candidate_id, collect());
+            $rawProjs = $projByCand->get($cand->candidate_id, collect());
+            $rawCerts = $certByCand->get($cand->candidate_id, collect());
+
+            $pickForResume = function ($col) use ($rid) {
+                if ($rid) {
+                    $byRes = $col->where('resume_id', $rid);
+                    if ($byRes->isNotEmpty()) return $byRes;
+                }
+                $base = $col->whereNull('resume_id');
+                return $base->isNotEmpty() ? $base : $col;
+            };
+
+            $candSkills = $pickForResume($rawSkills)
                 ->filter(fn($s) => !empty(trim($s->name ?? '')))
                 ->unique(fn($s) => mb_strtolower(trim($s->name), 'UTF-8'))
                 ->values();
-            $candExps = $expByCand->get($cand->candidate_id, collect())
+            $candExps = $pickForResume($rawExps)
                 ->filter(fn($e) => !empty(trim($e->name ?? '')) || !empty(trim($e->company ?? '')))
                 ->values();
-            $candEdus = $eduByCand->get($cand->candidate_id, collect())
+            $candEdus = $pickForResume($rawEdus)
                 ->filter(fn($ed) => !empty(trim($ed->major ?? '')) || !empty(trim($ed->school ?? '')))
                 ->values();
-            $candProjs = $projByCand->get($cand->candidate_id, collect())
+            $candProjs = $pickForResume($rawProjs)
                 ->filter(fn($p) => !empty(trim($p->name ?? '')))
                 ->values();
-            $candCerts = $certByCand->get($cand->candidate_id, collect())
+            $candCerts = $pickForResume($rawCerts)
                 ->filter(fn($c) => !empty(trim($c->name ?? '')))
                 ->values();
 

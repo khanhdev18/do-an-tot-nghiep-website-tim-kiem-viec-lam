@@ -12,8 +12,16 @@ class CandidateController extends Controller
 {
     public function getCurrent()
     {
-        $id = Auth::user()->id;
-        $candidate = Candidate::where('user_id', $id)->first() ?? Candidate::find($id);
+        $user = Auth::user();
+        $candidate = Candidate::where('user_id', $user->id)->first();
+        if (!$candidate) {
+            $candidate = Candidate::create([
+                'user_id' => $user->id,
+                'email' => $user->email,
+                'firstname' => '',
+                'lastname' => '',
+            ]);
+        }
 
         return response()->json($candidate);
     }
@@ -21,9 +29,7 @@ class CandidateController extends Controller
     public function update(Request $req)
     {
         $userId = Auth::user()->id;
-        
-        // Tìm kiếm an toàn theo user_id hoặc id, nếu chưa có thì khởi tạo mới để tránh lỗi null
-        $candidate = Candidate::where('user_id', $userId)->first() ?? Candidate::find($userId);
+        $candidate = Candidate::where('user_id', $userId)->first();
 
         if (!$candidate) {
             $candidate = new Candidate();

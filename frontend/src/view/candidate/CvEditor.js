@@ -100,7 +100,7 @@ const WRITING_TIPS = [
   },
 ];
 
-function createDefaultDoc(userEmail = "") {
+function createDefaultDoc(userEmail = "", userFullName = "") {
   return {
     docTitle: "CV AI/Machine Learning Engineer – Thanh Lịch",
     templateSlug: "thanh-lich",
@@ -124,9 +124,9 @@ function createDefaultDoc(userEmail = "") {
       certificate: false,
     },
     personal: {
-      fullname: "Lê Duy Khánh",
+      fullname: userFullName || "Ứng viên mới",
       jobTitle: "Kỹ sư AI/Học máy",
-      email: userEmail || "minhanh@example.com",
+      email: userEmail || "ungvien@example.com",
       phone: "0901 234 567",
       dob: "1999-05-20",
       address: "Quận 1, TP. Hồ Chí Minh",
@@ -332,7 +332,10 @@ export default function CvEditor() {
   const activeKey = cvSlug || (resumeIdParam ? `resume_${resumeIdParam}` : "cv_default");
   const paperRef = useRef(null);
 
-  const [doc, setDoc] = useState(() => createDefaultDoc(candUser?.email));
+  const candFullName = candUser?.name
+    ? `${candUser.name.lastname || ""} ${candUser.name.firstname || ""}`.trim()
+    : "";
+  const [doc, setDoc] = useState(() => createDefaultDoc(candUser?.email, candFullName));
   const [history, setHistory] = useState([]);
   const [future, setFuture] = useState([]);
   const [activeTool, setActiveTool] = useState("design"); // design | sections | layout | templates | ats | tips | library | null
