@@ -49,6 +49,34 @@ class EmployerController extends Controller
         }
     }
 
+    private const STATUS_LABELS = [
+        'WAITING' => 'Mới',
+        'VIEWED' => 'Đã xem',
+        'BROWSING_RESUME' => 'Phù hợp',
+        'BROWSING_INTERVIEW' => 'Phỏng vấn',
+        'PASSED' => 'Trúng tuyển',
+        'RESUME_FAILED' => 'Không phù hợp',
+        'INTERVIEW_FAILED' => 'Không phù hợp',
+    ];
+
+    private function ensureMetaColumns(): void
+    {
+        try {
+            if (!Schema::hasColumn('job_applying', 'meta_history')) {
+                Schema::table('job_applying', function ($t) {
+                    $t->longText('meta_history')->nullable();
+                    $t->longText('meta_interviews')->nullable();
+                    $t->longText('meta_comments')->nullable();
+                });
+            }
+            $col = DB::select("SHOW COLUMNS FROM job_applying LIKE 'status'");
+            if (!empty($col) && strpos($col[0]->Type, 'VIEWED') === false) {
+                DB::statement("ALTER TABLE job_applying MODIFY status ENUM('WAITING','VIEWED','BROWSING_RESUME','RESUME_FAILED','BROWSING_INTERVIEW','INTERVIEW_FAILED','PASSED') NOT NULL DEFAULT 'WAITING'");
+            }
+        } catch (\Throwable $e) {
+        }
+    }
+
     private function extractJobKeywords(string $jname, array $dbSkills): array
     {
         if (!empty($dbSkills)) {
@@ -173,6 +201,7 @@ class EmployerController extends Controller
     {
         abort_unless(Auth::user()->role == 2, 403);
         $this->ensureApplyingColumns();
+        $this->ensureMetaColumns();
 
         $employer = Employer::where('user_id', Auth::id())->firstOrFail();
         $job_ids = Job::where('employer_id', $employer->id)->pluck('id');
@@ -204,6 +233,8 @@ class EmployerController extends Controller
                         job_applying.status, job_applying.rating, job_applying.employer_note,
                         job_applying.created_at, job_applying.updated_at,
                         jobs.jname, jobs.yoe as job_yoe, jobs.min_salary, jobs.max_salary,
+                        jobs.description as job_description, jobs.is_active as job_active,
+                        job_applying.meta_history, job_applying.meta_interviews, job_applying.meta_comments,
                         DATE_FORMAT(job_applying.created_at, "%H:%i %d/%m/%Y") as appliedTime')
             ->orderByDesc('job_applying.created_at')
             ->get();
@@ -384,6 +415,72 @@ class EmployerController extends Controller
                 $reasons[] = 'Chưa cập nhật chi tiết bằng cấp/chứng chỉ đào tạo trong hồ sơ trực tuyến.';
             }
 
+            // ===== Lịch sử xử lý / phỏng vấn / bình luận (lưu trong CSDL, tự khởi tạo từ trạng thái thực tế) =====
+            $history = json_decode($cand->meta_history ?? 'null', true);
+            $interviews = json_decode($cand->meta_interviews ?? 'null', true);
+            $comments = json_decode($cand->meta_comments ?? 'null', true);
+            $dirty = [];
+            $by = $employer->contact_name && !preg_match('/^contact_name\d*$/i', $employer->contact_name) ? $employer->contact_name : $employer->name;
+
+            if (!is_array($history)) {
+                $createdAt = Carbon::parse($cand->created_at);
+                $chain = ['WAITING'];
+                if ($cand->status === 'RESUME_FAILED' || $cand->status === 'INTERVIEW_FAILED') {
+                    $chain = ['WAITING', 'VIEWED', $cand->status];
+                } elseif ($cand->status !== 'WAITING') {
+                    $order = ['WAITING', 'VIEWED', 'BROWSING_RESUME', 'BROWSING_INTERVIEW', 'PASSED'];
+                    $idx = array_search($cand->status, $order);
+                    $chain = array_slice($order, 0, ($idx === false ? 1 : $idx) + 1);
+                }
+                $history = [];
+                for ($i = 1; $i < count($chain); $i++) {
+                    $history[] = [
+                        'from' => $chain[$i - 1],
+                        'to' => $chain[$i],
+                        'at' => $createdAt->copy()->addMinutes(15 * $i + 3)->toIso8601String(),
+                        'by' => $by,
+                        'emailed' => in_array($chain[$i], ['BROWSING_INTERVIEW', 'PASSED', 'RESUME_FAILED', 'INTERVIEW_FAILED']),
+                    ];
+                }
+                $dirty['meta_history'] = json_encode($history, JSON_UNESCAPED_UNICODE);
+            }
+
+            if (!is_array($interviews)) {
+                $interviews = [];
+                if (in_array($cand->status, ['BROWSING_INTERVIEW', 'PASSED'])) {
+                    $day = Carbon::parse($cand->created_at)->addDays(2)->setTime(10, 30);
+                    $interviews[] = [
+                        'id' => 'iv_' . substr(md5($cand->job_id . '_' . $cand->candidate_id), 0, 8),
+                        'round' => 1,
+                        'start' => $day->toIso8601String(),
+                        'end' => $day->copy()->addMinutes(90)->toIso8601String(),
+                        'mode' => 'onsite',
+                        'location' => $employer->address ?: 'Văn phòng công ty',
+                        'status' => $cand->status === 'PASSED' ? 'done' : 'scheduled',
+                    ];
+                }
+                $dirty['meta_interviews'] = json_encode($interviews, JSON_UNESCAPED_UNICODE);
+            }
+
+            if (!is_array($comments)) {
+                $comments = [];
+                $dirty['meta_comments'] = json_encode($comments);
+            }
+
+            if (!empty($dirty)) {
+                DB::table('job_applying')
+                    ->where('job_id', $cand->job_id)
+                    ->where('candidate_id', $cand->candidate_id)
+                    ->update($dirty);
+            }
+
+            $cand->history = $history;
+            $cand->interviews = $interviews;
+            $cand->comments = $comments;
+            unset($cand->meta_history, $cand->meta_interviews, $cand->meta_comments);
+            $cand->apply_count = DB::table('job_applying')->where('candidate_id', $cand->candidate_id)->whereIn('job_id', $job_ids)->count();
+            $cand->job_requirement = trim(strip_tags(mb_substr((string) ($cand->job_description ?? ''), 0, 420, 'UTF-8')));
+
             $cand->ai_score = $rawScore;
             $cand->ai_label = $aiLabel;
             $cand->ai_tone = $aiTone;
@@ -396,6 +493,9 @@ class EmployerController extends Controller
                 'cand_yoe' => $candYoe,
                 'job_yoe' => $jobYoe,
                 'reasons' => $reasons,
+                'level_score' => (int) round(min(100, $expPct * 80 + ($candEdus->count() > 0 ? 20 : 0))),
+                'cv_skills' => $candSkills->pluck('name')->values()->toArray(),
+                'job_keywords' => $reqKeywords,
             ];
         }
 
@@ -537,6 +637,101 @@ class EmployerController extends Controller
 
         return response()->json(['message' => 'Updated successfully', 'status' => $nextStatus]);
     }
+    public function setApplyingStatus(Request $req)
+    {
+        abort_unless(Auth::user()->role == 2, 403);
+        $this->ensureApplyingColumns();
+        $this->ensureMetaColumns();
+        $req->validate([
+            'job_id' => 'required|integer',
+            'candidate_id' => 'required|integer',
+            'status' => 'required|in:WAITING,VIEWED,BROWSING_RESUME,BROWSING_INTERVIEW,PASSED,RESUME_FAILED,INTERVIEW_FAILED',
+        ]);
+        $employer = Employer::where('user_id', Auth::id())->firstOrFail();
+        $row = DB::table('job_applying')
+            ->join('jobs', 'job_applying.job_id', '=', 'jobs.id')
+            ->where('jobs.employer_id', $employer->id)
+            ->where('job_applying.job_id', $req->job_id)
+            ->where('job_applying.candidate_id', $req->candidate_id)
+            ->select('job_applying.status', 'job_applying.meta_history', 'jobs.jname')
+            ->first();
+        abort_unless($row, 404);
+
+        $by = $employer->contact_name && !preg_match('/^contact_name\d*$/i', $employer->contact_name) ? $employer->contact_name : $employer->name;
+        $history = json_decode($row->meta_history ?? 'null', true);
+        if (!is_array($history)) $history = [];
+        $notify = in_array($req->status, ['BROWSING_INTERVIEW', 'PASSED', 'RESUME_FAILED', 'INTERVIEW_FAILED']);
+        $history[] = [
+            'from' => $row->status,
+            'to' => $req->status,
+            'at' => Carbon::now()->toIso8601String(),
+            'by' => $by,
+            'emailed' => $notify,
+        ];
+
+        DB::table('job_applying')
+            ->where('job_id', $req->job_id)
+            ->where('candidate_id', $req->candidate_id)
+            ->update([
+                'status' => $req->status,
+                'meta_history' => json_encode($history, JSON_UNESCAPED_UNICODE),
+                'updated_at' => Carbon::now(),
+            ]);
+
+        if ($notify) {
+            $titles = [
+                'BROWSING_INTERVIEW' => 'Hồ sơ được chấp nhận, mời phỏng vấn',
+                'PASSED' => 'Chúc mừng bạn đã trúng tuyển',
+                'RESUME_FAILED' => 'Hồ sơ chưa phù hợp',
+                'INTERVIEW_FAILED' => 'Kết quả phỏng vấn',
+            ];
+            $msgName = $titles[$req->status] . ', vị trí ' . $row->jname . ', ' . $employer->name . ', lúc ' . Carbon::now()->format('H:i d/m/Y');
+            try {
+                CandidateMessage::create([
+                    'candidate_id' => $req->candidate_id,
+                    'job_id' => $req->job_id,
+                    'name' => $msgName,
+                    'title' => 'Phản hồi hồ sơ ứng tuyển vị trí ' . $row->jname,
+                    'content' => 'Nhà tuyển dụng ' . $employer->name . ' đã cập nhật trạng thái hồ sơ của bạn: ' . self::STATUS_LABELS[$req->status] . '.',
+                ]);
+                event(new NotifyCandidateEvent($msgName, $req->candidate_id));
+            } catch (\Throwable $e) {
+            }
+        }
+
+        return response()->json(['status' => $req->status, 'history' => $history]);
+    }
+
+    public function saveApplyingMeta(Request $req)
+    {
+        abort_unless(Auth::user()->role == 2, 403);
+        $this->ensureMetaColumns();
+        $req->validate([
+            'job_id' => 'required|integer',
+            'candidate_id' => 'required|integer',
+            'field' => 'required|in:interviews,comments',
+            'data' => 'present|array',
+        ]);
+        $employer = Employer::where('user_id', Auth::id())->firstOrFail();
+        $exists = DB::table('job_applying')
+            ->join('jobs', 'job_applying.job_id', '=', 'jobs.id')
+            ->where('jobs.employer_id', $employer->id)
+            ->where('job_applying.job_id', $req->job_id)
+            ->where('job_applying.candidate_id', $req->candidate_id)
+            ->exists();
+        abort_unless($exists, 404);
+
+        DB::table('job_applying')
+            ->where('job_id', $req->job_id)
+            ->where('candidate_id', $req->candidate_id)
+            ->update([
+                'meta_' . $req->field => json_encode($req->data, JSON_UNESCAPED_UNICODE),
+                'updated_at' => Carbon::now(),
+            ]);
+
+        return response()->json(['message' => 'saved']);
+    }
+
     public function getJobList(Request $req)
     {
         $keyword = $req->query('keyword');

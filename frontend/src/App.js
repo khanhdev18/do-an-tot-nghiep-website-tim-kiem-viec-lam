@@ -18,6 +18,7 @@ import EmployerLogin from "./view/employer/auth/Login";
 import EmployerDashboard from "./view/employer/Dashboard";
 import CompanyProfile from "./view/employer/CompanyProfile";
 import CandidateList from "./view/employer/candidates/CandidateList";
+import ApplicationsPage from "./view/employer/candidates/ApplicationsPage";
 import JobManagement from "./view/employer/jobs/JobManagement";
 import JobCreatePage from "./view/employer/jobs/JobCreatePage";
 import {
@@ -166,7 +167,7 @@ function App() {
                   <Route path="app/tin-tuyen-dung/tao-moi" element={<JobCreatePage />} />
                   <Route path="jobs/create" element={<JobCreatePage />} />
                   <Route path="app/trang-cong-ty" element={<CompanyProfile />} />
-                  <Route path="app/ho-so-ung-tuyen" element={<CandidateList />} />
+                  <Route path="app/ho-so-ung-tuyen" element={<ApplicationsPage />} />
                   <Route path="app/tim-ung-vien" element={<CandidateList defaultStep="step4" />} />
                   <Route path="app/kho-ung-vien" element={<TalentPoolPage />} />
                   <Route path="app/ung-vien-bi-chan" element={<BlacklistPage />} />
@@ -175,7 +176,7 @@ function App() {
                   <Route path="app/thong-bao" element={<SystemNotificationsPage />} />
                   <Route path="chien-dich" element={<CampaignsPage />} />
                   <Route path="profile" element={<CompanyProfile />} />
-                  <Route path="candidates" element={<CandidateList />} />
+                  <Route path="candidates" element={<ApplicationsPage />} />
                   <Route path="tim-cv" element={<CandidateList defaultStep="step4" />} />
                   <Route path="kho-ung-vien" element={<TalentPoolPage />} />
                   <Route path="danh-sach-den" element={<BlacklistPage />} />
