@@ -1,4 +1,5 @@
-import { useContext, useEffect, useState } from "react";
+import { useContext, useEffect, useMemo, useRef, useState } from "react";
+import { toast } from "react-toastify";
 import {
   BsSearch,
   BsStars,
@@ -59,6 +60,11 @@ const jlCss = `
   gap: 10px;
   overflow-x: auto;
   padding: 6px 2px 10px;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.jl-ribbon::-webkit-scrollbar{
+  display: none;
 }
 .jl-ribbon-card{
   min-width: 126px;
@@ -150,6 +156,52 @@ const jlCss = `
   font-size: 12px;
   font-weight: 500;
 }
+.jl-search-popover{
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  background: #fff;
+  border: 1px solid #dbe6f0;
+  border-radius: 16px;
+  box-shadow: 0 18px 42px rgba(15, 23, 42, .16);
+  padding: 18px 20px;
+  z-index: 1050;
+}
+.jl-hot-tag{
+  border: 1px solid #dbe3ed;
+  background: #fff;
+  color: #334155;
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 12.5px;
+  cursor: pointer;
+  transition: all .15s;
+}
+.jl-hot-tag:hover{
+  border-color: #0099cc;
+  color: #007ea8;
+  background: #f0f9ff;
+}
+.jl-ribbon-wrap{
+  position: relative;
+}
+.jl-ribbon-next{
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #fff;
+  border: 1px solid #cbd5e1;
+  box-shadow: 0 3px 10px rgba(15, 23, 42, .12);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  z-index: 3;
+}
 `;
 
 function getIndustryIcon(name = "") {
@@ -197,6 +249,55 @@ function JobList() {
   const [curPage, setCurPage] = useState(1);
   const [isLoading, setIsLoading] = useState(false);
   const [recommendedJobs, setRecommendedJobs] = useState([]);
+  const [showSearchPopover, setShowSearchPopover] = useState(false);
+  const searchBoxRef = useRef(null);
+  const ribbonRef = useRef(null);
+
+  useEffect(() => {
+    const onDocClick = (e) => {
+      if (searchBoxRef.current && !searchBoxRef.current.contains(e.target)) {
+        setShowSearchPopover(false);
+      }
+    };
+    const onEsc = (e) => {
+      if (e.key === "Escape") setShowSearchPopover(false);
+    };
+    document.addEventListener("mousedown", onDocClick);
+    document.addEventListener("keydown", onEsc);
+    return () => {
+      document.removeEventListener("mousedown", onDocClick);
+      document.removeEventListener("keydown", onEsc);
+    };
+  }, []);
+
+  const topPositions = useMemo(() => {
+    const map = new Map();
+    jobs.forEach((j) => {
+      const title = (j.jname || "").trim();
+      if (!title) return;
+      map.set(title, (map.get(title) || 0) + 1);
+    });
+    const list = Array.from(map.entries())
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 8);
+    if (list.length > 0) return list;
+    return [
+      ["Fullstack Developer", 6],
+      ["Nhân viên Kế toán", 5],
+      ["Chuyên viên Đào tạo", 4],
+      ["Kỹ sư DevOps", 4],
+      ["Nhân viên Sales Admin", 4],
+      ["Thiết kế Đồ họa", 3],
+    ];
+  }, [jobs]);
+
+  const aiPickPreview = useMemo(() => {
+    const src = recommendedJobs.length > 0 ? recommendedJobs : jobs;
+    return src.slice(0, 6).map((j, idx) => ({
+      ...j,
+      previewScore: j.match_score || Math.max(55, 88 - idx * 5),
+    }));
+  }, [recommendedJobs, jobs]);
 
   // Metadata states
   const [industriesStats, setIndustriesStats] = useState([]);
@@ -348,13 +449,15 @@ function JobList() {
       {/* ================= 1. TOP SEARCH BAR (GIỐNG PROCV) ================= */}
       <div className="jl-top-bar">
         <div className="container">
-          <form
-            className="jl-search-group"
-            onSubmit={(e) => {
-              e.preventDefault();
-              applyFilter();
-            }}
-          >
+          <div className="position-relative" ref={searchBoxRef}>
+            <form
+              className="jl-search-group"
+              onSubmit={(e) => {
+                e.preventDefault();
+                setShowSearchPopover(false);
+                applyFilter();
+              }}
+            >
             {/* Chọn ngành nghề */}
             <div className="d-flex align-items-center border-end pe-2" style={{ minWidth: "210px" }}>
               <BsSliders className="text-main ms-2 me-2 flex-shrink-0" />
@@ -394,8 +497,10 @@ function JobList() {
               <input
                 type="text"
                 className="form-control form-control-sm border-0 shadow-none"
-                placeholder="Vị trí tuyển dụng, tên công ty..."
+                placeholder="Vị trí tuyển dụng, tên công ty"
                 value={keyword}
+                onFocus={() => setShowSearchPopover(true)}
+                onClick={() => setShowSearchPopover(true)}
                 onChange={(e) => setKeyword(e.target.value)}
               />
             </div>
@@ -428,6 +533,114 @@ function JobList() {
               Tìm kiếm
             </button>
           </form>
+
+          {showSearchPopover && (
+            <div className="jl-search-popover">
+              <div className="row g-4">
+                <div className="col-lg-5 border-end">
+                  <div className="d-flex flex-wrap align-items-center gap-2 mb-3 small">
+                    <span className="text-muted">Tìm theo:</span>
+                    {[
+                      { val: "job", label: "Tên việc làm" },
+                      { val: "company", label: "Tên công ty" },
+                      { val: "both", label: "Cả hai" },
+                    ].map((opt) => (
+                      <button
+                        key={"pop_" + opt.val}
+                        type="button"
+                        className={`btn btn-sm rounded-pill px-3 ${
+                          searchBy === opt.val
+                            ? "bg-mlight text-main fw-bold border-main"
+                            : "btn-light border text-secondary"
+                        }`}
+                        onClick={() => setSearchBy(opt.val)}
+                      >
+                        {searchBy === opt.val && <BsCheckLg className="me-1" />}
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="text-uppercase fw-bold text-muted small mb-2" style={{ fontSize: "11.5px", letterSpacing: "0.4px" }}>
+                    <BsGraphUp className="me-1 text-main" /> Vị trí được tuyển nhiều
+                  </div>
+                  <div className="d-flex flex-wrap gap-2">
+                    {topPositions.map(([posTitle, cnt]) => (
+                      <button
+                        key={posTitle}
+                        type="button"
+                        className="jl-hot-tag"
+                        onClick={() => {
+                          setKeyword(posTitle);
+                          setShowSearchPopover(false);
+                          applyFilter({ keyword: posTitle });
+                        }}
+                      >
+                        {posTitle} <span className="text-muted ms-1">{cnt}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="col-lg-7">
+                  <div className="d-flex justify-content-between align-items-center mb-2">
+                    <span className="text-uppercase fw-bold text-muted small" style={{ fontSize: "11.5px", letterSpacing: "0.4px" }}>
+                      <BsStars className="me-1 text-warning" /> Gợi ý AI cho bạn
+                    </span>
+                    <button
+                      type="button"
+                      className="btn btn-link btn-sm p-0 text-main text-decoration-none fw-bold"
+                      onClick={() => {
+                        setShowSearchPopover(false);
+                        setTab("recommended");
+                        fetchRecommended();
+                      }}
+                    >
+                      Xem thêm →
+                    </button>
+                  </div>
+
+                  <div className="d-grid gap-2">
+                    {aiPickPreview.map((pj) => (
+                      <Link
+                        key={"pop_ai_" + pj.id}
+                        to={`/jobs/${pj.id}`}
+                        className="d-flex align-items-center justify-content-between gap-3 p-2 rounded-3 text-decoration-none border border-transparent hover-bg-light"
+                        style={{ transition: "background .15s" }}
+                        onClick={() => setShowSearchPopover(false)}
+                      >
+                        <div className="d-flex align-items-center gap-2 overflow-hidden">
+                          <img
+                            src={pj.employer?.logo || user_icon}
+                            alt={pj.jname}
+                            className="border rounded-2 bg-white flex-shrink-0"
+                            style={{ width: 38, height: 38, objectFit: "contain", padding: 2 }}
+                          />
+                          <div className="overflow-hidden">
+                            <div className="fw-semibold text-dark text-truncate" style={{ fontSize: 13.5 }}>
+                              {pj.jname}
+                            </div>
+                            <div className="text-muted text-truncate" style={{ fontSize: 12 }}>
+                              {pj.employer?.name} · {pj.locations?.[0]?.name || "Toàn quốc"}
+                            </div>
+                          </div>
+                        </div>
+                        <div className="text-end flex-shrink-0">
+                          <div className="fw-bold text-main" style={{ fontSize: 12.5 }}>
+                            {pj.min_salary ? `${pj.min_salary} - ${pj.max_salary} triệu` : "Thỏa thuận"}
+                          </div>
+                          <span className="badge bg-warning bg-opacity-25 text-dark" style={{ fontSize: 11 }}>
+                            {pj.previewScore}% phù hợp
+                          </span>
+                        </div>
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+          </div>
         </div>
       </div>
 
@@ -463,7 +676,8 @@ function JobList() {
           </div>
 
           {/* Dải thẻ ngang Quick Category Ribbon */}
-          <div className="jl-ribbon">
+          <div className="jl-ribbon-wrap">
+            <div className="jl-ribbon" ref={ribbonRef}>
             <div
               className={`jl-ribbon-card ${String(selectedJtypeId) === "3" ? "active" : ""}`}
               onClick={() => {
@@ -516,20 +730,29 @@ function JobList() {
                 </div>
               </div>
             ))}
+            </div>
+            <button
+              type="button"
+              className="jl-ribbon-next"
+              aria-label="Cuộn danh mục tiếp theo"
+              onClick={() => {
+                if (ribbonRef.current) {
+                  ribbonRef.current.scrollBy({ left: 320, behavior: "smooth" });
+                }
+              }}
+            >
+              <BsChevronRight />
+            </button>
           </div>
 
           {/* Hàng chip lọc nhanh */}
           <div className="d-flex flex-wrap align-items-center gap-2 mt-2">
             <button
               type="button"
-              className={`jl-chip ${String(selectedLocationId) === "1" ? "active" : ""}`}
-              onClick={() => {
-                const next = String(selectedLocationId) === "1" ? "" : "1";
-                setSelectedLocationId(next);
-                applyFilter({ location_id: next });
-              }}
+              className="jl-chip"
+              onClick={() => nav("/viec-lam-gan-ban")}
             >
-              <BsGeoAlt className="text-main" /> Việc làm tại Hà Nội <BsChevronRight className="small" />
+              <BsGeoAlt className="text-main" /> Tìm việc gần bạn <BsChevronRight className="small" />
             </button>
 
             <button
@@ -541,7 +764,7 @@ function JobList() {
                 applyFilter({ salary: next });
               }}
             >
-              <BsCashCoin className="text-success" /> Ưu tiên việc lương cao (15M+) <BsChevronRight className="small" />
+              <BsCashCoin className="text-success" /> Ưu tiên việc lương cao <BsChevronRight className="small" />
             </button>
 
             <button
@@ -553,18 +776,19 @@ function JobList() {
                 applyFilter({ jtype_id: next });
               }}
             >
-              <BsLaptop className="text-primary" /> Làm việc từ xa (Remote) <BsChevronRight className="small" />
+              <BsLaptop className="text-primary" /> Làm việc từ xa <BsChevronRight className="small" />
             </button>
 
             <button
               type="button"
-              className={`jl-chip ${tab === "recommended" ? "active" : ""}`}
+              className={`jl-chip ${String(selectedLocationId) === "1" ? "active" : ""}`}
               onClick={() => {
-                setTab("recommended");
-                fetchRecommended();
+                const next = String(selectedLocationId) === "1" ? "" : "1";
+                setSelectedLocationId(next);
+                applyFilter({ location_id: next });
               }}
             >
-              <BsStars className="text-warning" /> Việc làm gợi ý AI Match <BsChevronRight className="small" />
+              Có việc làm tại <b>Hà Nội</b>. <span className="text-main fw-bold">Xem ngay →</span>
             </button>
           </div>
         </div>
@@ -767,9 +991,13 @@ function JobList() {
                 <button
                   type="button"
                   className="btn btn-sm bg-main text-white flex-grow-1 rounded-pill fw-bold border-0"
-                  onClick={() => applyFilter()}
+                  onClick={() => {
+                    localStorage.setItem("cand_saved_job_filter", JSON.stringify(buildParams()));
+                    toast.success("Đã lưu bộ lọc tìm việc!");
+                    applyFilter();
+                  }}
                 >
-                  Áp dụng
+                  Lưu bộ lọc
                 </button>
               </div>
             </div>
