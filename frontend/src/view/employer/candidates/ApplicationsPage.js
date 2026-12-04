@@ -34,6 +34,14 @@ import {
   BsPlusLg,
   BsArrowUp,
   BsArrowDown,
+  BsEnvelope,
+  BsTelephone,
+  BsClock,
+  BsMortarboard,
+  BsBriefcase,
+  BsTranslate,
+  BsTag,
+  BsBuilding,
 } from "react-icons/bs";
 import { toast } from "react-toastify";
 import employerApi from "../../../api/employer";
@@ -127,6 +135,54 @@ const expText = (b) => {
   const have = parts.length ? `khoảng ${parts.join(" ")}` : "chưa ghi nhận";
   const need = Number(b?.job_yoe || 0) > 0 ? `${b.job_yoe} năm` : "không bắt buộc";
   return `CV có ${have} kinh nghiệm, tin yêu cầu ${need}.`;
+};
+
+const fmtYm = (v) => {
+  const d = toDate(v);
+  return d ? `${pad(d.getMonth() + 1)}/${d.getFullYear()}` : "";
+};
+const spanText = (s, e) => {
+  const d1 = toDate(s);
+  const d2 = toDate(e) || new Date();
+  if (!d1) return "";
+  const months = Math.max(1, (d2.getFullYear() - d1.getFullYear()) * 12 + (d2.getMonth() - d1.getMonth()) + 1);
+  const y = Math.floor(months / 12);
+  const m = months % 12;
+  return [y > 0 ? `${y} năm` : "", m > 0 ? `${m} tháng` : ""].filter(Boolean).join(" ");
+};
+const SKILL_GROUPS = [
+  ["Tin học văn phòng", ["excel", "word", "powerpoint", "office", "zalo"]],
+  ["Ngôn ngữ lập trình", ["php", "javascript", "typescript", "python", "java", "c#", "go", "dart"]],
+  ["Database", ["mysql", "mariadb", "sql", "redis", "mongodb", "postgresql", "elasticsearch"]],
+  ["Frontend", ["react", "vue", "angular", "next", "html", "css", "tailwind", "bootstrap", "jquery", "figma"]],
+  ["Backend", ["spring", "laravel", "yii", "node", "express", "django", ".net", "api", "rest", "socket", "rabbitmq"]],
+  ["DevOps", ["docker", "aws", "cloud", "ci/cd", "git", "linux", "nginx"]],
+  ["Data", ["etl", "power bi", "pytorch", "tensorflow", "machine learning", "nlp"]],
+  ["Marketing & Kinh doanh", ["marketing", "seo", "ads", "content", "sales", "b2b", "crm", "khách hàng", "đàm phán"]],
+  ["Nhân sự & Kế toán", ["tuyển dụng", "hr", "recruiter", "c&b", "kế toán", "hành chính"]],
+];
+const groupSkills = (skills) => {
+  const out = {};
+  skills.forEach((s) => {
+    const low = s.toLowerCase();
+    const hit = SKILL_GROUPS.find(([, keys]) => keys.some((k) => low.includes(k)));
+    const g = hit ? hit[0] : "Kỹ năng chuyên môn";
+    if (!out[g]) out[g] = [];
+    out[g].push(s);
+  });
+  return Object.entries(out);
+};
+const renderBullet = (line) => {
+  const m = line.match(/(https?:\/\/\S+)/);
+  if (!m) return line;
+  const idx = line.indexOf(m[1]);
+  return (
+    <>
+      {line.slice(0, idx)}
+      <a href={m[1]} target="_blank" rel="noreferrer" style={{ color: "#0f172a", textDecoration: "underline" }}>{m[1]}</a>
+      {line.slice(idx + m[1].length)}
+    </>
+  );
 };
 
 function saveToPool(app) {
@@ -1043,17 +1099,122 @@ function DetailView({ css: cssText, app, apps, list, company, tab, setTab, onClo
                   <iframe title="cv" src={app.cv_link} style={{ width: "100%", height: 520, border: 0, borderRadius: 8, background: "#e9edf2" }} />
                 ) : cvMode === "orig" ? (
                   <div className="apx-viewer">Không thể hiển thị tệp CV</div>
-                ) : (
-                  <div style={{ maxHeight: 520, overflowY: "auto", fontSize: 12.5 }} className="p-2 border rounded-3">
-                    <h5 className="fw-bold mb-0">{fullName(app)}</h5>
-                    <div className="text-muted mb-2">{app.email} {app.phone ? `· ${app.phone}` : ""}</div>
-                    {app.objective && <><div className="fw-bold text-uppercase" style={{ color: BRAND, fontSize: 11 }}>Mục tiêu nghề nghiệp</div><p>{app.objective}</p></>}
-                    {skills.length > 0 && <><div className="fw-bold text-uppercase" style={{ color: BRAND, fontSize: 11 }}>Kỹ năng</div><div className="mb-2">{skills.map((s) => <span key={s} className="apx-pill" style={{ background: "#eaf6fb", color: BRAND }}>{s}</span>)}</div></>}
-                    {exps.length > 0 && <><div className="fw-bold text-uppercase" style={{ color: BRAND, fontSize: 11 }}>Kinh nghiệm</div>{exps.map((x, i) => <div key={i} className="mb-2"><b>{x.name}</b> — {x.company}<div className="text-muted" style={{ fontSize: 11 }}>{x.start_date} → {x.end_date || "Hiện tại"}</div>{x.description && <div>{x.description}</div>}</div>)}</>}
-                    {edus.length > 0 && <><div className="fw-bold text-uppercase" style={{ color: BRAND, fontSize: 11 }}>Học vấn</div>{edus.map((x, i) => <div key={i} className="mb-1"><b>{x.major}</b> — {x.school}<div className="text-muted" style={{ fontSize: 11 }}>{x.start_date} – {x.end_date}</div></div>)}</>}
-                    {!app.objective && skills.length === 0 && exps.length === 0 && edus.length === 0 && <div className="text-muted">Ứng viên chưa cập nhật chi tiết hồ sơ trực tuyến.</div>}
-                  </div>
-                )}
+                ) : (() => {
+                  const totalMonths = exps.reduce((acc, x) => {
+                    const d1 = toDate(x.start_date);
+                    const d2 = toDate(x.end_date) || new Date();
+                    return acc + (d1 ? Math.max(1, (d2.getFullYear() - d1.getFullYear()) * 12 + (d2.getMonth() - d1.getMonth()) + 1) : 0);
+                  }, 0);
+                  const ySum = Math.floor(totalMonths / 12);
+                  const mSum = totalMonths % 12;
+                  const yoeLabel = totalMonths > 0 ? [ySum > 0 ? `${ySum} năm` : "", mSum > 0 ? `${mSum} tháng` : ""].filter(Boolean).join(" ") : "Chưa xác định";
+                  const eduJoined = edus.map((e) => `${e.school || ""} ${e.major || ""}`.toLowerCase()).join(" ");
+                  const eduDegree = eduJoined.includes("cao đẳng") ? "Cao đẳng" : eduJoined.includes("thạc sĩ") ? "Thạc sĩ" : edus.length ? "Đại học" : "Chưa xác định";
+                  const topRole = (exps[0]?.name || app.jname || "Ứng viên").toUpperCase();
+                  const levelLabel = /trưởng|lead|manager|senior/i.test(topRole) ? "Trưởng nhóm / Senior" : "Nhân viên";
+                  const langSkill = skills.find((s) => /tiếng anh|english|ielts|toeic|nhật|hàn|trung/i.test(s));
+                  const grouped = groupSkills(skills);
+                  return (
+                    <div style={{ maxHeight: 540, overflowY: "auto", fontSize: 12.5 }} className="p-3 border rounded-3 bg-white">
+                      <div className="fw-bold text-uppercase text-dark mb-2" style={{ fontSize: 16, letterSpacing: ".3px" }}>{topRole}</div>
+                      <div className="d-flex flex-wrap gap-2 mb-3">
+                        <span className="px-2 py-1 rounded-pill border bg-light text-dark d-inline-flex align-items-center gap-1" style={{ fontSize: 12 }}>
+                          <BsEnvelope className="text-muted" /> {app.email}
+                        </span>
+                        {app.phone && (
+                          <span className="px-2 py-1 rounded-pill border bg-light text-dark d-inline-flex align-items-center gap-1" style={{ fontSize: 12 }}>
+                            <BsTelephone className="text-muted" /> {app.phone}
+                          </span>
+                        )}
+                      </div>
+                      <div className="row g-2 pb-3 mb-3 border-bottom">
+                        <div className="col-6"><div className="text-muted" style={{ fontSize: 11 }}><BsClock className="me-1" />Kinh nghiệm</div><b className="text-dark">{yoeLabel}</b></div>
+                        <div className="col-6"><div className="text-muted" style={{ fontSize: 11 }}><BsMortarboard className="me-1" />Học vấn</div><b className="text-dark">{eduDegree}</b></div>
+                        <div className="col-6"><div className="text-muted" style={{ fontSize: 11 }}><BsBriefcase className="me-1" />Cấp bậc</div><b className="text-dark">{levelLabel}</b></div>
+                        <div className="col-6"><div className="text-muted" style={{ fontSize: 11 }}><BsTranslate className="me-1" />Ngoại ngữ</div><b className="text-dark">{langSkill || "Chưa xác định"}</b></div>
+                      </div>
+
+                      {app.objective && (
+                        <div className="mb-3 pb-2 border-bottom">
+                          <div className="fw-bold text-dark mb-1" style={{ fontSize: 13 }}>Mục tiêu nghề nghiệp</div>
+                          <div className="text-secondary" style={{ lineHeight: 1.55 }}>{app.objective}</div>
+                        </div>
+                      )}
+
+                      {skills.length > 0 && (
+                        <div className="mb-3 pb-2 border-bottom">
+                          <div className="fw-bold text-dark mb-2 d-flex align-items-center gap-2" style={{ fontSize: 13 }}>
+                            <BsTag className="text-muted" /> Kỹ năng nhận ra theo danh mục
+                            <span className="badge rounded-pill bg-light text-secondary border">{skills.length}</span>
+                          </div>
+                          {grouped.map(([grp, items]) => (
+                            <div key={grp} className="mb-2">
+                              <div className="text-muted mb-1" style={{ fontSize: 11.5 }}>{grp}</div>
+                              <div className="d-flex flex-wrap gap-1">
+                                {items.map((s) => (
+                                  <span key={s} className="px-2 py-1 rounded-pill border bg-light text-dark" style={{ fontSize: 11.5 }}>{s}</span>
+                                ))}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+
+                      {exps.length > 0 && (
+                        <div className="mb-3 pb-2 border-bottom">
+                          <div className="fw-bold text-dark mb-2 d-flex align-items-center gap-2" style={{ fontSize: 13 }}>
+                            <BsBriefcase className="text-muted" /> Kinh nghiệm làm việc
+                            <span className="badge rounded-pill bg-light text-secondary border">{exps.length}</span>
+                          </div>
+                          <div className="apx-tl">
+                            {exps.map((x, i) => {
+                              const bullets = String(x.description || "").split(/\r?\n|•/).map((t) => t.replace(/^[-–]\s*/, "").trim()).filter(Boolean);
+                              const dur = spanText(x.start_date, x.end_date);
+                              return (
+                                <div key={i} className="it">
+                                  <div className="fw-bold text-uppercase text-dark" style={{ fontSize: 12.5 }}>{x.name}</div>
+                                  <div className="text-secondary fw-semibold" style={{ fontSize: 12 }}><BsBuilding className="me-1" />{String(x.company || "").toUpperCase()}</div>
+                                  <div className="text-muted mb-1" style={{ fontSize: 11.5 }}>
+                                    {fmtYm(x.start_date)} – {x.end_date ? fmtYm(x.end_date) : "Hiện tại"}{dur ? ` · ${dur}` : ""}
+                                  </div>
+                                  {bullets.length > 0 && (
+                                    <ul className="ps-3 mb-0 text-secondary" style={{ lineHeight: 1.55 }}>
+                                      {bullets.map((bLine, j) => <li key={j}>{renderBullet(bLine)}</li>)}
+                                    </ul>
+                                  )}
+                                </div>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      )}
+
+                      {edus.length > 0 && (
+                        <div>
+                          <div className="fw-bold text-dark mb-2 d-flex align-items-center gap-2" style={{ fontSize: 13 }}>
+                            <BsMortarboard className="text-muted" /> Học vấn
+                            <span className="badge rounded-pill bg-light text-secondary border">{edus.length}</span>
+                          </div>
+                          <div className="apx-tl">
+                            {edus.map((x, i) => (
+                              <div key={i} className="it pb-1">
+                                <div className="fw-bold text-uppercase text-dark" style={{ fontSize: 12.5 }}>{x.school}</div>
+                                <div className="text-muted mb-1" style={{ fontSize: 11.5 }}>{String(x.start_date || "").slice(0, 4)} – {String(x.end_date || "").slice(0, 4)}</div>
+                                <ul className="ps-3 mb-0 text-secondary" style={{ lineHeight: 1.55 }}>
+                                  <li>Chuyên ngành: {x.major}</li>
+                                </ul>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+
+                      {!app.objective && skills.length === 0 && exps.length === 0 && edus.length === 0 && (
+                        <div className="text-muted">Ứng viên chưa cập nhật chi tiết hồ sơ trực tuyến.</div>
+                      )}
+                    </div>
+                  );
+                })()}
               </div>
             </div>
           </div>
