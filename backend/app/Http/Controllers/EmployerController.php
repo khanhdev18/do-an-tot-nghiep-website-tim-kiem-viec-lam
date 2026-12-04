@@ -10,6 +10,7 @@ use Carbon\Carbon;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 // use Illuminate\Support\Facades\Redis;
@@ -18,6 +19,9 @@ class EmployerController extends Controller
 {
     private function ensureApplyingColumns(): void
     {
+        if (Cache::get('schema_job_applying_rating_ready')) {
+            return;
+        }
         try {
             if (!Schema::hasColumn('job_applying', 'rating')) {
                 Schema::table('job_applying', function ($table) {
@@ -45,6 +49,7 @@ class EmployerController extends Controller
                         'employer_note' => 'Hồ sơ trình bày rõ ràng, đang đối chiếu thêm mức kỳ vọng thu nhập.',
                     ]);
             }
+            Cache::forever('schema_job_applying_rating_ready', true);
         } catch (\Throwable $e) {
         }
     }
@@ -61,6 +66,9 @@ class EmployerController extends Controller
 
     private function ensureMetaColumns(): void
     {
+        if (Cache::get('schema_job_applying_meta_ready')) {
+            return;
+        }
         try {
             if (!Schema::hasColumn('job_applying', 'meta_history')) {
                 Schema::table('job_applying', function ($t) {
@@ -73,6 +81,7 @@ class EmployerController extends Controller
             if (!empty($col) && strpos($col[0]->Type, 'VIEWED') === false) {
                 DB::statement("ALTER TABLE job_applying MODIFY status ENUM('WAITING','VIEWED','BROWSING_RESUME','RESUME_FAILED','BROWSING_INTERVIEW','INTERVIEW_FAILED','PASSED') NOT NULL DEFAULT 'WAITING'");
             }
+            Cache::forever('schema_job_applying_meta_ready', true);
         } catch (\Throwable $e) {
         }
     }
@@ -213,6 +222,47 @@ class EmployerController extends Controller
             $statusFilter = [$req->status];
         }
 
+        if ($req->boolean('count_only')) {
+            $count = DB::table('job_applying')
+                ->whereIn('job_id', $job_ids)
+                ->when($statusFilter !== null, function ($q) use ($statusFilter) {
+                    return $q->whereIn('status', $statusFilter);
+                })
+                ->count();
+            return response()->json(['count' => $count]);
+        }
+
+        if ($req->boolean('compact')) {
+            $compactRows = DB::table('job_applying')
+                ->join('jobs', 'job_applying.job_id', '=', 'jobs.id')
+                ->join('candidates', 'job_applying.candidate_id', '=', 'candidates.id')
+                ->when($statusFilter !== null, function ($q) use ($statusFilter) {
+                    return $q->whereIn('job_applying.status', $statusFilter);
+                })
+                ->whereIn('job_applying.job_id', $job_ids)
+                ->when($keyword != null && trim($keyword) !== '', function ($query) use ($keyword) {
+                    $kw = '%' . strtolower(trim($keyword)) . '%';
+                    return $query->where(function ($query2) use ($kw) {
+                        $query2->whereRaw('LOWER(jobs.jname) LIKE ?', [$kw])
+                            ->orWhereRaw('LOWER(candidates.email) LIKE ?', [$kw])
+                            ->orWhereRaw("LOWER(CONCAT(COALESCE(candidates.firstname,''), ' ', COALESCE(candidates.lastname,''))) LIKE ?", [$kw])
+                            ->orWhereRaw("LOWER(CONCAT(COALESCE(candidates.lastname,''), ' ', COALESCE(candidates.firstname,''))) LIKE ?", [$kw]);
+                    });
+                })
+                ->selectRaw('candidates.id as id, candidates.firstname, candidates.lastname, candidates.email,
+                            job_applying.job_id, job_applying.candidate_id, job_applying.cv_link,
+                            job_applying.status, job_applying.rating, job_applying.created_at, job_applying.updated_at,
+                            jobs.jname, DATE_FORMAT(job_applying.created_at, "%H:%i %d/%m/%Y") as appliedTime')
+                ->orderByDesc('job_applying.created_at')
+                ->get();
+
+            foreach ($compactRows as $r) {
+                $r->app_code = 'app_' . substr(md5($r->job_id . '_' . $r->candidate_id), 0, 12);
+                $r->jcode = 'jb_' . substr(md5('job_' . $r->job_id), 0, 12);
+            }
+            return response()->json($compactRows);
+        }
+
         $candidates = DB::table('job_applying')
             ->join('jobs', 'job_applying.job_id', '=', 'jobs.id')
             ->join('candidates', 'job_applying.candidate_id', '=', 'candidates.id')
@@ -282,6 +332,11 @@ class EmployerController extends Controller
         $resumesById = !empty($resumeIds)
             ? DB::table('resumes')->whereIn('id', array_unique($resumeIds))->get()->keyBy('id')
             : collect();
+        $applyCountsByCand = DB::table('job_applying')
+            ->whereIn('job_id', $job_ids)
+            ->selectRaw('candidate_id, COUNT(*) as cnt')
+            ->groupBy('candidate_id')
+            ->pluck('cnt', 'candidate_id');
 
         foreach ($candidates as $cand) {
             $rid = $cand->submitted_resume_id;
@@ -524,8 +579,9 @@ class EmployerController extends Controller
             $cand->interviews = $interviews;
             $cand->comments = $comments;
             unset($cand->meta_history, $cand->meta_interviews, $cand->meta_comments);
-            $cand->apply_count = DB::table('job_applying')->where('candidate_id', $cand->candidate_id)->whereIn('job_id', $job_ids)->count();
+            $cand->apply_count = (int) ($applyCountsByCand[$cand->candidate_id] ?? 1);
             $cand->job_requirement = trim(strip_tags(mb_substr((string) ($cand->job_description ?? ''), 0, 420, 'UTF-8')));
+            unset($cand->job_description);
 
             $cand->ai_score = $rawScore;
             $cand->ai_label = $aiLabel;

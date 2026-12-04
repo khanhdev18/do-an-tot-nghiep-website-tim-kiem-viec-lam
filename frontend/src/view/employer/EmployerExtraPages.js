@@ -78,12 +78,15 @@ const pageCss = `
 @media(max-width:560px){.ep-kpis{grid-template-columns:1fr}}
 `;
 
+const _empDataCache = new Map();
+
 function useEmployerData() {
   const company = useSelector((state) => state.employerAuth.current.employer);
   const isAuth = useSelector((state) => state.employerAuth.isAuth);
-  const [jobs, setJobs] = useState([]);
-  const [candidates, setCandidates] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const cached = company?.id ? _empDataCache.get(company.id) : null;
+  const [jobs, setJobs] = useState(cached?.jobs || []);
+  const [candidates, setCandidates] = useState(cached?.candidates || []);
+  const [loading, setLoading] = useState(!cached);
 
   useEffect(() => {
     let active = true;
@@ -92,12 +95,26 @@ function useEmployerData() {
         setLoading(false);
         return;
       }
-      setLoading(true);
+      const existing = _empDataCache.get(company.id);
+      if (existing) {
+        setJobs(existing.jobs);
+        setCandidates(existing.candidates);
+        setLoading(false);
+      } else {
+        setLoading(true);
+      }
       try {
-        const jobRes = await employerApi.getJobList(company.id, "").catch(() => []);
-        if (active) setJobs(Array.isArray(jobRes) ? jobRes : []);
-        const candRes = await employerApi.getCandidateList("", "", "").catch(() => []);
-        if (active) setCandidates(Array.isArray(candRes) ? candRes : []);
+        const [jobRes, candRes] = await Promise.all([
+          employerApi.getJobList(company.id, "").catch(() => []),
+          employerApi.getCandidateListCompact("", "", "").catch(() => []),
+        ]);
+        const nextJobs = Array.isArray(jobRes) ? jobRes : [];
+        const nextCands = Array.isArray(candRes) ? candRes : [];
+        _empDataCache.set(company.id, { jobs: nextJobs, candidates: nextCands, ts: Date.now() });
+        if (active) {
+          setJobs(nextJobs);
+          setCandidates(nextCands);
+        }
       } finally {
         if (active) setLoading(false);
       }

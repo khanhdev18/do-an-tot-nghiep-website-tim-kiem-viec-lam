@@ -32,6 +32,17 @@ const employerApi = {
     let url = `${prefix}/getCandidateList?${params.toString()}`;
     return employerAxios.get(url);
   },
+  getCandidateListCompact: (keyword, status, skill) => {
+    const params = new URLSearchParams();
+    if (keyword) params.append("keyword", keyword);
+    if (status) params.append("status", status);
+    if (skill) params.append("skill", skill);
+    params.append("compact", "1");
+    return employerAxios.get(`${prefix}/getCandidateList?${params.toString()}`);
+  },
+  getCandidateCount: (status = "WAITING") => {
+    return employerAxios.get(`${prefix}/getCandidateList?status=${encodeURIComponent(status)}&count_only=1`);
+  },
   processApplying: (data) => {
     return employerAxios.post(`${prefix}/processApplying`, data);
   },

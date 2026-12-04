@@ -263,6 +263,7 @@ function Layout(props) {
     let isMounted = true;
     const token = localStorage.getItem("employer_jwt");
     if (!token) {
+      sessionStorage.removeItem("emp_me_cache");
       dispatch(employerAuthActions.logout());
       nav("/employer/login", { replace: true });
       setIsCheckingAuth(false);
@@ -271,6 +272,14 @@ function Layout(props) {
       };
     }
 
+    try {
+      const cached = JSON.parse(sessionStorage.getItem("emp_me_cache") || "null");
+      if (cached && cached.token === token && cached.user?.employer) {
+        dispatch(employerAuthActions.setUser(cached.user));
+        setIsCheckingAuth(false);
+      }
+    } catch {}
+
     authApi
       .getMe(2)
       .then((user) => {
@@ -278,10 +287,12 @@ function Layout(props) {
         if (Number(user.role) !== 2 || !user.employer) {
           throw new Error("Phiên đăng nhập không thuộc tài khoản nhà tuyển dụng.");
         }
+        sessionStorage.setItem("emp_me_cache", JSON.stringify({ token, user }));
         dispatch(employerAuthActions.setUser(user));
       })
       .catch(() => {
         if (!isMounted) return;
+        sessionStorage.removeItem("emp_me_cache");
         localStorage.removeItem("employer_jwt");
         dispatch(employerAuthActions.logout());
         nav("/employer/login", { replace: true });
@@ -303,11 +314,10 @@ function Layout(props) {
     let active = true;
     const loadUnread = () => {
       employerApi
-        .getCandidateList("", "WAITING", "")
+        .getCandidateCount("WAITING")
         .then((res) => {
           if (!active) return;
-          const rows = Array.isArray(res) ? res : res?.data || [];
-          setUnreadCvCount(rows.length);
+          setUnreadCvCount(Number(res?.count ?? 0));
         })
         .catch(() => {
           if (active) setUnreadCvCount(0);
@@ -319,7 +329,7 @@ function Layout(props) {
       active = false;
       window.removeEventListener("employer:cv-badge-refresh", loadUnread);
     };
-  }, [isAuth, company?.id, currentPage]);
+  }, [isAuth, company?.id]);
 
   if (isCheckingAuth || !isAuth) return null;
 
@@ -572,288 +582,288 @@ function Layout(props) {
                   )}
                 </div>
 
-              {/* Danh sách Menu */}
-              <div className="d-flex flex-column gap-1 flex-grow-1" style={{ fontSize: "14px" }}>
-                {[
-                  { url: "/employer/app/tong-quan", label: "Bảng tin", icon: <BsSpeedometer2 /> },
-                  { url: "/employer/app/chien-dich", label: "Chiến dịch tuyển dụng", icon: <BsLightningCharge /> },
-                  { url: "/employer/app/tin-tuyen-dung", label: "Tin tuyển dụng", icon: <BsFileEarmarkText /> },
-                ].map((m) => {
-                  const active = isActivePath(m.url);
-                  return (
-                    <div
-                      key={m.url}
-                      className={`d-flex align-items-center ${sidebarCollapsed ? "justify-content-center px-2" : "gap-3 px-3"} py-2 rounded-3 pointer`}
-                      style={{
-                        backgroundColor: active ? "#123c4f" : "transparent",
-                        color: active ? "#fff" : "#cbd5e1",
-                        borderLeft: active ? "3px solid #00b4e6" : "3px solid transparent",
-                        fontWeight: active ? 600 : 400,
-                      }}
-                      title={m.label}
-                      onClick={() => handleChangePage(m.url)}
-                    >
-                      <span className="fs-6" style={{ color: active ? "#00b4e6" : "#94a3b8" }}>
-                        {m.icon}
-                      </span>
-                      {!sidebarCollapsed && <span>{m.label}</span>}
-                    </div>
-                  );
-                })}
+                {/* Danh sách Menu */}
+                <div className="d-flex flex-column gap-1 flex-grow-1" style={{ fontSize: "14px" }}>
+                  {[
+                    { url: "/employer/app/tong-quan", label: "Bảng tin", icon: <BsSpeedometer2 /> },
+                    { url: "/employer/app/chien-dich", label: "Chiến dịch tuyển dụng", icon: <BsLightningCharge /> },
+                    { url: "/employer/app/tin-tuyen-dung", label: "Tin tuyển dụng", icon: <BsFileEarmarkText /> },
+                  ].map((m) => {
+                    const active = isActivePath(m.url);
+                    return (
+                      <div
+                        key={m.url}
+                        className={`d-flex align-items-center ${sidebarCollapsed ? "justify-content-center px-2" : "gap-3 px-3"} py-2 rounded-3 pointer`}
+                        style={{
+                          backgroundColor: active ? "#123c4f" : "transparent",
+                          color: active ? "#fff" : "#cbd5e1",
+                          borderLeft: active ? "3px solid #00b4e6" : "3px solid transparent",
+                          fontWeight: active ? 600 : 400,
+                        }}
+                        title={m.label}
+                        onClick={() => handleChangePage(m.url)}
+                      >
+                        <span className="fs-6" style={{ color: active ? "#00b4e6" : "#94a3b8" }}>
+                          {m.icon}
+                        </span>
+                        {!sidebarCollapsed && <span>{m.label}</span>}
+                      </div>
+                    );
+                  })}
 
-                {/* Nhóm menu Quản lý CV */}
-                <div>
-                  <div
-                    className={`d-flex align-items-center ${sidebarCollapsed ? "justify-content-center px-2" : "justify-content-between px-3"} py-2 rounded-3 pointer`}
-                    style={{
-                      backgroundColor:
-                        isActivePath("/employer/app/ho-so-ung-tuyen") || isActivePath("/employer/app/yeu-cau-ket-noi")
-                          ? "#123c4f"
-                          : "transparent",
-                      color:
-                        isActivePath("/employer/app/ho-so-ung-tuyen") || isActivePath("/employer/app/yeu-cau-ket-noi")
-                          ? "#fff"
-                          : "#cbd5e1",
-                      borderLeft:
-                        isActivePath("/employer/app/ho-so-ung-tuyen") || isActivePath("/employer/app/yeu-cau-ket-noi")
-                          ? "3px solid #00b4e6"
-                          : "3px solid transparent",
-                    }}
-                    title="Quản lý CV"
-                    onClick={() =>
-                      sidebarCollapsed
-                        ? handleChangePage("/employer/app/ho-so-ung-tuyen")
-                        : setCvMenuOpen(!cvMenuOpen)
-                    }
-                  >
-                    <span className="d-flex align-items-center gap-3">
-                      <BsPeople className="fs-6" style={{ color: "#94a3b8" }} />
-                      {!sidebarCollapsed && <span>Quản lý CV</span>}
-                    </span>
-                    {!sidebarCollapsed && (
-                      <span className="d-flex align-items-center gap-2">
-                        {unreadCvCount > 0 && (
-                          <span
-                            className="badge rounded-pill"
-                            style={{
-                              backgroundColor: "#ef4444",
-                              color: "#fff",
-                              fontSize: "11px",
-                              fontWeight: 700,
-                              padding: "3px 7px",
-                            }}
-                          >
-                            {unreadCvCount > 99 ? "99+" : unreadCvCount}
-                          </span>
-                        )}
-                        {cvMenuOpen ? <BsChevronUp style={{ fontSize: "11px" }} /> : <BsChevronDown style={{ fontSize: "11px" }} />}
+                  {/* Nhóm menu Quản lý CV */}
+                  <div>
+                    <div
+                      className={`d-flex align-items-center ${sidebarCollapsed ? "justify-content-center px-2" : "justify-content-between px-3"} py-2 rounded-3 pointer`}
+                      style={{
+                        backgroundColor:
+                          isActivePath("/employer/app/ho-so-ung-tuyen") || isActivePath("/employer/app/yeu-cau-ket-noi")
+                            ? "#123c4f"
+                            : "transparent",
+                        color:
+                          isActivePath("/employer/app/ho-so-ung-tuyen") || isActivePath("/employer/app/yeu-cau-ket-noi")
+                            ? "#fff"
+                            : "#cbd5e1",
+                        borderLeft:
+                          isActivePath("/employer/app/ho-so-ung-tuyen") || isActivePath("/employer/app/yeu-cau-ket-noi")
+                            ? "3px solid #00b4e6"
+                            : "3px solid transparent",
+                      }}
+                      title="Quản lý CV"
+                      onClick={() =>
+                        sidebarCollapsed
+                          ? handleChangePage("/employer/app/ho-so-ung-tuyen")
+                          : setCvMenuOpen(!cvMenuOpen)
+                      }
+                    >
+                      <span className="d-flex align-items-center gap-3">
+                        <BsPeople className="fs-6" style={{ color: "#94a3b8" }} />
+                        {!sidebarCollapsed && <span>Quản lý CV</span>}
                       </span>
+                      {!sidebarCollapsed && (
+                        <span className="d-flex align-items-center gap-2">
+                          {unreadCvCount > 0 && (
+                            <span
+                              className="badge rounded-pill"
+                              style={{
+                                backgroundColor: "#ef4444",
+                                color: "#fff",
+                                fontSize: "11px",
+                                fontWeight: 700,
+                                padding: "3px 7px",
+                              }}
+                            >
+                              {unreadCvCount > 99 ? "99+" : unreadCvCount}
+                            </span>
+                          )}
+                          {cvMenuOpen ? <BsChevronUp style={{ fontSize: "11px" }} /> : <BsChevronDown style={{ fontSize: "11px" }} />}
+                        </span>
+                      )}
+                    </div>
+
+                    {!sidebarCollapsed && cvMenuOpen && (
+                      <div
+                        className="ms-4 ps-3 d-flex flex-column gap-1 my-1"
+                        style={{ borderLeft: "1px solid rgba(255,255,255,.15)" }}
+                      >
+                        {[
+                          { url: "/employer/app/ho-so-ung-tuyen", label: "CV ứng tuyển" },
+                          { url: "/employer/app/yeu-cau-ket-noi", label: "Quản lý yêu cầu kết nối CV" },
+                        ].map((sub) => {
+                          const active = isActivePath(sub.url);
+                          return (
+                            <div
+                              key={sub.url}
+                              className="px-2 py-2 rounded-2 pointer"
+                              style={{
+                                fontSize: "13px",
+                                color: active ? "#00b4e6" : "#cbd5e1",
+                                fontWeight: active ? 600 : 400,
+                                backgroundColor: active ? "rgba(0,180,230,.1)" : "transparent",
+                              }}
+                              onClick={() => handleChangePage(sub.url)}
+                            >
+                              {sub.label}
+                            </div>
+                          );
+                        })}
+                      </div>
                     )}
                   </div>
 
-                  {!sidebarCollapsed && cvMenuOpen && (
-                    <div
-                      className="ms-4 ps-3 d-flex flex-column gap-1 my-1"
-                      style={{ borderLeft: "1px solid rgba(255,255,255,.15)" }}
-                    >
-                      {[
-                        { url: "/employer/app/ho-so-ung-tuyen", label: "CV ứng tuyển" },
-                        { url: "/employer/app/yeu-cau-ket-noi", label: "Quản lý yêu cầu kết nối CV" },
-                      ].map((sub) => {
-                        const active = isActivePath(sub.url);
-                        return (
-                          <div
-                            key={sub.url}
-                            className="px-2 py-2 rounded-2 pointer"
-                            style={{
-                              fontSize: "13px",
-                              color: active ? "#00b4e6" : "#cbd5e1",
-                              fontWeight: active ? 600 : 400,
-                              backgroundColor: active ? "rgba(0,180,230,.1)" : "transparent",
-                            }}
-                            onClick={() => handleChangePage(sub.url)}
-                          >
-                            {sub.label}
-                          </div>
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
+                  {/* Lịch phỏng vấn */}
+                  {(() => {
+                    const active = isActivePath("/employer/app/lich-phong-van");
+                    return (
+                      <div
+                        className={`d-flex align-items-center ${sidebarCollapsed ? "justify-content-center px-2" : "gap-3 px-3"} py-2 rounded-3 pointer`}
+                        style={{
+                          backgroundColor: active ? "#123c4f" : "transparent",
+                          color: active ? "#fff" : "#cbd5e1",
+                          borderLeft: active ? "3px solid #00b4e6" : "3px solid transparent",
+                          fontWeight: active ? 600 : 400,
+                        }}
+                        title="Lịch phỏng vấn"
+                        onClick={() => handleChangePage("/employer/app/lich-phong-van")}
+                      >
+                        <span className="fs-6" style={{ color: active ? "#00b4e6" : "#94a3b8" }}>
+                          <BsCalendar3 />
+                        </span>
+                        {!sidebarCollapsed && <span>Lịch phỏng vấn</span>}
+                      </div>
+                    );
+                  })()}
 
-                {/* Lịch phỏng vấn */}
-                {(() => {
-                  const active = isActivePath("/employer/app/lich-phong-van");
-                  return (
+                  {/* Nhóm menu Nguồn ứng viên */}
+                  <div>
                     <div
-                      className={`d-flex align-items-center ${sidebarCollapsed ? "justify-content-center px-2" : "gap-3 px-3"} py-2 rounded-3 pointer`}
-                      style={{
-                        backgroundColor: active ? "#123c4f" : "transparent",
-                        color: active ? "#fff" : "#cbd5e1",
-                        borderLeft: active ? "3px solid #00b4e6" : "3px solid transparent",
-                        fontWeight: active ? 600 : 400,
-                      }}
-                      title="Lịch phỏng vấn"
-                      onClick={() => handleChangePage("/employer/app/lich-phong-van")}
+                      className={`d-flex align-items-center ${sidebarCollapsed ? "justify-content-center px-2" : "justify-content-between px-3"} py-2 rounded-3 pointer`}
+                      style={{ color: "#cbd5e1" }}
+                      title="Nguồn ứng viên"
+                      onClick={() =>
+                        sidebarCollapsed
+                          ? handleChangePage("/employer/app/tim-ung-vien")
+                          : setTalentMenuOpen(!talentMenuOpen)
+                      }
                     >
-                      <span className="fs-6" style={{ color: active ? "#00b4e6" : "#94a3b8" }}>
-                        <BsCalendar3 />
+                      <span className="d-flex align-items-center gap-3">
+                        <BsFolder2Open className="fs-6" style={{ color: "#94a3b8" }} />
+                        {!sidebarCollapsed && <span>Nguồn ứng viên</span>}
                       </span>
-                      {!sidebarCollapsed && <span>Lịch phỏng vấn</span>}
+                      {!sidebarCollapsed &&
+                        (talentMenuOpen ? <BsChevronUp style={{ fontSize: "11px" }} /> : <BsChevronDown style={{ fontSize: "11px" }} />)}
                     </div>
-                  );
-                })()}
 
-                {/* Nhóm menu Nguồn ứng viên */}
-                <div>
-                  <div
-                    className={`d-flex align-items-center ${sidebarCollapsed ? "justify-content-center px-2" : "justify-content-between px-3"} py-2 rounded-3 pointer`}
-                    style={{ color: "#cbd5e1" }}
-                    title="Nguồn ứng viên"
-                    onClick={() =>
-                      sidebarCollapsed
-                        ? handleChangePage("/employer/app/tim-ung-vien")
-                        : setTalentMenuOpen(!talentMenuOpen)
-                    }
-                  >
-                    <span className="d-flex align-items-center gap-3">
-                      <BsFolder2Open className="fs-6" style={{ color: "#94a3b8" }} />
-                      {!sidebarCollapsed && <span>Nguồn ứng viên</span>}
-                    </span>
-                    {!sidebarCollapsed &&
-                      (talentMenuOpen ? <BsChevronUp style={{ fontSize: "11px" }} /> : <BsChevronDown style={{ fontSize: "11px" }} />)}
+                    {!sidebarCollapsed && talentMenuOpen && (
+                      <div
+                        className="ms-4 ps-3 d-flex flex-column gap-1 my-1"
+                        style={{ borderLeft: "1px solid rgba(255,255,255,.15)" }}
+                      >
+                        {[
+                          { url: "/employer/app/tim-ung-vien", label: "Tìm CV" },
+                          { url: "/employer/app/kho-ung-vien", label: "Kho ứng viên tiềm năng" },
+                          { url: "/employer/app/ung-vien-bi-chan", label: "Danh sách đen" },
+                        ].map((sub) => {
+                          const active = isActivePath(sub.url);
+                          return (
+                            <div
+                              key={sub.url}
+                              className="px-2 py-2 rounded-2 pointer"
+                              style={{
+                                fontSize: "13px",
+                                color: active ? "#00b4e6" : "#cbd5e1",
+                                fontWeight: active ? 600 : 400,
+                                backgroundColor: active ? "rgba(0,180,230,.1)" : "transparent",
+                              }}
+                              onClick={() => handleChangePage(sub.url)}
+                            >
+                              {sub.label}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
                   </div>
 
-                  {!sidebarCollapsed && talentMenuOpen && (
-                    <div
-                      className="ms-4 ps-3 d-flex flex-column gap-1 my-1"
-                      style={{ borderLeft: "1px solid rgba(255,255,255,.15)" }}
-                    >
-                      {[
-                        { url: "/employer/app/tim-ung-vien", label: "Tìm CV" },
-                        { url: "/employer/app/kho-ung-vien", label: "Kho ứng viên tiềm năng" },
-                        { url: "/employer/app/ung-vien-bi-chan", label: "Danh sách đen" },
-                      ].map((sub) => {
-                        const active = isActivePath(sub.url);
-                        return (
-                          <div
-                            key={sub.url}
-                            className="px-2 py-2 rounded-2 pointer"
-                            style={{
-                              fontSize: "13px",
-                              color: active ? "#00b4e6" : "#cbd5e1",
-                              fontWeight: active ? 600 : 400,
-                              backgroundColor: active ? "rgba(0,180,230,.1)" : "transparent",
-                            }}
-                            onClick={() => handleChangePage(sub.url)}
-                          >
-                            {sub.label}
-                          </div>
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
+                  {/* Trang công ty */}
+                  {(() => {
+                    const active = isActivePath("/employer/app/trang-cong-ty");
+                    return (
+                      <div
+                        className={`d-flex align-items-center ${sidebarCollapsed ? "justify-content-center px-2" : "gap-3 px-3"} py-2 rounded-3 pointer`}
+                        style={{
+                          backgroundColor: active ? "#123c4f" : "transparent",
+                          color: active ? "#fff" : "#cbd5e1",
+                          borderLeft: active ? "3px solid #00b4e6" : "3px solid transparent",
+                          fontWeight: active ? 600 : 400,
+                        }}
+                        title="Trang công ty"
+                        onClick={() => handleChangePage("/employer/app/trang-cong-ty")}
+                      >
+                        <span className="fs-6" style={{ color: active ? "#00b4e6" : "#94a3b8" }}>
+                          <BsWindow />
+                        </span>
+                        {!sidebarCollapsed && <span>Trang công ty</span>}
+                      </div>
+                    );
+                  })()}
 
-                {/* Trang công ty */}
-                {(() => {
-                  const active = isActivePath("/employer/app/trang-cong-ty");
-                  return (
+                  {/* Nhóm menu Tài khoản */}
+                  <div>
                     <div
-                      className={`d-flex align-items-center ${sidebarCollapsed ? "justify-content-center px-2" : "gap-3 px-3"} py-2 rounded-3 pointer`}
-                      style={{
-                        backgroundColor: active ? "#123c4f" : "transparent",
-                        color: active ? "#fff" : "#cbd5e1",
-                        borderLeft: active ? "3px solid #00b4e6" : "3px solid transparent",
-                        fontWeight: active ? 600 : 400,
-                      }}
-                      title="Trang công ty"
-                      onClick={() => handleChangePage("/employer/app/trang-cong-ty")}
+                      className={`d-flex align-items-center ${sidebarCollapsed ? "justify-content-center px-2" : "justify-content-between px-3"} py-2 rounded-3 pointer`}
+                      style={{ color: "#cbd5e1" }}
+                      title="Tài khoản"
+                      onClick={() =>
+                        sidebarCollapsed
+                          ? handleChangePage("/employer/app/cai-dat/thong-tin-tai-khoan")
+                          : setAccountMenuOpen(!accountMenuOpen)
+                      }
                     >
-                      <span className="fs-6" style={{ color: active ? "#00b4e6" : "#94a3b8" }}>
-                        <BsWindow />
+                      <span className="d-flex align-items-center gap-3">
+                        <BsPersonBadge className="fs-6" style={{ color: "#94a3b8" }} />
+                        {!sidebarCollapsed && <span>Tài khoản</span>}
                       </span>
-                      {!sidebarCollapsed && <span>Trang công ty</span>}
+                      {!sidebarCollapsed &&
+                        (accountMenuOpen ? <BsChevronUp style={{ fontSize: "11px" }} /> : <BsChevronDown style={{ fontSize: "11px" }} />)}
                     </div>
-                  );
-                })()}
 
-                {/* Nhóm menu Tài khoản */}
-                <div>
-                  <div
-                    className={`d-flex align-items-center ${sidebarCollapsed ? "justify-content-center px-2" : "justify-content-between px-3"} py-2 rounded-3 pointer`}
-                    style={{ color: "#cbd5e1" }}
-                    title="Tài khoản"
-                    onClick={() =>
-                      sidebarCollapsed
-                        ? handleChangePage("/employer/app/cai-dat/thong-tin-tai-khoan")
-                        : setAccountMenuOpen(!accountMenuOpen)
-                    }
-                  >
-                    <span className="d-flex align-items-center gap-3">
-                      <BsPersonBadge className="fs-6" style={{ color: "#94a3b8" }} />
-                      {!sidebarCollapsed && <span>Tài khoản</span>}
-                    </span>
-                    {!sidebarCollapsed &&
-                      (accountMenuOpen ? <BsChevronUp style={{ fontSize: "11px" }} /> : <BsChevronDown style={{ fontSize: "11px" }} />)}
+                    {!sidebarCollapsed && accountMenuOpen && (
+                      <div
+                        className="ms-4 ps-3 d-flex flex-column gap-1 my-1"
+                        style={{ borderLeft: "1px solid rgba(255,255,255,.15)" }}
+                      >
+                        {[
+                          { url: "/employer/app/thong-bao", label: "Thông báo hệ thống" },
+                          { url: "/employer/app/lich-su-hoat-dong", label: "Lịch sử hoạt động" },
+                          { url: "/employer/app/cai-dat/thong-tin-tai-khoan", label: "Cài đặt tài khoản" },
+                        ].map((sub) => {
+                          const active = isActivePath(sub.url);
+                          return (
+                            <div
+                              key={sub.url}
+                              className="px-2 py-2 rounded-2 pointer"
+                              style={{
+                                fontSize: "13px",
+                                color: active ? "#00b4e6" : "#cbd5e1",
+                                fontWeight: active ? 600 : 400,
+                                backgroundColor: active ? "rgba(0,180,230,.1)" : "transparent",
+                              }}
+                              onClick={() => handleChangePage(sub.url)}
+                            >
+                              {sub.label}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
                   </div>
-
-                  {!sidebarCollapsed && accountMenuOpen && (
-                    <div
-                      className="ms-4 ps-3 d-flex flex-column gap-1 my-1"
-                      style={{ borderLeft: "1px solid rgba(255,255,255,.15)" }}
-                    >
-                      {[
-                        { url: "/employer/app/thong-bao", label: "Thông báo hệ thống" },
-                        { url: "/employer/app/lich-su-hoat-dong", label: "Lịch sử hoạt động" },
-                        { url: "/employer/app/cai-dat/thong-tin-tai-khoan", label: "Cài đặt tài khoản" },
-                      ].map((sub) => {
-                        const active = isActivePath(sub.url);
-                        return (
-                          <div
-                            key={sub.url}
-                            className="px-2 py-2 rounded-2 pointer"
-                            style={{
-                              fontSize: "13px",
-                              color: active ? "#00b4e6" : "#cbd5e1",
-                              fontWeight: active ? 600 : 400,
-                              backgroundColor: active ? "rgba(0,180,230,.1)" : "transparent",
-                            }}
-                            onClick={() => handleChangePage(sub.url)}
-                          >
-                            {sub.label}
-                          </div>
-                        );
-                      })}
-                    </div>
-                  )}
                 </div>
-              </div>
 
-              {/* Thu gọn menu */}
-              <div
-                className="pt-2 mt-3"
-                style={{ borderTop: "1px solid rgba(255,255,255,.1)" }}
-              >
-                <button
-                  type="button"
-                  className={`btn btn-sm w-100 d-flex align-items-center ${sidebarCollapsed ? "justify-content-center" : "gap-2 px-3"} py-2 text-start border-0`}
-                  style={{ backgroundColor: "transparent", color: "#cbd5e1", fontSize: "13.5px" }}
-                  onClick={() => setSidebarCollapsed((v) => !v)}
+                {/* Thu gọn menu */}
+                <div
+                  className="pt-2 mt-3"
+                  style={{ borderTop: "1px solid rgba(255,255,255,.1)" }}
                 >
-                  {sidebarCollapsed ? <BsArrowBarRight className="fs-6" /> : <BsArrowBarLeft className="fs-6" />}
-                  {!sidebarCollapsed && <span>Thu gọn menu</span>}
-                </button>
-              </div>
-            </aside>
-          )}
+                  <button
+                    type="button"
+                    className={`btn btn-sm w-100 d-flex align-items-center ${sidebarCollapsed ? "justify-content-center" : "gap-2 px-3"} py-2 text-start border-0`}
+                    style={{ backgroundColor: "transparent", color: "#cbd5e1", fontSize: "13.5px" }}
+                    onClick={() => setSidebarCollapsed((v) => !v)}
+                  >
+                    {sidebarCollapsed ? <BsArrowBarRight className="fs-6" /> : <BsArrowBarLeft className="fs-6" />}
+                    {!sidebarCollapsed && <span>Thu gọn menu</span>}
+                  </button>
+                </div>
+              </aside>
+            )}
 
-          {/* VÙNG BÊN PHẢI: NỘI DUNG CHÍNH */}
-          <div className="flex-grow-1 d-flex flex-column min-w-0">
-            <main className="flex-grow-1 p-3 p-md-4 w-100" style={{ backgroundColor: "#f3f6f9" }}>
-              {props.children}
-            </main>
-          </div>
+            {/* VÙNG BÊN PHẢI: NỘI DUNG CHÍNH */}
+            <div className="flex-grow-1 d-flex flex-column min-w-0">
+              <main className="flex-grow-1 p-3 p-md-4 w-100" style={{ backgroundColor: "#f3f6f9" }}>
+                {props.children}
+              </main>
+            </div>
           </div>
         </div>
       )}

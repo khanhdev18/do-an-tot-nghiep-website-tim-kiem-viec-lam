@@ -1,57 +1,57 @@
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
-import { createContext, useState } from "react";
+import { createContext, lazy, Suspense, useState } from "react";
 import { ToastContainer } from "react-toastify";
-import Home from "./view/candidate/Home";
-import CompanyList from "./view/candidate/CompanyList";
-import Company from "./view/candidate/Company";
-import JobList from "./view/candidate/JobList";
-import Job from "./view/candidate/Job";
-import NearbyJobs from "./view/candidate/NearbyJobs";
-import Blog from "./view/candidate/Blog";
-import CvTemplates, { CvTemplateDetail } from "./view/candidate/CvTemplates";
-import CvEditor from "./view/candidate/CvEditor";
-import CvSavedPage from "./view/candidate/CvSavedPage";
-import CompareJobs from "./view/candidate/CompareJobs";
-import { AboutPage, ContactPage, HelpPage } from "./view/candidate/InfoPages";
-import EmployerLayout from "./view/employer/layouts/Layout";
-import EmployerLogin from "./view/employer/auth/Login";
-import EmployerDashboard from "./view/employer/Dashboard";
-import CampaignDetailPage from "./view/employer/CampaignDetailPage";
-import CompanyProfile from "./view/employer/CompanyProfile";
-import CandidateList from "./view/employer/candidates/CandidateList";
-import ApplicationsPage from "./view/employer/candidates/ApplicationsPage";
-import JobManagement from "./view/employer/jobs/JobManagement";
-import JobCreatePage from "./view/employer/jobs/JobCreatePage";
-import {
-  CampaignsPage,
-  CampaignCreatePage,
-  TalentPoolPage,
-  BlacklistPage,
-  ActivityHistoryPage,
-  EmployerSettingsPage,
-  SystemNotificationsPage,
-  InterviewSchedulePage,
-  ConnectionRequestsPage,
-} from "./view/employer/EmployerExtraPages";
-import CandidateLayout from "./view/candidate/management/layouts/CandidateLayout";
-import AppliedJobs from "./view/candidate/management/AppliedJobs";
-import SavedJobs from "./view/candidate/management/SavedJobs";
-import Signup from "./view/candidate/auth/Signup";
-import LoginPage from "./view/candidate/auth/LoginPage";
-import CompleteProfile from "./view/candidate/management/CompleteProfile";
 import Layout from "./view/candidate/layouts/Layout";
-import Profile from "./view/candidate/management/profile";
-import Resume from "./view/candidate/management/resumes";
-import Template from "./view/candidate/management/resumes/templates";
-import {
-  RecommendedJobsPage,
-  FollowedCompaniesPage,
-  EmployerInvitationsPage,
-  JobAlertSettingsPage,
-  EmailSettingsPage,
-  SecuritySettingsPage,
-  ChangePasswordPage,
-} from "./view/candidate/management/AccountPages";
+import EmployerLayout from "./view/employer/layouts/Layout";
+import CandidateLayout from "./view/candidate/management/layouts/CandidateLayout";
+
+const Home = lazy(() => import("./view/candidate/Home"));
+const CompanyList = lazy(() => import("./view/candidate/CompanyList"));
+const Company = lazy(() => import("./view/candidate/Company"));
+const JobList = lazy(() => import("./view/candidate/JobList"));
+const Job = lazy(() => import("./view/candidate/Job"));
+const NearbyJobs = lazy(() => import("./view/candidate/NearbyJobs"));
+const Blog = lazy(() => import("./view/candidate/Blog"));
+const CvTemplates = lazy(() => import("./view/candidate/CvTemplates"));
+const CvTemplateDetail = lazy(() => import("./view/candidate/CvTemplates").then((m) => ({ default: m.CvTemplateDetail })));
+const CvEditor = lazy(() => import("./view/candidate/CvEditor"));
+const CvSavedPage = lazy(() => import("./view/candidate/CvSavedPage"));
+const CompareJobs = lazy(() => import("./view/candidate/CompareJobs"));
+const AboutPage = lazy(() => import("./view/candidate/InfoPages").then((m) => ({ default: m.AboutPage })));
+const ContactPage = lazy(() => import("./view/candidate/InfoPages").then((m) => ({ default: m.ContactPage })));
+const HelpPage = lazy(() => import("./view/candidate/InfoPages").then((m) => ({ default: m.HelpPage })));
+const EmployerLogin = lazy(() => import("./view/employer/auth/Login"));
+const EmployerDashboard = lazy(() => import("./view/employer/Dashboard"));
+const CampaignDetailPage = lazy(() => import("./view/employer/CampaignDetailPage"));
+const CompanyProfile = lazy(() => import("./view/employer/CompanyProfile"));
+const CandidateList = lazy(() => import("./view/employer/candidates/CandidateList"));
+const ApplicationsPage = lazy(() => import("./view/employer/candidates/ApplicationsPage"));
+const JobManagement = lazy(() => import("./view/employer/jobs/JobManagement"));
+const JobCreatePage = lazy(() => import("./view/employer/jobs/JobCreatePage"));
+const CampaignsPage = lazy(() => import("./view/employer/EmployerExtraPages").then((m) => ({ default: m.CampaignsPage })));
+const CampaignCreatePage = lazy(() => import("./view/employer/EmployerExtraPages").then((m) => ({ default: m.CampaignCreatePage })));
+const TalentPoolPage = lazy(() => import("./view/employer/EmployerExtraPages").then((m) => ({ default: m.TalentPoolPage })));
+const BlacklistPage = lazy(() => import("./view/employer/EmployerExtraPages").then((m) => ({ default: m.BlacklistPage })));
+const ActivityHistoryPage = lazy(() => import("./view/employer/EmployerExtraPages").then((m) => ({ default: m.ActivityHistoryPage })));
+const EmployerSettingsPage = lazy(() => import("./view/employer/EmployerExtraPages").then((m) => ({ default: m.EmployerSettingsPage })));
+const SystemNotificationsPage = lazy(() => import("./view/employer/EmployerExtraPages").then((m) => ({ default: m.SystemNotificationsPage })));
+const InterviewSchedulePage = lazy(() => import("./view/employer/EmployerExtraPages").then((m) => ({ default: m.InterviewSchedulePage })));
+const ConnectionRequestsPage = lazy(() => import("./view/employer/EmployerExtraPages").then((m) => ({ default: m.ConnectionRequestsPage })));
+const AppliedJobs = lazy(() => import("./view/candidate/management/AppliedJobs"));
+const SavedJobs = lazy(() => import("./view/candidate/management/SavedJobs"));
+const Signup = lazy(() => import("./view/candidate/auth/Signup"));
+const LoginPage = lazy(() => import("./view/candidate/auth/LoginPage"));
+const CompleteProfile = lazy(() => import("./view/candidate/management/CompleteProfile"));
+const Profile = lazy(() => import("./view/candidate/management/profile"));
+const Resume = lazy(() => import("./view/candidate/management/resumes"));
+const Template = lazy(() => import("./view/candidate/management/resumes/templates"));
+const RecommendedJobsPage = lazy(() => import("./view/candidate/management/AccountPages").then((m) => ({ default: m.RecommendedJobsPage })));
+const FollowedCompaniesPage = lazy(() => import("./view/candidate/management/AccountPages").then((m) => ({ default: m.FollowedCompaniesPage })));
+const EmployerInvitationsPage = lazy(() => import("./view/candidate/management/AccountPages").then((m) => ({ default: m.EmployerInvitationsPage })));
+const JobAlertSettingsPage = lazy(() => import("./view/candidate/management/AccountPages").then((m) => ({ default: m.JobAlertSettingsPage })));
+const EmailSettingsPage = lazy(() => import("./view/candidate/management/AccountPages").then((m) => ({ default: m.EmailSettingsPage })));
+const SecuritySettingsPage = lazy(() => import("./view/candidate/management/AccountPages").then((m) => ({ default: m.SecuritySettingsPage })));
+const ChangePasswordPage = lazy(() => import("./view/candidate/management/AccountPages").then((m) => ({ default: m.ChangePasswordPage })));
 
 export const AppContext = createContext();
 
@@ -62,7 +62,8 @@ function App() {
     <AppContext.Provider value={{ currentPage, setCurrentPage }}>
       <ToastContainer autoClose={500} position="bottom-right" />
       <BrowserRouter>
-        <Routes>
+        <Suspense fallback={<div className="p-5 text-center text-muted small">Đang tải trang...</div>}>
+          <Routes>
           <Route
             path="*"
             element={
@@ -195,7 +196,8 @@ function App() {
             }
           />
           <Route path="employer/login" element={<EmployerLogin />} />
-        </Routes>
+          </Routes>
+        </Suspense>
       </BrowserRouter>
     </AppContext.Provider>
   );
