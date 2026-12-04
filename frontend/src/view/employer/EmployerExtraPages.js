@@ -26,6 +26,12 @@ import {
   BsInbox,
   BsSend,
   BsFloppy,
+  BsArrowRepeat,
+  BsPrinter,
+  BsDownload,
+  BsFlag,
+  BsPencil,
+  BsCalendarEvent,
 } from "react-icons/bs";
 import { toast } from "react-toastify";
 import dayjs from "dayjs";
@@ -110,9 +116,12 @@ function useEmployerData() {
    ============================================================================ */
 export function CampaignsPage() {
   const nav = useNavigate();
-  const { jobs, setJobs, candidates, loading } = useEmployerData();
+  const { company, jobs, setJobs, candidates, setCandidates, loading } = useEmployerData();
   const [keyword, setKeyword] = useState("");
   const [statusFilter, setStatusFilter] = useState("ALL");
+  const [onlyUnviewed, setOnlyUnviewed] = useState(false);
+  const [onlyExpired, setOnlyExpired] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
   const [customCampaigns, setCustomCampaigns] = useState(() => {
     try {
       return JSON.parse(localStorage.getItem("emp_custom_campaigns") || "[]");
@@ -121,182 +130,279 @@ export function CampaignsPage() {
     }
   });
 
+  const refreshAll = async () => {
+    if (!company?.id) return;
+    setRefreshing(true);
+    try {
+      const [jobRes, candRes] = await Promise.all([
+        employerApi.getJobList(company.id, "").catch(() => []),
+        employerApi.getCandidateList("", "", "").catch(() => []),
+      ]);
+      setJobs(Array.isArray(jobRes) ? jobRes : []);
+      setCandidates(Array.isArray(candRes) ? candRes : []);
+    } finally {
+      setRefreshing(false);
+    }
+  };
+
   const campaigns = useMemo(() => {
+    const today = dayjs().startOf("day");
     const jobCampaigns = jobs.map((j) => {
-      const appCount =
-        Number(j.applicants_count) ||
-        candidates.filter((c) => Number(c.job_id) === Number(j.id) || c.jname === j.jname).length;
-      const interviewCount = candidates.filter(
-        (c) =>
-          (Number(c.job_id) === Number(j.id) || c.jname === j.jname) &&
-          (c.status === "BROWSING_INTERVIEW" || c.status === "PASSED")
-      ).length;
+      const matchedApps = candidates.filter(
+        (c) => Number(c.job_id) === Number(j.id) || c.jname === j.jname
+      );
+      const appCount = matchedApps.length || Number(j.applicants_count) || 0;
+      const newCount = matchedApps.filter((c) => c.status === "WAITING").length;
+      const hiredCount = matchedApps.filter((c) => c.status === "PASSED").length;
+      const isExpired = j.expire_at ? dayjs(j.expire_at).isBefore(today, "day") : false;
+      const isActive = Number(j.is_active) === 1;
+      const statusKey = !isActive ? "PAUSED" : isExpired ? "ENDED" : "ACTIVE";
+      const startStr = j.created_at ? dayjs(j.created_at).format("DD/MM/YYYY") : "04/12/2026";
+      const endStr = j.expire_at ? dayjs(j.expire_at).format("DD/MM/YYYY") : "tuyển liên tục";
+      const updatedStr = j.updated_at || j.created_at
+        ? dayjs(j.updated_at || j.created_at).format("HH:mm D/M/YY")
+        : "11:49 4/12/26";
+      const avatars = matchedApps
+        .slice(0, 3)
+        .map((a) => (a.lastname || a.firstname || "U").trim().charAt(0).toUpperCase());
+
       return {
         id: `job-${j.id}`,
         jobId: j.id,
         jobCode: j.job_code || String(j.id),
         code: `CD-${String(j.id).padStart(4, "0")}`,
-        name: `Chiến dịch tuyển ${j.jname}`,
-        jobTitle: j.jname,
-        isActive: Number(j.is_active) === 1,
+        name: j.jname ? `Chiến dịch tuyển ${j.jname}` : `Chiến dịch #${j.id}`,
+        subtitle: `Thêm tin tuyển dụng · ${updatedStr}`,
+        periodText: `${startStr} đến ${endStr}`,
+        statusKey,
+        isActive,
+        isExpired,
+        jobCount: 1,
+        activeJobCount: isActive && !isExpired ? 1 : 0,
         applicants: appCount,
-        interviews: interviewCount,
-        deadline: j.deadline || (j.expire_at ? String(j.expire_at).slice(0, 10) : "Đang mở"),
+        newCount,
+        hiredCount,
+        target: Number(j.amount) || 3,
+        avatars,
         isJobBacked: true,
       };
     });
 
     const enrichedCustom = customCampaigns.map((cc) => {
       const linkedIds = Array.isArray(cc.linkedJobIds) ? cc.linkedJobIds.map(Number) : [];
-      if (linkedIds.length === 0) return cc;
-      const apps = candidates.filter((c) => linkedIds.includes(Number(c.job_id))).length;
-      const ivs = candidates.filter(
-        (c) =>
-          linkedIds.includes(Number(c.job_id)) &&
-          (c.status === "BROWSING_INTERVIEW" || c.status === "PASSED")
-      ).length;
-      return { ...cc, applicants: apps, interviews: ivs };
+      const matchedApps = candidates.filter((c) => linkedIds.includes(Number(c.job_id)));
+      const newCount = matchedApps.filter((c) => c.status === "WAITING").length;
+      const hiredCount = matchedApps.filter((c) => c.status === "PASSED").length;
+      const statusKey =
+        linkedIds.length === 0 ? "DRAFT" : cc.isActive ? "ACTIVE" : "PAUSED";
+      return {
+        ...cc,
+        subtitle: cc.subtitle || "Tạo chiến dịch · Mới tạo",
+        periodText: cc.periodText || "Khi kích hoạt đến tuyển liên tục",
+        statusKey,
+        isExpired: false,
+        jobCount: linkedIds.length,
+        activeJobCount: cc.isActive ? linkedIds.length : 0,
+        applicants: linkedIds.length ? matchedApps.length : (cc.applicants || 0),
+        newCount,
+        hiredCount,
+        target: Number(cc.target) || 5,
+        avatars: matchedApps
+          .slice(0, 3)
+          .map((a) => (a.lastname || a.firstname || "U").trim().charAt(0).toUpperCase()),
+      };
     });
 
     return [...enrichedCustom, ...jobCampaigns];
   }, [jobs, candidates, customCampaigns]);
+
+  const counts = useMemo(() => {
+    const active = campaigns.filter((c) => c.statusKey === "ACTIVE").length;
+    const paused = campaigns.filter((c) => c.statusKey === "PAUSED").length;
+    const scheduled = campaigns.filter((c) => c.statusKey === "SCHEDULED").length;
+    const draft = campaigns.filter((c) => c.statusKey === "DRAFT").length;
+    const ended = campaigns.filter((c) => c.statusKey === "ENDED").length;
+    const unviewedCvs = campaigns.reduce((s, c) => s + (c.newCount || 0), 0);
+    const expiredCamps = campaigns.filter((c) => c.isExpired).length;
+    return {
+      ALL: campaigns.length,
+      ACTIVE: active,
+      PAUSED: paused,
+      SCHEDULED: scheduled,
+      DRAFT: draft,
+      ENDED: ended,
+      unviewedCvs,
+      expiredCamps,
+    };
+  }, [campaigns]);
 
   const filtered = campaigns.filter((c) => {
     const matchKw =
       !keyword.trim() ||
       c.name.toLowerCase().includes(keyword.toLowerCase()) ||
       c.code.toLowerCase().includes(keyword.toLowerCase());
-    const matchStatus =
-      statusFilter === "ALL" ||
-      (statusFilter === "ACTIVE" && c.isActive) ||
-      (statusFilter === "PAUSED" && !c.isActive);
-    return matchKw && matchStatus;
+    const matchStatus = statusFilter === "ALL" || c.statusKey === statusFilter;
+    const matchUnviewed = !onlyUnviewed || c.newCount > 0;
+    const matchExpired = !onlyExpired || c.isExpired;
+    return matchKw && matchStatus && matchUnviewed && matchExpired;
   });
 
-  const activeCount = campaigns.filter((c) => c.isActive).length;
-  const totalApplicants = candidates.length || campaigns.reduce((s, c) => s + (c.applicants || 0), 0);
-  const totalInterviews = candidates.filter(
-    (c) => c.status === "BROWSING_INTERVIEW" || c.status === "PASSED"
-  ).length;
+  const exportExcel = () => {
+    const header = ["Mã", "Chiến dịch", "Kỳ chạy", "Trạng thái", "Số tin", "Ứng viên", "CV mới", "Đã tuyển", "Chỉ tiêu"];
+    const rows = filtered.map((c) => [
+      c.code,
+      c.name,
+      c.periodText,
+      c.statusKey,
+      c.jobCount,
+      c.applicants,
+      c.newCount,
+      c.hiredCount,
+      c.target,
+    ]);
+    const csv = "\uFEFF" + [header, ...rows].map((r) => r.map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `chien-dich-tuyen-dung-${dayjs().format("YYYYMMDD")}.csv`;
+    a.click();
+  };
 
-  const toggleCampaign = async (camp) => {
-    if (camp.isJobBacked) {
-      const next = camp.isActive ? 0 : 1;
-      try {
-        await employerApi.changeJobStatus(camp.jobId, { status: next });
-        setJobs((prev) => prev.map((j) => (j.id === camp.jobId ? { ...j, is_active: next } : j)));
-        toast.success(next ? "Đã kích hoạt chiến dịch" : "Đã tạm dừng chiến dịch");
-      } catch {
-        toast.error("Không thể cập nhật trạng thái chiến dịch");
-      }
-    } else {
-      const updated = customCampaigns.map((c) =>
-        c.id === camp.id ? { ...c, isActive: !c.isActive } : c
-      );
-      setCustomCampaigns(updated);
-      localStorage.setItem("emp_custom_campaigns", JSON.stringify(updated));
-    }
+  const STATUS_META = {
+    ACTIVE: { label: "Đang chạy", bg: "#ecfdf5", color: "#047857" },
+    PAUSED: { label: "Tạm dừng", bg: "#fffbeb", color: "#b45309" },
+    SCHEDULED: { label: "Đã lên lịch", bg: "#eef2ff", color: "#4338ca" },
+    DRAFT: { label: "Nháp", bg: "#f1f5f9", color: "#475569" },
+    ENDED: { label: "Đã kết thúc", bg: "#fef2f2", color: "#dc2626" },
   };
 
   return (
     <div className="ep-wrap">
       <style>{pageCss}</style>
+
       <div className="ep-head">
         <div>
           <h4>Chiến dịch tuyển dụng</h4>
-          <p>Quản lý tiến độ tuyển dụng, tối ưu nguồn ứng viên theo từng chiến dịch</p>
         </div>
-        <div className="d-flex gap-2">
-          <button className="ep-btn soft" onClick={() => nav("/employer/app/tin-tuyen-dung")}>
-            <BsBriefcaseFill /> Quản lý tin đăng
-          </button>
-          <button
-            className="ep-btn primary"
-            onClick={() => nav("/employer/app/chien-dich/tao-moi")}
-          >
-            <BsPlusLg /> Tạo chiến dịch mới
-          </button>
-        </div>
+        <button
+          type="button"
+          className="ep-btn primary"
+          onClick={() => nav("/employer/app/chien-dich/tao-moi")}
+        >
+          <BsPlusLg /> Tạo chiến dịch
+        </button>
       </div>
 
-      <div className="ep-kpis">
-        <div className="ep-kpi">
-          <div className="ep-kpi-ico" style={{ background: "#e7f4fb", color: "#0099cc" }}>
-            <BsLightningCharge />
-          </div>
-          <div>
-            <b>{campaigns.length}</b>
-            <span>Tổng chiến dịch</span>
-          </div>
-        </div>
-        <div className="ep-kpi">
-          <div className="ep-kpi-ico" style={{ background: "#ecfdf5", color: "#059669" }}>
-            <BsCheckCircleFill />
-          </div>
-          <div>
-            <b>{activeCount}</b>
-            <span>Chiến dịch đang chạy</span>
-          </div>
-        </div>
-        <div className="ep-kpi">
-          <div className="ep-kpi-ico" style={{ background: "#eef2ff", color: "#4f46e5" }}>
-            <BsPeopleFill />
-          </div>
-          <div>
-            <b>{totalApplicants}</b>
-            <span>CV đã tiếp nhận</span>
-          </div>
-        </div>
-        <div className="ep-kpi">
-          <div className="ep-kpi-ico" style={{ background: "#fffbeb", color: "#d97706" }}>
-            <BsBookmarkStarFill />
-          </div>
-          <div>
-            <b>{totalInterviews}</b>
-            <span>Vào vòng phỏng vấn / Đạt</span>
-          </div>
-        </div>
+      {/* 6 thẻ lọc trạng thái kiểu ProCV */}
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(6, minmax(0, 1fr))",
+          gap: 12,
+        }}
+      >
+        {[
+          { key: "ALL", label: "Tất cả", count: counts.ALL, icon: <BsFlag /> },
+          { key: "ACTIVE", label: "Đang chạy", count: counts.ACTIVE, icon: <BsPlayCircle /> },
+          { key: "PAUSED", label: "Tạm dừng", count: counts.PAUSED, icon: <BsPauseCircle /> },
+          { key: "SCHEDULED", label: "Đã lên lịch", count: counts.SCHEDULED, icon: <BsCalendarEvent /> },
+          { key: "DRAFT", label: "Nháp", count: counts.DRAFT, icon: <BsPencil /> },
+          { key: "ENDED", label: "Đã kết thúc", count: counts.ENDED, icon: <BsCheckCircleFill /> },
+        ].map((card) => {
+          const active = statusFilter === card.key;
+          return (
+            <button
+              key={card.key}
+              type="button"
+              onClick={() => setStatusFilter(card.key)}
+              className="text-start bg-white rounded-3 p-3"
+              style={{
+                border: active ? "1.5px solid #0099cc" : "1px solid #e6edf5",
+                boxShadow: active ? "0 4px 12px rgba(0,153,204,.12)" : "0 1px 4px rgba(15,23,42,.03)",
+                cursor: "pointer",
+              }}
+            >
+              <div className="d-flex align-items-center gap-2 text-muted mb-1" style={{ fontSize: 12.5, fontWeight: 500 }}>
+                <span style={{ color: active ? "#0099cc" : "#64748b" }}>{card.icon}</span>
+                <span>{card.label}</span>
+              </div>
+              <div className="fw-bold text-dark" style={{ fontSize: 22, lineHeight: 1.2 }}>
+                {card.count}
+              </div>
+            </button>
+          );
+        })}
       </div>
 
       <div className="ep-card">
-        <div className="ep-toolbar mb-3">
-          <div className="ep-search">
+        {/* Toolbar tìm kiếm + Refresh + Excel + In */}
+        <div className="d-flex flex-wrap align-items-center gap-2 mb-3">
+          <div className="ep-search flex-grow-1" style={{ maxWidth: "none" }}>
             <BsSearch />
             <input
-              placeholder="Tìm theo tên chiến dịch hoặc mã CD..."
+              placeholder="Tìm theo tên hoặc mã chiến dịch"
               value={keyword}
               onChange={(e) => setKeyword(e.target.value)}
             />
           </div>
-          <div className="d-flex gap-2">
-            {[
-              ["ALL", "Tất cả"],
-              ["ACTIVE", "Đang chạy"],
-              ["PAUSED", "Tạm dừng"],
-            ].map(([val, label]) => (
-              <button
-                key={val}
-                type="button"
-                className={`ep-tab ${statusFilter === val ? "active" : ""}`}
-                onClick={() => setStatusFilter(val)}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
+          <button
+            type="button"
+            className="ep-btn"
+            style={{ padding: "0 12px" }}
+            onClick={refreshAll}
+            title="Làm mới"
+          >
+            <BsArrowRepeat className={refreshing ? "spin" : ""} />
+          </button>
+          <button
+            type="button"
+            className="ep-btn"
+            style={{ background: "#0099cc", borderColor: "#0099cc", color: "#fff" }}
+            onClick={exportExcel}
+          >
+            <BsDownload /> Excel
+          </button>
+          <button
+            type="button"
+            className="ep-btn soft"
+            onClick={() => window.print()}
+          >
+            <BsPrinter /> In
+          </button>
+        </div>
+
+        {/* Hàng Cần xử lý */}
+        <div className="d-flex flex-wrap align-items-center gap-2 mb-3" style={{ fontSize: 13 }}>
+          <span className="text-muted fw-medium">Cần xử lý</span>
+          <button
+            type="button"
+            className={`ep-tab ${onlyUnviewed ? "active" : ""}`}
+            style={{ padding: "4px 12px", fontSize: 12.5 }}
+            onClick={() => setOnlyUnviewed((v) => !v)}
+          >
+            CV chưa xem <b className="ms-1">{counts.unviewedCvs}</b>
+          </button>
+          <button
+            type="button"
+            className={`ep-tab ${onlyExpired ? "active" : ""}`}
+            style={{ padding: "4px 12px", fontSize: 12.5 }}
+            onClick={() => setOnlyExpired((v) => !v)}
+          >
+            Có tin hết hạn <b className="ms-1">{counts.expiredCamps}</b>
+          </button>
         </div>
 
         <div className="table-responsive">
           <table className="ep-table">
             <thead>
               <tr>
-                <th>Mã</th>
-                <th>Tên chiến dịch</th>
+                <th>Chiến dịch</th>
+                <th>Kỳ chạy</th>
                 <th>Trạng thái</th>
-                <th>CV ứng tuyển</th>
-                <th>Phỏng vấn / Đạt</th>
-                <th>Hạn</th>
-                <th className="text-end">Thao tác</th>
+                <th>Tin tuyển dụng</th>
+                <th>Ứng viên</th>
+                <th>Tiến độ tuyển</th>
+                <th className="text-end">Hành động</th>
               </tr>
             </thead>
             <tbody>
@@ -313,85 +419,135 @@ export function CampaignsPage() {
                   </td>
                 </tr>
               ) : (
-                filtered.map((camp) => (
-                  <tr
-                    key={camp.id}
-                    style={{ cursor: "pointer" }}
-                    onClick={() => nav(`/employer/app/chien-dich/${encodeURIComponent(camp.code)}?active_tab=overview`)}
-                  >
-                    <td>
-                      <span className="ep-badge gray">{camp.code}</span>
-                    </td>
-                    <td>
-                      <button
-                        type="button"
-                        className="btn btn-link btn-sm p-0 text-start fw-semibold text-decoration-none text-dark"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          nav(`/employer/app/chien-dich/${encodeURIComponent(camp.code)}?active_tab=overview`);
-                        }}
-                      >
-                        {camp.name}
-                      </button>
-                      <div><small className="text-muted">{camp.jobTitle}</small></div>
-                    </td>
-                    <td>
-                      {camp.isActive ? (
-                        <span className="ep-badge green">● Đang chạy</span>
-                      ) : (
-                        <span className="ep-badge amber">● Tạm dừng</span>
-                      )}
-                    </td>
-                    <td>
-                      <button
-                        type="button"
-                        className="btn btn-link btn-sm p-0 fw-bold text-decoration-none"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          nav(`/employer/app/chien-dich/${encodeURIComponent(camp.code)}?active_tab=apply_cv`);
-                        }}
-                      >
-                        {camp.applicants} hồ sơ <BsArrowUpRight />
-                      </button>
-                    </td>
-                    <td>{camp.interviews} ứng viên</td>
-                    <td>{camp.deadline}</td>
-                    <td className="text-end">
-                      <div className="d-inline-flex align-items-center gap-2">
+                filtered.map((camp) => {
+                  const st = STATUS_META[camp.statusKey] || STATUS_META.ACTIVE;
+                  const pct = camp.target > 0 ? Math.min(100, Math.round((camp.hiredCount / camp.target) * 100)) : 0;
+                  return (
+                    <tr
+                      key={camp.id}
+                      style={{ cursor: "pointer" }}
+                      onClick={() =>
+                        nav(
+                          `/employer/app/chien-dich/${encodeURIComponent(camp.code)}?active_tab=${
+                            camp.newCount > 0 ? "apply_cv" : "overview"
+                          }`
+                        )
+                      }
+                    >
+                      <td>
+                        <div className="fw-bold text-dark" style={{ fontSize: 14 }}>
+                          {camp.name}
+                        </div>
+                        <small className="text-muted">{camp.subtitle}</small>
+                      </td>
+                      <td style={{ maxWidth: 185, fontSize: 13 }}>{camp.periodText}</td>
+                      <td>
+                        <span
+                          className="ep-badge"
+                          style={{ background: st.bg, color: st.color }}
+                        >
+                          {st.label}
+                        </span>
+                      </td>
+                      <td>
+                        {camp.jobCount > 0 ? (
+                          <div>
+                            <div className="fw-medium">{camp.jobCount} tin tuyển dụng</div>
+                            <span
+                              className="badge rounded-pill mt-1"
+                              style={{ background: "#ecfdf5", color: "#047857", fontWeight: 600, fontSize: 11 }}
+                            >
+                              Đang tuyển {camp.activeJobCount}
+                            </span>
+                          </div>
+                        ) : (
+                          <span className="text-muted">Chưa có tin</span>
+                        )}
+                      </td>
+                      <td>
+                        {camp.applicants > 0 ? (
+                          <div>
+                            <div className="d-flex align-items-center gap-2 mb-1">
+                              <div className="d-flex">
+                                {camp.avatars.map((ch, idx) => (
+                                  <span
+                                    key={idx}
+                                    className="rounded-circle d-inline-flex align-items-center justify-content-center fw-bold"
+                                    style={{
+                                      width: 24,
+                                      height: 24,
+                                      fontSize: 11,
+                                      background: "#e7f4fb",
+                                      color: "#007ea8",
+                                      border: "2px solid #fff",
+                                      marginLeft: idx === 0 ? 0 : -6,
+                                    }}
+                                  >
+                                    {ch}
+                                  </span>
+                                ))}
+                              </div>
+                              <span className="fw-semibold" style={{ fontSize: 13 }}>
+                                {camp.applicants} ứng viên
+                              </span>
+                            </div>
+                            {camp.newCount > 0 && (
+                              <span
+                                className="badge rounded-pill me-1"
+                                style={{ background: "#ecfdf5", color: "#047857", fontWeight: 600, fontSize: 11 }}
+                              >
+                                {camp.newCount} mới
+                              </span>
+                            )}
+                            <div className="text-muted" style={{ fontSize: 11.5 }}>
+                              {camp.applicants} hồ sơ ứng tuyển
+                            </div>
+                          </div>
+                        ) : (
+                          <span className="text-muted">Chưa có ứng viên</span>
+                        )}
+                      </td>
+                      <td style={{ minWidth: 120 }}>
+                        <div style={{ fontSize: 12.5, fontWeight: 500 }} className="mb-1">
+                          Đã tuyển {camp.hiredCount}/{camp.target}
+                        </div>
+                        <div
+                          className="rounded-pill overflow-hidden"
+                          style={{ height: 5, background: "#eef2f7", width: 96 }}
+                        >
+                          <div
+                            style={{
+                              width: `${pct}%`,
+                              height: "100%",
+                              background: "#0099cc",
+                            }}
+                          />
+                        </div>
+                      </td>
+                      <td className="text-end">
                         <button
                           type="button"
-                          className="ep-btn soft"
-                          style={{ height: 32, fontSize: 12.5 }}
+                          className="ep-btn primary"
+                          style={{ height: 34, fontSize: 12.5, padding: "0 14px" }}
                           onClick={(e) => {
                             e.stopPropagation();
-                            nav(`/employer/app/chien-dich/${encodeURIComponent(camp.code)}?active_tab=overview`);
+                            nav(
+                              `/employer/app/chien-dich/${encodeURIComponent(camp.code)}?active_tab=${
+                                camp.newCount > 0 ? "apply_cv" : "overview"
+                              }`
+                            );
                           }}
                         >
-                          <BsEye /> Chi tiết
+                          {camp.statusKey === "DRAFT"
+                            ? "Thiết lập"
+                            : camp.newCount > 0
+                              ? `Xem ${camp.newCount} CV mới`
+                              : "Xem chi tiết"}
                         </button>
-                        <button
-                          type="button"
-                          className="ep-btn"
-                          style={{ height: 32, fontSize: 12.5 }}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            toggleCampaign(camp);
-                          }}
-                        >
-                          {camp.isActive ? (
-                            <>
-                              <BsPauseCircle /> Tạm dừng
-                            </>
-                          ) : (
-                            <>
-                              <BsPlayCircle /> Kích hoạt
-                            </>
-                          )}
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))
+                      </td>
+                    </tr>
+                  );
+                })
               )}
             </tbody>
           </table>
