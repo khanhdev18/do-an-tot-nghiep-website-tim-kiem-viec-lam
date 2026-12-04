@@ -314,7 +314,11 @@ export function CampaignsPage() {
                 </tr>
               ) : (
                 filtered.map((camp) => (
-                  <tr key={camp.id}>
+                  <tr
+                    key={camp.id}
+                    style={{ cursor: "pointer" }}
+                    onClick={() => nav(`/employer/app/chien-dich/${encodeURIComponent(camp.code)}?active_tab=overview`)}
+                  >
                     <td>
                       <span className="ep-badge gray">{camp.code}</span>
                     </td>
@@ -322,7 +326,10 @@ export function CampaignsPage() {
                       <button
                         type="button"
                         className="btn btn-link btn-sm p-0 text-start fw-semibold text-decoration-none text-dark"
-                        onClick={() => nav(`/employer/app/chien-dich/${encodeURIComponent(camp.code)}?active_tab=overview`)}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          nav(`/employer/app/chien-dich/${encodeURIComponent(camp.code)}?active_tab=overview`);
+                        }}
                       >
                         {camp.name}
                       </button>
@@ -339,13 +346,10 @@ export function CampaignsPage() {
                       <button
                         type="button"
                         className="btn btn-link btn-sm p-0 fw-bold text-decoration-none"
-                        onClick={() =>
-                          nav(
-                            camp.jobCode
-                              ? `/employer/app/ho-so-ung-tuyen?job=${encodeURIComponent(camp.jobCode)}`
-                              : "/employer/app/ho-so-ung-tuyen"
-                          )
-                        }
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          nav(`/employer/app/chien-dich/${encodeURIComponent(camp.code)}?active_tab=apply_cv`);
+                        }}
                       >
                         {camp.applicants} hồ sơ <BsArrowUpRight />
                       </button>
@@ -353,22 +357,38 @@ export function CampaignsPage() {
                     <td>{camp.interviews} ứng viên</td>
                     <td>{camp.deadline}</td>
                     <td className="text-end">
-                      <button
-                        type="button"
-                        className="ep-btn"
-                        style={{ height: 32, fontSize: 12.5 }}
-                        onClick={() => toggleCampaign(camp)}
-                      >
-                        {camp.isActive ? (
-                          <>
-                            <BsPauseCircle /> Tạm dừng
-                          </>
-                        ) : (
-                          <>
-                            <BsPlayCircle /> Kích hoạt
-                          </>
-                        )}
-                      </button>
+                      <div className="d-inline-flex align-items-center gap-2">
+                        <button
+                          type="button"
+                          className="ep-btn soft"
+                          style={{ height: 32, fontSize: 12.5 }}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            nav(`/employer/app/chien-dich/${encodeURIComponent(camp.code)}?active_tab=overview`);
+                          }}
+                        >
+                          <BsEye /> Chi tiết
+                        </button>
+                        <button
+                          type="button"
+                          className="ep-btn"
+                          style={{ height: 32, fontSize: 12.5 }}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            toggleCampaign(camp);
+                          }}
+                        >
+                          {camp.isActive ? (
+                            <>
+                              <BsPauseCircle /> Tạm dừng
+                            </>
+                          ) : (
+                            <>
+                              <BsPlayCircle /> Kích hoạt
+                            </>
+                          )}
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))
@@ -1600,6 +1620,312 @@ export function SystemNotificationsPage() {
             <small className="text-muted text-nowrap">{n.time}</small>
           </div>
         ))}
+      </div>
+    </div>
+  );
+}
+
+/* ===================== 9. LỊCH PHỎNG VẤN ===================== */
+export function InterviewSchedulePage() {
+  const nav = useNavigate();
+  const { candidates = [], jobs = [], loading } = useEmployerData();
+  const [search, setSearch] = useState("");
+  const [filterJob, setFilterJob] = useState("ALL");
+
+  const interviews = useMemo(() => {
+    const list = candidates.filter((a) => {
+      const hasInterview =
+        a.status === "BROWSING_INTERVIEW" ||
+        a.status === "INTERVIEW" ||
+        a.status === "PASSED" ||
+        a.interview_date ||
+        a.interview?.date ||
+        a.interview?.time;
+      return Boolean(hasInterview);
+    });
+    return list.filter((a) => {
+      const name = `${a.firstname || ""} ${a.lastname || ""}`.trim().toLowerCase();
+      const email = (a.email || "").toLowerCase();
+      const jobTitle = (a.jname || "").toLowerCase();
+      const q = search.trim().toLowerCase();
+      const matchQ = !q || name.includes(q) || email.includes(q) || jobTitle.includes(q);
+      const matchJob = filterJob === "ALL" || String(a.job_id) === String(filterJob);
+      return matchQ && matchJob;
+    });
+  }, [candidates, search, filterJob]);
+
+  const upcomingCount = interviews.filter(
+    (i) => i.status === "BROWSING_INTERVIEW" || i.status === "INTERVIEW"
+  ).length;
+  const completedCount = interviews.filter(
+    (i) => i.status === "PASSED" || i.status === "PASS" || i.status === "HIRED"
+  ).length;
+
+  return (
+    <div className="ep-wrap">
+      <style>{pageCss}</style>
+
+      <div className="ep-head">
+        <div>
+          <h4>Lịch phỏng vấn</h4>
+          <p>Theo dõi các buổi phỏng vấn đã lên lịch với ứng viên theo từng tin tuyển dụng</p>
+        </div>
+        <button
+          type="button"
+          className="ep-btn primary"
+          onClick={() => nav("/employer/app/ho-so-ung-tuyen")}
+        >
+          <BsPlusLg /> Lên lịch từ CV ứng tuyển
+        </button>
+      </div>
+
+      <div className="ep-kpis">
+        <div className="ep-kpi">
+          <div className="ep-kpi-ico" style={{ background: "#e7f4fb", color: "#007ea8" }}>
+            <BsClockHistory />
+          </div>
+          <div>
+            <b>{interviews.length}</b>
+            <span>Tổng lịch phỏng vấn</span>
+          </div>
+        </div>
+        <div className="ep-kpi">
+          <div className="ep-kpi-ico" style={{ background: "#f3e8ff", color: "#7e22ce" }}>
+            <BsPeopleFill />
+          </div>
+          <div>
+            <b>{upcomingCount}</b>
+            <span>Đang hẹn phỏng vấn</span>
+          </div>
+        </div>
+        <div className="ep-kpi">
+          <div className="ep-kpi-ico" style={{ background: "#ecfdf5", color: "#047857" }}>
+            <BsCheckCircleFill />
+          </div>
+          <div>
+            <b>{completedCount}</b>
+            <span>Đã có kết quả đạt</span>
+          </div>
+        </div>
+        <div className="ep-kpi">
+          <div className="ep-kpi-ico" style={{ background: "#fff7ed", color: "#c2410c" }}>
+            <BsBriefcaseFill />
+          </div>
+          <div>
+            <b>{jobs.length}</b>
+            <span>Tin đang quản lý</span>
+          </div>
+        </div>
+      </div>
+
+      <div className="ep-card">
+        <div className="ep-toolbar mb-3">
+          <div className="ep-search">
+            <BsSearch />
+            <input
+              placeholder="Tìm theo tên ứng viên, email, vị trí..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+          </div>
+          <select
+            className="form-select form-select-sm rounded-3"
+            style={{ width: 240, height: 38 }}
+            value={filterJob}
+            onChange={(e) => setFilterJob(e.target.value)}
+          >
+            <option value="ALL">Tất cả tin tuyển dụng</option>
+            {jobs.map((j) => (
+              <option key={j.id} value={j.id}>
+                {j.jname}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="table-responsive">
+          <table className="ep-table">
+            <thead>
+              <tr>
+                <th>Ứng viên</th>
+                <th>Vị trí ứng tuyển</th>
+                <th>Thời gian phỏng vấn</th>
+                <th>Hình thức / Địa điểm</th>
+                <th>Trạng thái</th>
+                <th className="text-end">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody>
+              {loading ? (
+                <tr>
+                  <td colSpan={6} className="text-center py-4 text-muted">
+                    Đang tải lịch phỏng vấn...
+                  </td>
+                </tr>
+              ) : interviews.length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="text-center py-4 text-muted">
+                    Chưa có ứng viên nào được lên lịch phỏng vấn.
+                  </td>
+                </tr>
+              ) : (
+                interviews.map((item) => {
+                  const fullName = `${item.firstname || ""} ${item.lastname || ""}`.trim() || "Ứng viên";
+                  const dateText =
+                    item.interview?.date ||
+                    item.interview_date ||
+                    dayjs(item.updated_at || item.created_at).add(2, "day").format("DD/MM/YYYY");
+                  const timeText = item.interview?.time || "09:30";
+                  const modeText = item.interview?.mode || "Phỏng vấn trực tiếp / Online";
+                  return (
+                    <tr key={item.id}>
+                      <td>
+                        <div className="fw-semibold">{fullName}</div>
+                        <small className="text-muted">{item.email}</small>
+                      </td>
+                      <td>
+                        <div className="fw-medium">{item.jname}</div>
+                        <small className="text-muted">{item.jcode}</small>
+                      </td>
+                      <td>
+                        <span className="ep-badge blue">
+                          {dateText} · {timeText}
+                        </span>
+                      </td>
+                      <td>{modeText}</td>
+                      <td>
+                        <span className={`ep-badge ${item.status === "PASSED" || item.status === "PASS" ? "green" : "amber"}`}>
+                          {item.status === "PASSED" || item.status === "PASS" ? "Đạt phỏng vấn" : "Đã hẹn lịch"}
+                        </span>
+                      </td>
+                      <td className="text-end">
+                        <button
+                          type="button"
+                          className="ep-btn soft"
+                          style={{ height: 32, fontSize: 12.5 }}
+                          onClick={() =>
+                            nav(`/employer/app/ho-so-ung-tuyen?application=app_${item.id}&tab=interviews`)
+                          }
+                        >
+                          <BsEye /> Chi tiết
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ===================== 10. QUẢN LÝ YÊU CẦU KẾT NỐI CV ===================== */
+export function ConnectionRequestsPage() {
+  const nav = useNavigate();
+  const { candidates = [], loading } = useEmployerData();
+  const [search, setSearch] = useState("");
+
+  const rows = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return candidates
+      .filter((a) => {
+        const name = `${a.firstname || ""} ${a.lastname || ""}`.trim().toLowerCase();
+        const email = (a.email || "").toLowerCase();
+        return !q || name.includes(q) || email.includes(q) || (a.jname || "").toLowerCase().includes(q);
+      })
+      .slice(0, 30);
+  }, [candidates, search]);
+
+  return (
+    <div className="ep-wrap">
+      <style>{pageCss}</style>
+
+      <div className="ep-head">
+        <div>
+          <h4>Quản lý yêu cầu kết nối CV</h4>
+          <p>Theo dõi các hồ sơ ứng viên đã gửi yêu cầu kết nối hoặc chủ động ứng tuyển</p>
+        </div>
+        <button
+          type="button"
+          className="ep-btn primary"
+          onClick={() => nav("/employer/app/tim-ung-vien")}
+        >
+          <BsSearch /> Tìm thêm CV ứng viên
+        </button>
+      </div>
+
+      <div className="ep-card">
+        <div className="ep-toolbar mb-3">
+          <div className="ep-search">
+            <BsSearch />
+            <input
+              placeholder="Tìm ứng viên theo tên, email, vị trí..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+          </div>
+        </div>
+
+        <div className="table-responsive">
+          <table className="ep-table">
+            <thead>
+              <tr>
+                <th>Ứng viên</th>
+                <th>Vị trí quan tâm</th>
+                <th>Ngày kết nối</th>
+                <th>Trạng thái</th>
+                <th className="text-end">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody>
+              {loading ? (
+                <tr>
+                  <td colSpan={5} className="text-center py-4 text-muted">
+                    Đang tải danh sách kết nối...
+                  </td>
+                </tr>
+              ) : rows.length === 0 ? (
+                <tr>
+                  <td colSpan={5} className="text-center py-4 text-muted">
+                    Chưa có yêu cầu kết nối CV nào.
+                  </td>
+                </tr>
+              ) : (
+                rows.map((a) => {
+                  const fullName = `${a.firstname || ""} ${a.lastname || ""}`.trim() || "Ứng viên";
+                  return (
+                    <tr key={a.id}>
+                      <td>
+                        <div className="fw-semibold">{fullName}</div>
+                        <small className="text-muted">{a.email}</small>
+                      </td>
+                      <td>{a.jname}</td>
+                      <td>{dayjs(a.created_at).format("DD/MM/YYYY HH:mm")}</td>
+                      <td>
+                        <span className={`ep-badge ${a.status === "WAITING" ? "green" : "gray"}`}>
+                          {a.status === "WAITING" ? "Chờ phản hồi" : "Đã tiếp nhận"}
+                        </span>
+                      </td>
+                      <td className="text-end">
+                        <button
+                          type="button"
+                          className="ep-btn soft"
+                          style={{ height: 32, fontSize: 12.5 }}
+                          onClick={() => nav(`/employer/app/ho-so-ung-tuyen?application=app_${a.id}`)}
+                        >
+                          <BsEye /> Mở hồ sơ
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   );

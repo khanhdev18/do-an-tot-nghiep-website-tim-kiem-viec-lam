@@ -30,6 +30,8 @@ import {
   ActivityHistoryPage,
   EmployerSettingsPage,
   SystemNotificationsPage,
+  InterviewSchedulePage,
+  ConnectionRequestsPage,
 } from "./view/employer/EmployerExtraPages";
 import CandidateLayout from "./view/candidate/management/layouts/CandidateLayout";
 import AppliedJobs from "./view/candidate/management/AppliedJobs";
@@ -170,6 +172,8 @@ function App() {
                   <Route path="jobs/create" element={<JobCreatePage />} />
                   <Route path="app/trang-cong-ty" element={<CompanyProfile />} />
                   <Route path="app/ho-so-ung-tuyen" element={<ApplicationsPage />} />
+                  <Route path="app/yeu-cau-ket-noi" element={<ConnectionRequestsPage />} />
+                  <Route path="app/lich-phong-van" element={<InterviewSchedulePage />} />
                   <Route path="app/tim-ung-vien" element={<CandidateList defaultStep="step4" />} />
                   <Route path="app/kho-ung-vien" element={<TalentPoolPage />} />
                   <Route path="app/ung-vien-bi-chan" element={<BlacklistPage />} />
