@@ -16,6 +16,7 @@ import { AboutPage, ContactPage, HelpPage } from "./view/candidate/InfoPages";
 import EmployerLayout from "./view/employer/layouts/Layout";
 import EmployerLogin from "./view/employer/auth/Login";
 import EmployerDashboard from "./view/employer/Dashboard";
+import CampaignDetailPage from "./view/employer/CampaignDetailPage";
 import CompanyProfile from "./view/employer/CompanyProfile";
 import CandidateList from "./view/employer/candidates/CandidateList";
 import ApplicationsPage from "./view/employer/candidates/ApplicationsPage";
@@ -162,6 +163,7 @@ function App() {
                   <Route path="app/tong-quan" element={<EmployerDashboard />} />
                   <Route path="app/chien-dich" element={<CampaignsPage />} />
                   <Route path="app/chien-dich/tao-moi" element={<CampaignCreatePage />} />
+                  <Route path="app/chien-dich/:campCode" element={<CampaignDetailPage />} />
                   <Route path="chien-dich/tao-moi" element={<CampaignCreatePage />} />
                   <Route path="app/tin-tuyen-dung" element={<JobManagement />} />
                   <Route path="app/tin-tuyen-dung/tao-moi" element={<JobCreatePage />} />

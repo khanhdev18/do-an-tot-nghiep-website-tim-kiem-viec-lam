@@ -319,8 +319,14 @@ export function CampaignsPage() {
                       <span className="ep-badge gray">{camp.code}</span>
                     </td>
                     <td>
-                      <div className="fw-semibold">{camp.name}</div>
-                      <small className="text-muted">{camp.jobTitle}</small>
+                      <button
+                        type="button"
+                        className="btn btn-link btn-sm p-0 text-start fw-semibold text-decoration-none text-dark"
+                        onClick={() => nav(`/employer/app/chien-dich/${encodeURIComponent(camp.code)}?active_tab=overview`)}
+                      >
+                        {camp.name}
+                      </button>
+                      <div><small className="text-muted">{camp.jobTitle}</small></div>
                     </td>
                     <td>
                       {camp.isActive ? (
