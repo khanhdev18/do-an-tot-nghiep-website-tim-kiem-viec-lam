@@ -24,6 +24,132 @@ import industryApi from "../../../api/industry";
 import locationApi from "../../../api/location";
 import skillApi from "../../../api/skill";
 
+const INDUSTRY_RULES = {
+  it: {
+    match: (n) => n.includes("công nghệ thông tin") || n.includes("cntt"),
+    levelLabels: {
+      1: "Thực tập sinh IT (Intern)",
+      7: "Fresher Developer / Mới tốt nghiệp",
+      2: "Junior Developer / Kỹ sư (1 - 2 năm KN)",
+      8: "Middle Developer / Kỹ sư (2 - 4 năm KN)",
+      9: "Senior Developer / Kỹ sư cao cấp (5+ năm KN)",
+      10: "Tech Lead / Kiến trúc sư phần mềm (Architect)",
+      3: "Trưởng nhóm kỹ thuật (Team Leader)",
+      4: "Trưởng phòng IT / Engineering Manager",
+      11: "Giám đốc kỹ thuật (Head of Engineering)",
+      6: "Giám đốc công nghệ (CTO / CIO)",
+    },
+    skillKeywords: [
+      "javascript", "typescript", "reactjs", "vuejs", "angular", "node.js", "php", "laravel",
+      "python", "django", "java", "spring boot", "c#", ".net core", "flutter", "react native",
+      "html5", "tailwind", "bootstrap", "next.js", "sql", "postgresql", "mongodb", "redis",
+      "docker", "git", "devops", "aws", "power bi", "machine learning", "testing", "agile",
+      "tiếng anh", "teamwork", "giải quyết vấn đề",
+    ],
+  },
+  banking: {
+    match: (n) =>
+      n.includes("ngân hàng") ||
+      n.includes("tài chính") ||
+      n.includes("kế toán") ||
+      n.includes("kiểm toán"),
+    levelLabels: {
+      1: "Thực tập sinh Ngân hàng / Tài chính (Intern)",
+      7: "Mới tốt nghiệp / Giao dịch viên tập sự (Fresher)",
+      2: "Giao dịch viên / Chuyên viên QHKH (1 - 2 năm KN)",
+      8: "Chuyên viên Thẩm định / Kế toán viên (2 - 4 năm KN)",
+      9: "Chuyên viên Cao cấp / Kiểm toán viên chính (Senior)",
+      3: "Kiểm soát viên / Trưởng nhóm Tín dụng (Team Leader)",
+      4: "Trưởng phòng Giao dịch / Kế toán trưởng (Manager)",
+      5: "Giám đốc Chi nhánh / Quản lý cấp cao (Senior Manager)",
+      11: "Giám đốc Khối Tài chính / Ngân hàng (Director)",
+      6: "Giám đốc Tài chính (CFO / CEO)",
+    },
+    skillKeywords: [
+      "kế toán", "excel", "power bi", "sql", "đàm phán", "chăm sóc khách hàng",
+      "telesales", "bán hàng", "tiếng anh", "tiếng nhật", "tiếng trung", "tiếng hàn",
+      "teamwork", "thuyết trình", "quản lý thời gian",
+    ],
+  },
+  marketing: {
+    match: (n) =>
+      n.includes("marketing") ||
+      n.includes("tiếp thị") ||
+      n.includes("thiết kế") ||
+      n.includes("kiến trúc"),
+    levelLabels: {
+      1: "Thực tập sinh Marketing / Thiết kế (Intern)",
+      7: "Mới tốt nghiệp / Junior (Fresher)",
+      2: "Nhân viên Marketing / Designer (1 - 2 năm KN)",
+      8: "Chuyên viên Content / Performance / UI-UX (2 - 4 năm KN)",
+      9: "Chuyên viên Cao cấp / Senior Designer (5+ năm KN)",
+      3: "Trưởng nhóm Sáng tạo / Digital Lead (Team Leader)",
+      4: "Trưởng phòng Marketing / Design Manager",
+      11: "Giám đốc Sáng tạo / Head of Marketing (Director)",
+      6: "Giám đốc Marketing (CMO / CEO)",
+    },
+    skillKeywords: [
+      "digital marketing", "seo", "google ads", "facebook ads", "content", "copywriting",
+      "ui/ux", "figma", "photoshop", "illustrator", "html5", "tiếng anh",
+      "teamwork", "thuyết trình", "quản lý thời gian",
+    ],
+  },
+  sales: {
+    match: (n) =>
+      n.includes("kinh doanh") ||
+      n.includes("bán hàng") ||
+      n.includes("chăm sóc khách hàng") ||
+      n.includes("tư vấn"),
+    levelLabels: {
+      1: "Thực tập sinh Kinh doanh / CSKH (Intern)",
+      7: "Nhân viên Kinh doanh tập sự (Fresher)",
+      2: "Nhân viên Kinh doanh / Tư vấn (1 - 2 năm KN)",
+      8: "Chuyên viên Kinh doanh B2B / CSKH (2 - 4 năm KN)",
+      9: "Chuyên viên Kinh doanh Cao cấp (Senior Sales)",
+      3: "Trưởng nhóm Kinh doanh / Giám sát (Sales Supervisor)",
+      4: "Trưởng phòng Kinh doanh / CSKH (Manager)",
+      5: "Giám đốc Kinh doanh Vùng / Chi nhánh (Senior Manager)",
+      11: "Giám đốc Khối Kinh doanh (Sales Director)",
+      6: "Giám đốc Điều hành (CEO / CCO)",
+    },
+    skillKeywords: [
+      "bán hàng", "telesales", "chăm sóc khách hàng", "đàm phán", "chốt sale",
+      "excel", "digital marketing", "tiếng anh", "tiếng trung", "tiếng nhật",
+      "tiếng hàn", "teamwork", "thuyết trình", "quản lý thời gian",
+    ],
+  },
+  general: {
+    match: () => true,
+    levelLabels: {
+      1: "Thực tập sinh (Intern)",
+      7: "Mới tốt nghiệp / Chưa có kinh nghiệm (Fresher)",
+      2: "Nhân viên (1 - 2 năm KN)",
+      8: "Chuyên viên có kinh nghiệm (2 - 4 năm KN)",
+      9: "Chuyên viên cao cấp (Senior / 5+ năm KN)",
+      3: "Trưởng nhóm / Giám sát (Team Leader / Supervisor)",
+      4: "Trưởng phòng / Quản lý (Manager)",
+      5: "Quản lý cấp cao / Giám đốc chi nhánh (Senior Manager)",
+      11: "Giám đốc chuyên môn / Giám đốc khối (Director)",
+      6: "Ban Giám đốc / Điều hành cấp cao (CEO)",
+    },
+    skillKeywords: [
+      "quản trị nhân sự", "tuyển dụng", "excel", "kế toán", "bán hàng",
+      "chăm sóc khách hàng", "đàm phán", "tiếng anh", "tiếng nhật",
+      "tiếng trung", "tiếng hàn", "teamwork", "thuyết trình", "quản lý thời gian",
+      "power bi", "agile",
+    ],
+  },
+};
+
+function getIndustryRule(industryName = "") {
+  const n = (industryName || "").toLowerCase();
+  if (INDUSTRY_RULES.it.match(n)) return INDUSTRY_RULES.it;
+  if (INDUSTRY_RULES.banking.match(n)) return INDUSTRY_RULES.banking;
+  if (INDUSTRY_RULES.marketing.match(n)) return INDUSTRY_RULES.marketing;
+  if (INDUSTRY_RULES.sales.match(n)) return INDUSTRY_RULES.sales;
+  return INDUSTRY_RULES.general;
+}
+
 const AI_PRESETS = {
   backend: {
     label: "Kỹ sư Backend Java / Laravel",
@@ -324,15 +450,87 @@ export default function JobCreatePage() {
     setAgeRange(p.age);
     setForeignLang(p.langReq);
 
-    if (inds[0]) setIndustryId(String(inds[0].id));
-    if (jl[0]) setJlevelId(String(jl[0].id));
+    const selectedIndName =
+      inds.find((i) => String(i.id) === String(key === "sales" ? "" : ""))?.name || "";
+    let matchedInd = null;
+    if (key === "backend" || key === "frontend") {
+      matchedInd = inds.find((i) => (i.name || "").toLowerCase().includes("công nghệ thông tin"));
+    } else if (key === "sales") {
+      matchedInd = inds.find((i) => (i.name || "").toLowerCase().includes("kinh doanh"));
+    }
+    const targetInd = matchedInd || inds[0];
+    if (targetInd) setIndustryId(String(targetInd.id));
+
+    const rule = getIndustryRule(targetInd?.name || selectedIndName);
+    const preferredLevelId = key === "sales" ? 2 : 8;
+    const matchedJl = jl.find((l) => Number(l.id) === preferredLevelId) || jl[0];
+    if (matchedJl) setJlevelId(String(matchedJl.id));
+
     if (jt[0]) setJtypeId(String(jt[0].id));
     if (locs[0]) setLocationId(String(locs[0].id));
     if (!address) setAddress(company?.address || "Tầng 10, Tòa nhà Văn phòng Trung tâm");
-    if (sks.length > 0) {
-      setSelectedSkills(sks.slice(0, 4).map((s) => Number(s.id)));
+
+    const presetSkillKeywords =
+      key === "backend"
+        ? ["java", "spring boot", "sql", "docker"]
+        : key === "frontend"
+          ? ["reactjs", "typescript", "html5", "next.js"]
+          : ["bán hàng", "đàm phán", "telesales", "thuyết trình"];
+    const matchedSks = sks.filter((s) =>
+      presetSkillKeywords.some((kw) => (s.name || "").toLowerCase().includes(kw))
+    );
+    const fallbackSks = sks.filter((s) =>
+      rule.skillKeywords.some((kw) => (s.name || "").toLowerCase().includes(kw))
+    );
+    const pickSks = matchedSks.length > 0 ? matchedSks : fallbackSks;
+    if (pickSks.length > 0) {
+      setSelectedSkills(pickSks.slice(0, 4).map((s) => Number(s.id)));
     }
     toast.success(`Đã tự động điền nội dung mẫu: ${p.label}`);
+  };
+
+  const selectedIndustryObj = useMemo(
+    () => industries.find((ind) => String(ind.id) === String(industryId)) || null,
+    [industries, industryId]
+  );
+
+  const selectedIndustryRule = useMemo(
+    () => getIndustryRule(selectedIndustryObj?.name || ""),
+    [selectedIndustryObj]
+  );
+
+  const filteredLevels = useMemo(() => {
+    const mapLabels = selectedIndustryRule.levelLabels;
+    return jlevels
+      .filter((jl) => Boolean(mapLabels[Number(jl.id)]))
+      .map((jl) => ({
+        ...jl,
+        displayName: mapLabels[Number(jl.id)] || jl.name,
+      }));
+  }, [jlevels, selectedIndustryRule]);
+
+  const filteredSkills = useMemo(() => {
+    if (!industryId) return skillsList;
+    const kws = selectedIndustryRule.skillKeywords;
+    const matched = skillsList.filter((sk) =>
+      kws.some((kw) => (sk.name || "").toLowerCase().includes(kw))
+    );
+    return matched.length > 0 ? matched : skillsList;
+  }, [skillsList, industryId, selectedIndustryRule]);
+
+  const handleIndustryChange = (nextIndId) => {
+    setIndustryId(nextIndId);
+    const nextInd = industries.find((ind) => String(ind.id) === String(nextIndId));
+    const nextRule = getIndustryRule(nextInd?.name || "");
+    const allowedSkillIds = new Set(
+      skillsList
+        .filter((sk) => nextRule.skillKeywords.some((kw) => (sk.name || "").toLowerCase().includes(kw)))
+        .map((sk) => Number(sk.id))
+    );
+    setSelectedSkills((prev) => prev.filter((id) => allowedSkillIds.has(Number(id))));
+    if (jlevelId && !nextRule.levelLabels[Number(jlevelId)]) {
+      setJlevelId("");
+    }
   };
 
   // Trạng thái hoàn thành từng trường nhỏ trong 4 nhóm (Tổng 19 mục -> 5/19 = 26% đúng y hệt ảnh!)
@@ -342,7 +540,7 @@ export default function JobCreatePage() {
     return {
       g1: [
         ["Tiêu đề tin", Boolean(jname.trim())],
-        ["Vị trí chuyên môn", Boolean(industryId)],
+        ["Ngành nghề", Boolean(industryId)],
         ["Cấp bậc", Boolean(jlevelId)],
         ["Loại công việc", Boolean(jtypeId)],
         ["Hình thức làm việc", Boolean(workMode)],
@@ -439,7 +637,7 @@ export default function JobCreatePage() {
     const finalJlevel = jlevelId || jlevels[0]?.id;
 
     if (!finalInd || !finalLoc || !finalJtype || !finalJlevel) {
-      toast.warning("Vui lòng chọn Vị trí chuyên môn, Cấp bậc, Loại công việc và Địa điểm!");
+      toast.warning("Vui lòng chọn Ngành nghề, Cấp bậc, Loại công việc và Địa điểm!");
       return;
     }
 
@@ -695,14 +893,14 @@ export default function JobCreatePage() {
 
                 <div className="mjc-field">
                   <label className="mjc-label">
-                    <span className="req">*</span>Vị trí chuyên môn
+                    <span className="req">*</span>Ngành nghề
                   </label>
                   <select
                     className="form-select"
                     value={industryId}
-                    onChange={(e) => setIndustryId(e.target.value)}
+                    onChange={(e) => handleIndustryChange(e.target.value)}
                   >
-                    <option value="">Chọn Nhóm nghề / Nghề / Vị trí chuyên môn</option>
+                    <option value="">Chọn Nhóm ngành / Ngành nghề</option>
                     {industries.map((ind) => (
                       <option key={ind.id} value={ind.id}>
                         {ind.name}
@@ -745,7 +943,7 @@ export default function JobCreatePage() {
                       className="border rounded-3 bg-white shadow p-2 mt-1 d-flex flex-wrap gap-1"
                       style={{ maxHeight: 160, overflowY: "auto" }}
                     >
-                      {skillsList.map((sk) => {
+                      {filteredSkills.map((sk) => {
                         const active = selectedSkills.includes(Number(sk.id));
                         return (
                           <button
@@ -772,17 +970,17 @@ export default function JobCreatePage() {
 
                 <div className="mjc-field">
                   <label className="mjc-label">
-                    <span className="req">*</span>Cấp bậc
+                    <span className="req">*</span>Cấp bậc / Chức vụ
                   </label>
                   <select
                     className="form-select"
                     value={jlevelId}
                     onChange={(e) => setJlevelId(e.target.value)}
                   >
-                    <option value="">-- Chọn cấp bậc --</option>
-                    {jlevels.map((jl) => (
+                    <option value="">-- Chọn cấp bậc / chức vụ --</option>
+                    {filteredLevels.map((jl) => (
                       <option key={jl.id} value={jl.id}>
-                        {jl.name}
+                        {jl.displayName}
                       </option>
                     ))}
                   </select>
