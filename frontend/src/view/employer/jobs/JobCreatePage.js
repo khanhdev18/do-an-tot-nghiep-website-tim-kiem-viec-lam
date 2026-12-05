@@ -24,130 +24,349 @@ import industryApi from "../../../api/industry";
 import locationApi from "../../../api/location";
 import skillApi from "../../../api/skill";
 
-const INDUSTRY_RULES = {
-  it: {
+const INDUSTRY_RULES = [
+  {
+    key: "banking",
+    match: (n) => n.includes("ngân hàng"),
+    levelLabels: {
+      1: "Thực tập sinh Ngân hàng (Intern)",
+      7: "Giao dịch viên tập sự / Mới tốt nghiệp (Fresher)",
+      2: "Giao dịch viên (Teller) / Chuyên viên QHKH Cá nhân (PB)",
+      8: "Chuyên viên QHKH Doanh nghiệp (RM) / Thẩm định Tín dụng",
+      9: "Chuyên viên Quản lý Rủi ro / Kiểm soát viên cao cấp",
+      3: "Kiểm soát viên / Trưởng nhóm Tín dụng",
+      4: "Trưởng phòng Giao dịch (PGD) / Trưởng phòng Tín dụng",
+      5: "Giám đốc Chi nhánh / Phó Giám đốc Chi nhánh",
+      11: "Giám đốc Khối Khách hàng / Giám đốc Vùng",
+    },
+    skillKeywords: [
+      "tín dụng", "huy động vốn", "tài trợ thương mại", "basel", "báo cáo tài chính",
+      "bancassurance", "excel", "đàm phán", "chăm sóc khách hàng", "tiếng anh",
+    ],
+  },
+  {
+    key: "pharma",
+    match: (n) => n.includes("dược phẩm"),
+    levelLabels: {
+      1: "Thực tập sinh Dược / Nhà thuốc (Intern)",
+      7: "Dược sĩ mới tốt nghiệp (Fresher)",
+      2: "Dược sĩ Nhà thuốc (GPP) / Trình dược viên OTC",
+      8: "Trình dược viên ETC (Kênh Bệnh viện) / Chuyên viên QA-QC Dược",
+      9: "Chuyên viên Pháp chế Dược (RA) / Dược sĩ Lâm sàng",
+      3: "Trưởng nhóm Trình dược viên / Quản lý Địa bàn",
+      4: "Quản lý Nhà thuốc / Trưởng phòng Đảm bảo Chất lượng (QA)",
+      5: "Quản lý Kinh doanh Khu vực (ASM / RSM Dược)",
+      11: "Dược sĩ phụ trách chuyên môn / Giám đốc Y khoa",
+    },
+    skillKeywords: [
+      "trình dược viên", "nhà thuốc", "gmp", "pháp chế dược", "dược lâm sàng",
+      "bán hàng", "đàm phán", "chăm sóc khách hàng", "tiếng anh", "excel",
+    ],
+  },
+  {
+    key: "finance",
+    match: (n) => n.includes("tài chính") || n.includes("đầu tư"),
+    levelLabels: {
+      1: "Thực tập sinh Phân tích Tài chính / Chứng khoán",
+      7: "Chuyên viên Phân tích tập sự (Fresher)",
+      2: "Chuyên viên Tư vấn Đầu tư / Môi giới Chứng khoán",
+      8: "Chuyên viên Phân tích Tài chính (FA) / Nguồn vốn (Treasury)",
+      9: "Chuyên viên M&A / Quản lý Danh mục Đầu tư (Senior)",
+      3: "Trưởng nhóm Phân tích / Tư vấn Đầu tư",
+      4: "Trưởng phòng Tài chính / Trưởng phòng Nguồn vốn",
+      5: "Phó Giám đốc Tài chính / Giám đốc Đầu tư",
+      6: "Giám đốc Tài chính (CFO)",
+    },
+    skillKeywords: [
+      "chứng khoán", "báo cáo tài chính", "basel", "power bi", "excel",
+      "kế toán", "tiếng anh", "đàm phán", "pháp lý",
+    ],
+  },
+  {
+    key: "accounting",
+    match: (n) => n.includes("kế toán") || n.includes("kiểm toán") || n.includes("thuế"),
+    levelLabels: {
+      1: "Thực tập sinh Kế toán / Kiểm toán",
+      7: "Trợ lý Kiểm toán / Kế toán viên tập sự",
+      2: "Kế toán viên / Kế toán thanh toán / Công nợ",
+      8: "Kế toán tổng hợp / Kế toán thuế / Giá thành",
+      9: "Kiểm toán viên chính / Kế toán tổng hợp cao cấp",
+      3: "Trưởng nhóm Kế toán / Kiểm toán nội bộ",
+      4: "Kế toán trưởng / Trưởng phòng Kiểm toán",
+      11: "Giám đốc Kế toán - Kiểm toán",
+      6: "Giám đốc Tài chính (CFO)",
+    },
+    skillKeywords: [
+      "kế toán", "báo cáo tài chính", "excel", "power bi", "pháp lý",
+      "tiếng anh", "quản lý thời gian",
+    ],
+  },
+  {
+    key: "it_hardware",
+    match: (n) => n.includes("phần cứng") || n.includes("mạng"),
+    levelLabels: {
+      1: "Thực tập sinh IT Helpdesk / Hệ thống",
+      7: "Kỹ thuật viên IT mới tốt nghiệp (Fresher)",
+      2: "Nhân viên IT Helpdesk / Kỹ thuật viên Phần cứng",
+      8: "Quản trị Hệ thống (SysAdmin) / Kỹ sư Mạng (Network)",
+      9: "Chuyên viên An toàn thông tin (SOC / Security) / Kỹ sư Nhúng",
+      3: "Trưởng nhóm Hạ tầng CNTT / Vận hành",
+      4: "Trưởng phòng Hạ tầng & Bảo mật CNTT",
+      11: "Giám đốc Hạ tầng / CISO",
+    },
+    skillKeywords: [
+      "quản trị mạng", "an toàn thông tin", "viễn thông", "docker", "aws",
+      "devops", "sql", "tiếng anh",
+    ],
+  },
+  {
+    key: "it_software",
     match: (n) => n.includes("công nghệ thông tin") || n.includes("cntt"),
     levelLabels: {
-      1: "Thực tập sinh IT (Intern)",
-      7: "Fresher Developer / Mới tốt nghiệp",
-      2: "Junior Developer / Kỹ sư (1 - 2 năm KN)",
-      8: "Middle Developer / Kỹ sư (2 - 4 năm KN)",
-      9: "Senior Developer / Kỹ sư cao cấp (5+ năm KN)",
-      10: "Tech Lead / Kiến trúc sư phần mềm (Architect)",
-      3: "Trưởng nhóm kỹ thuật (Team Leader)",
-      4: "Trưởng phòng IT / Engineering Manager",
-      11: "Giám đốc kỹ thuật (Head of Engineering)",
-      6: "Giám đốc công nghệ (CTO / CIO)",
+      1: "Thực tập sinh Lập trình / QA (Intern)",
+      7: "Fresher Developer / Tester",
+      2: "Junior Developer / QA-QC / Business Analyst (1 - 2 năm KN)",
+      8: "Middle Developer (Backend / Frontend / Fullstack / Mobile)",
+      9: "Senior Developer / Kỹ sư DevOps / Data & AI Engineer",
+      10: "Tech Lead / Kiến trúc sư phần mềm (Solution Architect)",
+      3: "Trưởng nhóm Kỹ thuật / Scrum Master",
+      4: "Quản lý Dự án (PM) / Engineering Manager",
+      11: "Giám đốc Kỹ thuật (Head of Engineering)",
+      6: "Giám đốc Công nghệ (CTO / CIO)",
     },
     skillKeywords: [
       "javascript", "typescript", "reactjs", "vuejs", "angular", "node.js", "php", "laravel",
       "python", "django", "java", "spring boot", "c#", ".net core", "flutter", "react native",
       "html5", "tailwind", "bootstrap", "next.js", "sql", "postgresql", "mongodb", "redis",
-      "docker", "git", "devops", "aws", "power bi", "machine learning", "testing", "agile",
-      "tiếng anh", "teamwork", "giải quyết vấn đề",
+      "docker", "git", "devops", "aws", "power bi", "machine learning", "testing", "agile", "tiếng anh",
     ],
   },
-  banking: {
-    match: (n) =>
-      n.includes("ngân hàng") ||
-      n.includes("tài chính") ||
-      n.includes("kế toán") ||
-      n.includes("kiểm toán"),
+  {
+    key: "telecom",
+    match: (n) => n.includes("viễn thông") || n.includes("bưu chính"),
     levelLabels: {
-      1: "Thực tập sinh Ngân hàng / Tài chính (Intern)",
-      7: "Mới tốt nghiệp / Giao dịch viên tập sự (Fresher)",
-      2: "Giao dịch viên / Chuyên viên QHKH (1 - 2 năm KN)",
-      8: "Chuyên viên Thẩm định / Kế toán viên (2 - 4 năm KN)",
-      9: "Chuyên viên Cao cấp / Kiểm toán viên chính (Senior)",
-      3: "Kiểm soát viên / Trưởng nhóm Tín dụng (Team Leader)",
-      4: "Trưởng phòng Giao dịch / Kế toán trưởng (Manager)",
-      5: "Giám đốc Chi nhánh / Quản lý cấp cao (Senior Manager)",
-      11: "Giám đốc Khối Tài chính / Ngân hàng (Director)",
-      6: "Giám đốc Tài chính (CFO / CEO)",
+      1: "Thực tập sinh Kỹ thuật Viễn thông",
+      2: "Kỹ thuật viên Lắp đặt & Bảo trì Mạng (FTTH)",
+      8: "Kỹ sư Viễn thông / Vô tuyến (RF) / Vận hành Mạng lõi (NOC)",
+      9: "Chuyên viên Kinh doanh Giải pháp Viễn thông / Kỹ sư Cao cấp",
+      3: "Trưởng đài / Tổ trưởng Kỹ thuật Viễn thông",
+      4: "Trưởng phòng Kỹ thuật / Vận hành Viễn thông",
+      5: "Giám đốc Chi nhánh / Trung tâm Viễn thông",
     },
     skillKeywords: [
-      "kế toán", "excel", "power bi", "sql", "đàm phán", "chăm sóc khách hàng",
-      "telesales", "bán hàng", "tiếng anh", "tiếng nhật", "tiếng trung", "tiếng hàn",
-      "teamwork", "thuyết trình", "quản lý thời gian",
+      "viễn thông", "quản trị mạng", "an toàn thông tin", "chăm sóc khách hàng",
+      "bán hàng", "tiếng anh", "quản lý chất lượng",
     ],
   },
-  marketing: {
-    match: (n) =>
-      n.includes("marketing") ||
-      n.includes("tiếp thị") ||
-      n.includes("thiết kế") ||
-      n.includes("kiến trúc"),
+  {
+    key: "architecture",
+    match: (n) => n.includes("kiến trúc"),
     levelLabels: {
-      1: "Thực tập sinh Marketing / Thiết kế (Intern)",
-      7: "Mới tốt nghiệp / Junior (Fresher)",
-      2: "Nhân viên Marketing / Designer (1 - 2 năm KN)",
-      8: "Chuyên viên Content / Performance / UI-UX (2 - 4 năm KN)",
-      9: "Chuyên viên Cao cấp / Senior Designer (5+ năm KN)",
-      3: "Trưởng nhóm Sáng tạo / Digital Lead (Team Leader)",
-      4: "Trưởng phòng Marketing / Design Manager",
-      11: "Giám đốc Sáng tạo / Head of Marketing (Director)",
-      6: "Giám đốc Marketing (CMO / CEO)",
+      1: "Thực tập sinh Kiến trúc / Nội thất",
+      7: "Họa viên Kiến trúc mới tốt nghiệp",
+      2: "Họa viên Kiến trúc (CAD / Revit) / Kiến trúc sư Junior",
+      8: "Kiến trúc sư Thiết kế Ý tưởng / Triển khai kỹ thuật",
+      9: "Kiến trúc sư Nội thất / Cảnh quan Cao cấp (Senior)",
+      3: "Chủ trì Thiết kế (Design Lead)",
+      4: "Quản lý Dự án Kiến trúc / Trưởng phòng Thiết kế",
+      11: "Giám đốc Thiết kế / Kiến trúc sư trưởng",
     },
     skillKeywords: [
-      "digital marketing", "seo", "google ads", "facebook ads", "content", "copywriting",
-      "ui/ux", "figma", "photoshop", "illustrator", "html5", "tiếng anh",
-      "teamwork", "thuyết trình", "quản lý thời gian",
+      "autocad", "nội thất", "photoshop", "illustrator", "quản lý chất lượng",
+      "tiếng anh", "thuyết trình",
     ],
   },
-  sales: {
-    match: (n) =>
-      n.includes("kinh doanh") ||
-      n.includes("bán hàng") ||
-      n.includes("chăm sóc khách hàng") ||
-      n.includes("tư vấn"),
+  {
+    key: "design",
+    match: (n) => n.includes("thiết kế") || n.includes("sáng tạo"),
     levelLabels: {
-      1: "Thực tập sinh Kinh doanh / CSKH (Intern)",
-      7: "Nhân viên Kinh doanh tập sự (Fresher)",
-      2: "Nhân viên Kinh doanh / Tư vấn (1 - 2 năm KN)",
-      8: "Chuyên viên Kinh doanh B2B / CSKH (2 - 4 năm KN)",
-      9: "Chuyên viên Kinh doanh Cao cấp (Senior Sales)",
-      3: "Trưởng nhóm Kinh doanh / Giám sát (Sales Supervisor)",
-      4: "Trưởng phòng Kinh doanh / CSKH (Manager)",
-      5: "Giám đốc Kinh doanh Vùng / Chi nhánh (Senior Manager)",
-      11: "Giám đốc Khối Kinh doanh (Sales Director)",
-      6: "Giám đốc Điều hành (CEO / CCO)",
+      1: "Thực tập sinh Thiết kế (Intern)",
+      7: "Junior Graphic / UI-UX Designer",
+      2: "Nhân viên Thiết kế Đồ họa / Dựng phim (Video Editor)",
+      8: "Chuyên viên Thiết kế UI/UX / Thiết kế 3D & Bao bì",
+      9: "Senior Designer / Motion Graphic Lead",
+      3: "Trưởng nhóm Thiết kế (Art Lead)",
+      4: "Trưởng phòng Sáng tạo (Design Manager)",
+      11: "Giám đốc Sáng tạo (Creative Director)",
     },
     skillKeywords: [
-      "bán hàng", "telesales", "chăm sóc khách hàng", "đàm phán", "chốt sale",
-      "excel", "digital marketing", "tiếng anh", "tiếng trung", "tiếng nhật",
-      "tiếng hàn", "teamwork", "thuyết trình", "quản lý thời gian",
+      "ui/ux", "figma", "photoshop", "illustrator", "nội thất", "autocad",
+      "content", "tiếng anh", "teamwork",
     ],
   },
-  general: {
-    match: () => true,
+  {
+    key: "marketing",
+    match: (n) => n.includes("marketing") || n.includes("tiếp thị") || n.includes("quảng cáo"),
     levelLabels: {
-      1: "Thực tập sinh (Intern)",
-      7: "Mới tốt nghiệp / Chưa có kinh nghiệm (Fresher)",
-      2: "Nhân viên (1 - 2 năm KN)",
-      8: "Chuyên viên có kinh nghiệm (2 - 4 năm KN)",
-      9: "Chuyên viên cao cấp (Senior / 5+ năm KN)",
-      3: "Trưởng nhóm / Giám sát (Team Leader / Supervisor)",
-      4: "Trưởng phòng / Quản lý (Manager)",
-      5: "Quản lý cấp cao / Giám đốc chi nhánh (Senior Manager)",
-      11: "Giám đốc chuyên môn / Giám đốc khối (Director)",
-      6: "Ban Giám đốc / Điều hành cấp cao (CEO)",
+      1: "Thực tập sinh Marketing / Content / Social",
+      7: "Marketing Executive tập sự (Fresher)",
+      2: "Nhân viên Content Marketing / Social Media / PR",
+      8: "Chuyên viên SEO / Performance Ads (Facebook/Google) / Trade Marketing",
+      9: "Chuyên viên Brand Marketing / Senior Growth Marketer",
+      3: "Trưởng nhóm Digital Marketing / Content Lead",
+      4: "Trưởng phòng Marketing (Marketing Manager)",
+      11: "Giám đốc Thương hiệu (Brand Director)",
+      6: "Giám đốc Marketing (CMO)",
     },
     skillKeywords: [
-      "quản trị nhân sự", "tuyển dụng", "excel", "kế toán", "bán hàng",
-      "chăm sóc khách hàng", "đàm phán", "tiếng anh", "tiếng nhật",
-      "tiếng trung", "tiếng hàn", "teamwork", "thuyết trình", "quản lý thời gian",
-      "power bi", "agile",
+      "digital marketing", "seo", "google ads", "content", "figma", "photoshop",
+      "power bi", "tiếng anh", "thuyết trình",
     ],
   },
+  {
+    key: "hr",
+    match: (n) => n.includes("nhân sự"),
+    levelLabels: {
+      1: "Thực tập sinh Tuyển dụng / Nhân sự",
+      7: "Nhân viên Nhân sự tập sự (Fresher)",
+      2: "Chuyên viên Tuyển dụng (Recruiter) / Hành chính Nhân sự",
+      8: "Chuyên viên Tiền lương & Phúc lợi (C&B) / Đào tạo (L&D)",
+      9: "Đối tác Nhân sự (HRBP) / Chuyên viên Tuyển dụng Cấp cao",
+      3: "Trưởng nhóm Tuyển dụng / C&B Lead",
+      4: "Trưởng phòng Nhân sự (HR Manager)",
+      11: "Giám đốc Nhân sự (HR Director / CHRO)",
+    },
+    skillKeywords: [
+      "quản trị nhân sự", "tuyển dụng", "luật lao động", "excel", "tiếng anh",
+      "thuyết trình", "teamwork",
+    ],
+  },
+  {
+    key: "admin",
+    match: (n) => n.includes("hành chính") || n.includes("thư ký"),
+    levelLabels: {
+      1: "Thực tập sinh Hành chính Văn phòng",
+      2: "Nhân viên Lễ tân / Văn thư / Hành chính",
+      8: "Thư ký Ban Giám đốc / Trợ lý Điều hành (EA)",
+      9: "Chuyên viên Hành chính Cao cấp",
+      3: "Trưởng nhóm Hành chính Văn phòng",
+      4: "Trưởng phòng Hành chính (Admin Manager)",
+    },
+    skillKeywords: [
+      "excel", "tiếng anh", "tiếng nhật", "tiếng trung", "tiếng hàn",
+      "thuyết trình", "quản lý thời gian", "pháp lý",
+    ],
+  },
+  {
+    key: "logistics",
+    match: (n) => n.includes("vận chuyển") || n.includes("giao nhận") || n.includes("kho vận"),
+    levelLabels: {
+      1: "Thực tập sinh Xuất nhập khẩu / Logistics",
+      2: "Nhân viên Kho / Điều phối Vận tải / Chứng từ",
+      8: "Chuyên viên Xuất nhập khẩu / Khai báo Hải quan",
+      9: "Chuyên viên Chuỗi cung ứng (Supply Chain Planner)",
+      3: "Giám sát Kho / Tổ trưởng Điều phối",
+      4: "Quản lý Kho (Warehouse Manager) / Trưởng phòng XNK",
+      11: "Giám đốc Logistics / Chuỗi cung ứng",
+    },
+    skillKeywords: [
+      "xuất nhập khẩu", "hải quan", "quản lý kho", "excel", "tiếng anh",
+      "tiếng trung", "quản lý chất lượng",
+    ],
+  },
+  {
+    key: "manufacturing",
+    match: (n) => n.includes("kỹ thuật") || n.includes("sản xuất"),
+    levelLabels: {
+      1: "Thực tập sinh Kỹ thuật / Nhà máy",
+      7: "Kỹ sư mới tốt nghiệp (Fresher Engineer)",
+      2: "Kỹ sư Vận hành / Bảo trì / Kỹ thuật viên Cơ khí - Điện",
+      8: "Kỹ sư Cơ khí / Điện Tự động hóa (PLC) / QA-QC Sản xuất",
+      9: "Kỹ sư Cải tiến Quy trình (IE / Lean / Six Sigma)",
+      3: "Tổ trưởng Kỹ thuật / Trưởng ca Sản xuất",
+      4: "Quản đốc Phân xưởng / Trưởng phòng Kỹ thuật - QA",
+      11: "Giám đốc Nhà máy / Giám đốc Sản xuất",
+    },
+    skillKeywords: [
+      "cơ khí", "điện công nghiệp", "quản lý chất lượng", "autocad",
+      "tiếng nhật", "tiếng hàn", "tiếng anh", "excel",
+    ],
+  },
+  {
+    key: "labor",
+    match: (n) => n.includes("lao động phổ thông"),
+    levelLabels: {
+      2: "Công nhân Sản xuất / Lắp ráp / Đóng gói",
+      8: "Nhân viên Giao hàng (Shipper) / Kho bãi / Bảo vệ",
+      3: "Tổ trưởng Sản xuất / Ca trưởng",
+      4: "Quản lý Đội / Giám sát Xưởng",
+    },
+    skillKeywords: [
+      "quản lý kho", "quản lý chất lượng", "teamwork", "quản lý thời gian",
+    ],
+  },
+  {
+    key: "cs",
+    match: (n) => n.includes("chăm sóc khách hàng"),
+    levelLabels: {
+      1: "Thực tập sinh Chăm sóc Khách hàng",
+      2: "Nhân viên CSKH / Tổng đài viên (Call Center)",
+      8: "Chuyên viên Hỗ trợ Khách hàng / Xử lý Khiếu nại",
+      9: "Chuyên viên Trải nghiệm Khách hàng (CX Specialist)",
+      3: "Trưởng nhóm CSKH (Team Lead)",
+      4: "Trưởng phòng Dịch vụ Khách hàng",
+    },
+    skillKeywords: [
+      "chăm sóc khách hàng", "telesales", "thuyết trình", "tiếng anh",
+      "excel", "teamwork",
+    ],
+  },
+  {
+    key: "consulting",
+    match: (n) => n.includes("tư vấn"),
+    levelLabels: {
+      1: "Thực tập sinh Tư vấn",
+      2: "Nhân viên Tư vấn Giải pháp / Dịch vụ",
+      8: "Chuyên viên Tư vấn Pháp lý / Doanh nghiệp / Quản trị",
+      9: "Chuyên gia Tư vấn Cao cấp (Senior Consultant)",
+      3: "Trưởng nhóm Tư vấn",
+      4: "Quản lý Dự án Tư vấn",
+      11: "Giám đốc Tư vấn",
+    },
+    skillKeywords: [
+      "pháp lý", "đàm phán", "thuyết trình", "bán hàng", "tiếng anh", "excel",
+    ],
+  },
+  {
+    key: "sales",
+    match: (n) => n.includes("kinh doanh") || n.includes("bán hàng"),
+    levelLabels: {
+      1: "Thực tập sinh Kinh doanh (Intern)",
+      7: "Nhân viên Kinh doanh tập sự",
+      2: "Nhân viên Kinh doanh / Telesales / Tư vấn Bán hàng",
+      8: "Chuyên viên Kinh doanh B2B / Phát triển Thị trường (BD)",
+      9: "Chuyên viên Kinh doanh Dự án / Key Account (Senior)",
+      3: "Giám sát Bán hàng (Sales Supervisor)",
+      4: "Trưởng phòng Kinh doanh (Sales Manager)",
+      5: "Giám đốc Kinh doanh Vùng (RSM)",
+      11: "Giám đốc Kinh doanh (CCO / Sales Director)",
+    },
+    skillKeywords: [
+      "bán hàng", "telesales", "đàm phán", "chăm sóc khách hàng", "digital marketing",
+      "excel", "tiếng anh", "thuyết trình",
+    ],
+  },
+];
+
+const DEFAULT_INDUSTRY_RULE = {
+  key: "general",
+  levelLabels: {
+    1: "Thực tập sinh (Intern)",
+    7: "Mới tốt nghiệp (Fresher)",
+    2: "Nhân viên (1 - 2 năm KN)",
+    8: "Chuyên viên (2 - 4 năm KN)",
+    9: "Chuyên viên cao cấp (Senior)",
+    3: "Trưởng nhóm / Giám sát",
+    4: "Trưởng phòng / Quản lý",
+    5: "Quản lý cấp cao / Giám đốc chi nhánh",
+    11: "Giám đốc chuyên môn",
+  },
+  skillKeywords: ["tiếng anh", "excel", "teamwork", "thuyết trình", "quản lý thời gian"],
 };
 
 function getIndustryRule(industryName = "") {
   const n = (industryName || "").toLowerCase();
-  if (INDUSTRY_RULES.it.match(n)) return INDUSTRY_RULES.it;
-  if (INDUSTRY_RULES.banking.match(n)) return INDUSTRY_RULES.banking;
-  if (INDUSTRY_RULES.marketing.match(n)) return INDUSTRY_RULES.marketing;
-  if (INDUSTRY_RULES.sales.match(n)) return INDUSTRY_RULES.sales;
-  return INDUSTRY_RULES.general;
+  return INDUSTRY_RULES.find((r) => r.match(n)) || DEFAULT_INDUSTRY_RULE;
 }
 
 const AI_PRESETS = {
